@@ -169,8 +169,9 @@ See [LICENSE](./LICENSE).
 
 Use npm 12.2.0 with the Node version in `.nvmrc` (Node 26.12.1 when no file
 is present). Next.js is 16.4.2 and React is 19.3.1. ESLint stays on 9.39.5
-until all Next.js plugins support ESLint 10. TypeScript stays on the supported
-6.x API because typescript-eslint does not support TypeScript 7.
+until all Next.js plugins support ESLint 10.
+TypeScript 7.0.2 checks the application before each build. The TypeScript 6 API
+remains available for Next.js and typescript-eslint through the compatibility alias.
 
 Run `npm ci`, `npm run lint`, `npm test` and `npm run build` before publishing.
 Container bases and CI actions use verified immutable digests/commit SHAs.
