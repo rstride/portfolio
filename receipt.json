@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "release": {
+    "version": 1,
+    "repository": "rstride/portfolio",
+    "sha": "b43f46636306fe8ed9b111c8d6c3e46716dcfa33",
+    "verification_run_id": 46308477233,
+    "publication_run_id": 46308656298,
+    "fingerprints": {
+      "portfolio": "0ebf838df74bfde597d825ff79ba27e50b93278e81323503d0d6f194f4744c2b"
+    },
+    "images": {
+      "portfolio": "ghcr.io/rstride/prismasite-portfolio@sha256:cda6fe2ea6a8b3a5c83a16ab5ebfbea5c3aba90970c0fcafb54f140f5cffa099"
+    }
+  },
+  "verification": {
+    "version": 1,
+    "repository": "rstride/portfolio",
+    "sha": "b43f46636306fe8ed9b111c8d6c3e46716dcfa33",
+    "run_id": 46308477233,
+    "fingerprints": {
+      "portfolio": "0ebf838df74bfde597d825ff79ba27e50b93278e81323503d0d6f194f4744c2b"
+    },
+    "changed": {
+      "portfolio": true
+    }
+  },
+  "publication_attempt": 1,
+  "verification_attempt": 1
+}
