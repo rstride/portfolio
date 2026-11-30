@@ -39,7 +39,7 @@ jobs:
           app-id: ${{ vars.DELIVERY_APP_ID }}
           private-key: ${{ secrets.DELIVERY_APP_PRIVATE_KEY }}
           owner: rstride
-          repositories: PrismaPlatform, PrismaWebsite, portfolio
+          repositories: PrismaServer, PrismaWebsite, portfolio
           permission-contents: write
           permission-actions: read
       - if: steps.evidence.outputs.present == 'true'

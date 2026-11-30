@@ -45,9 +45,9 @@ def fingerprint(component, revision='HEAD'):
     entries = git('ls-tree', '-r', revision).splitlines()
     def included(line):
         path = line.split('\t', 1)[1]
-        if path in ('README.md', 'AGENTS.md', 'platform/README.md', 'platform/AGENTS.md', 'ctem/README.md', 'ctem/AGENTS.md'):
+        if path in ('README.md', 'AGENTS.md', 'PrismaPlatform/platform/README.md', 'PrismaPlatform/platform/AGENTS.md', 'PrismaPlatform/ctem/README.md', 'PrismaPlatform/ctem/AGENTS.md'):
             return False
-        if path.startswith(('docs/', 'ctem/docs/')) and not path.startswith('docs/security/'):
+        if path.startswith(('docs/', 'PrismaPlatform/ctem/docs/')) and not path.startswith('docs/security/'):
             return False
         return any(prefix == '.' or path == prefix.rstrip('/') or path.startswith(prefix.rstrip('/') + '/') for prefix in prefixes)
     relevant = [line for line in entries if included(line)]
@@ -56,9 +56,9 @@ def fingerprint(component, revision='HEAD'):
     return hashlib.sha256('\n'.join(relevant).encode()).hexdigest()
 
 
-def artifact(repo, run_id, name):
+def artifact(repo, run_id, name, *, evidence_repository=None):
     if name == 'release':
-        saved = publication_receipt(repo, run_id)
+        saved = publication_receipt(repo, run_id, evidence_repository=evidence_repository)
         if saved:
             return saved['release']
     items = gh(f'repos/{repo}/actions/runs/{run_id}/artifacts')['artifacts']
@@ -75,7 +75,8 @@ def artifact(repo, run_id, name):
         return json.loads(archive.read(entry))
 
 
-def publication_receipt(repo, run_id):
+def publication_receipt(repo, run_id, *, evidence_repository=None):
+    evidence_repository = evidence_repository or repo
     branch = f'publication-receipts/{int(run_id)}'
     refs = gh(f'repos/{repo}/git/matching-refs/heads/{branch}')
     if not any(ref['ref'] == 'refs/heads/' + branch for ref in refs):
@@ -84,9 +85,9 @@ def publication_receipt(repo, run_id):
     if blob.get('size', 65537) > 65536:
         raise ValueError('Oversized publication receipt')
     receipt = json.loads(base64.b64decode(blob['content']))
-    if (receipt.get('version') != 1 or receipt['release']['repository'] != repo
+    if (receipt.get('version') != 1 or receipt['release']['repository'] != evidence_repository
             or receipt['release']['publication_run_id'] != int(run_id)
-            or receipt['verification']['repository'] != repo
+            or receipt['verification']['repository'] != evidence_repository
             or receipt['verification']['sha'] != receipt['release']['sha']
             or receipt['verification']['run_id'] != receipt['release']['verification_run_id']
             or type(receipt['publication_attempt']) is not int or receipt['publication_attempt'] < 1
@@ -238,10 +239,10 @@ def dispatch():
     release = artifact(os.environ['GITHUB_REPOSITORY'], run['id'], 'release')
     if release['publication_run_id'] != run['id'] or release['repository'] != os.environ['GITHUB_REPOSITORY']:
         raise ValueError('Publication artifact repository/run mismatch')
-    gh('repos/rstride/PrismaPlatform/dispatches', 'POST',
+    gh('repos/rstride/PrismaServer/dispatches', 'POST',
        {'event_type': 'release-ready', 'client_payload': release})
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as output:
-        output.write(f'Published `{release["sha"]}`. Delivery queued in PrismaPlatform.\n')
+        output.write(f'Published `{release["sha"]}`. Delivery queued in PrismaServer.\n')
 
 
 if __name__ == '__main__':

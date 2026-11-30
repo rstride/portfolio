@@ -34,7 +34,7 @@ All actions and scanner/tool versions are pinned. Workflows remain local so publ
 portfolio has no dependency on private reusable workflows.
 
 Central App/runner/package setup, activation, release and rollback instructions:
-[PrismaPlatform CI/CD contract](https://github.com/rstride/PrismaPlatform/blob/main/docs/ci-cd.md).
+[PrismaServer CI/CD contract](https://github.com/rstride/PrismaServer/blob/main/docs/ci-cd.md).
 Automatic promotion was enabled on October 13, 2026 after healthy platform/CTEM
 recovery observations, monitoring preservation and worker registry-credential
 validation. The platform browser gate is enforced after five complete green runs.
@@ -44,7 +44,7 @@ verification and do not rebuild or promote an image.
 
 The queued main-push release completed automatically after activation: publication
 [38306490939](https://github.com/rstride/portfolio/actions/runs/38306490939),
-tested App [PR 59](https://github.com/rstride/PrismaPlatform/pull/59), and healthy
-production observation [38388055242](https://github.com/rstride/PrismaPlatform/actions/runs/38388055242).
+tested App [PR 59](https://github.com/rstride/PrismaServer/pull/59), and healthy
+production observation [38388055242](https://github.com/rstride/PrismaServer/actions/runs/38388055242).
 No per-release recovery dispatch was used. The subsequent documentation push
 verified successfully and skipped image publication.
