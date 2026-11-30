@@ -5,7 +5,7 @@ component fingerprint and finishes with **CI result**. A documentation push afte
 failed code cannot bypass verification. Missing baseline evidence runs all checks.
 **Publish** accepts only successful main verification of the exact source revision,
 builds once, scans/smokes the digest, signs it, and retains provenance/SBOMs.
-**Deliver** sends release-ready evidence to PrismaPlatform using a short-lived
+**Deliver** sends release-ready evidence to PrismaServer using a short-lived
 GitHub App token. Docs-only pushes do not publish images.
 
 Publication finalization keeps an immutable `publication-receipts/<run-id>` Git
@@ -21,7 +21,7 @@ never chat or Git. GHCR publication uses this repository's native `GITHUB_TOKEN`
 Legacy token/SSH deployment checkout and generated CI skip markers are removed.
 The divergent promotion credentials were retired after healthy baseline delivery.
 
-PrismaPlatform keeps a durable per-component queue, verifies source runs/signatures
+PrismaServer keeps a durable per-component queue, verifies source runs/signatures
 and current state, creates an image-only GitOps PR, tests its exact commit and
 merges through the App. Publication, promotion and deployment are reported
 separately. Failed rollout pauses that component. The central rollback workflow
