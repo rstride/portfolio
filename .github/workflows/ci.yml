@@ -34,14 +34,6 @@ jobs:
           path: verification.json
           if-no-files-found: error
           retention-days: 90
-  policy:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
       - run: python3 .github/ci/check-workflows.py
   portfolio:
     needs: changes
@@ -51,13 +43,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+      - id: node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version-file: ./.nvmrc
           cache: npm
           cache-dependency-path: ./package-lock.json
+      - name: Cache Next.js compiler data
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.nvmrc', 'next.config.*', 'tsconfig*.json') }}-${{ github.sha }}
+          restore-keys: next-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.nvmrc', 'next.config.*', 'tsconfig*.json') }}-
       - name: Align npm
         working-directory: .
         run: npm install -g "$(node -p 'require("./package.json").packageManager')"
@@ -87,18 +85,17 @@ jobs:
           retention-days: 90
   ci-result:
     name: CI result
-    needs: [changes, policy, portfolio]
+    needs: [changes, portfolio]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 0
           persist-credentials: false
       - env:
           CI_NEEDS: ${{ toJSON(needs) }}
-          CI_EXPECTED: '["changes", "policy"]'
+          CI_EXPECTED: '["changes"]'
           CI_CHANGED: '{"portfolio": "${{ needs.changes.outputs.portfolio }}"}'
         run: python3 .github/ci/common.py result
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0

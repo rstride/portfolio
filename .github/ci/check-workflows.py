@@ -35,6 +35,9 @@ def validate(root=ROOT):
     for name, job in ci['jobs'].items():
         if any(value == 'write' for value in job.get('permissions', {}).values()):
             errors.append(f'Verify/{name}: verification must not receive write permission')
+    planning_steps = ci['jobs']['changes']['steps']
+    if not any('python3 .github/ci/check-workflows.py' in step.get('run', '') for step in planning_steps):
+        errors.append('Planning must include workflow policy verification')
     gate = ci['jobs']['ci-result']
     if gate['if'] != 'always()' or gate.get('name') != 'CI result':
         errors.append('CI result must always report')

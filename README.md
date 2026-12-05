@@ -178,3 +178,17 @@ Container bases and CI actions use verified immutable digests/commit SHAs.
 
 The npm audit findings in gray-matter's legacy YAML parser remain unresolved
 upstream. Treat repository Markdown/front matter as trusted author content.
+
+## CI efficiency
+
+Workflow policy verification runs in the change-planning job; **CI result** still
+requires planning and every selected application check to succeed. Planning retains
+full Git history for ancestral verification; application checks and image builders
+use shallow checkouts. Production builds run one full TypeScript CLI check through
+Next.js, including tests, scripts, and generated route types. The standalone typecheck
+command remains available for development.
+
+Verification caches only `.next/cache`, keyed by OS, architecture, resolved Node version,
+lockfile and package/framework/TypeScript configuration, with the source SHA as the final
+key segment. Fallback restores use that same compatible prefix. Missing caches run the
+normal checks. Production images continue to build in their own container environment.

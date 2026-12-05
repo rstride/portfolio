@@ -2,6 +2,7 @@ import type {NextConfig} from 'next';
 import { securityHeaders } from './lib/security-headers';
 
 const nextConfig: NextConfig = {
+  experimental: { useTypeScriptCli: true },
   distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true,
   poweredByHeader: false,
