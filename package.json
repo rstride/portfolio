@@ -13,7 +13,8 @@
     "typecheck": "NEXT_DIST_DIR=.next next typegen && tsc --noEmit",
     "start": "NEXT_DIST_DIR=.next next start",
     "lint": "eslint app components features lib tests",
-    "test": "tsx --test tests/contact.test.ts tests/posts.test.ts tests/projects.test.ts tests/security.test.ts tests/services.test.ts tests/seo.test.ts",
+    "check:writeups": "node scripts/check-writeups.mjs",
+    "test": "tsx --test tests/contact.test.ts tests/posts.test.ts tests/projects.test.ts tests/security.test.ts tests/services.test.ts tests/seo.test.ts tests/writeups.test.ts && npm run check:writeups",
     "clean": "rm -rf .next .next-dev"
   },
   "dependencies": {

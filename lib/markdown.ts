@@ -21,6 +21,7 @@ export interface BlogPostMeta {
   ogImageAlt?: string;
   date: string;
   updated?: string;
+  retired?: string;
   tags: string[];
   category?: string;
   platform?: string;
@@ -45,7 +46,7 @@ export function normalizeExcerpt(excerpt: string): string {
   return excerpt
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[`*_~]/g, '')
+    .replace(/[`*~]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }

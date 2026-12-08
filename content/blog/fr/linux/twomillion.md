@@ -4,11 +4,11 @@ title: "TwoMillion"
 excerpt: "TwoMillion enseigne l’autorisation des API avant de devenir une chaîne d’injection de commandes et d’élévation locale. Chaque réponse doit être interprétée selon le rôle du demandeur."
 date: "2025-09-20"
 updated: "2026-10-15"
-tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "API-BYPASS", "COMMAND-INJECTION", "CVE-2023-0386"]
+tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "EASY", "API-BYPASS", "COMMAND-INJECTION", "CVE-2023-0386"]
 category: "WRITEUP"
 platform: "HACKTHEBOX"
 target_os: "LINUX"
-difficulty: "MEDIUM"
+difficulty: "EASY"
 icon: "Terminal"
 author: "0x7CC"
 published: true
