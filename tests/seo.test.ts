@@ -10,7 +10,7 @@ import { metadata as frPrivacyMetadata } from "@/app/(fr)/privacy/page";
 import { generateMetadata as frArticleMetadata } from "@/app/(fr)/blog/[slug]/page";
 import { generateMetadata as enArticleMetadata } from "@/app/(en)/en/blog/[slug]/page";
 import { BlogAlternates } from "@/lib/blog-alternates";
-import { getBlogPosts, type BlogPostMeta } from "@/lib/markdown";
+import { BlogContent, getBlogPostBySlug, getBlogPosts, type BlogPostMeta } from "@/lib/markdown";
 import { absoluteUrl, alternatesFor, buildArticleMetadata, defaultOgImage, getPostSeo, localizedPath, sitemapLanguagesFor } from "@/lib/seo";
 
 test("sitemap excludes low-value privacy pages", () => {
@@ -101,52 +101,56 @@ test("blog hreflang alternates follow published translations", () => {
     assert.deepEqual(index.fr.toSorted(), ["bilingual", "drafted", "french-only"]);
     assert.deepEqual(index.en.toSorted(), ["bilingual", "english-only"]);
 
-    for (const locale of ["fr", "en"] as const) {
-      const alternates = alternatesFor(`/blog/bilingual`, locale, index);
-      assert.equal(alternates.canonical, absoluteUrl(locale, "/blog/bilingual"));
-      assert.equal(alternates.languages?.fr, "https://rstride.fr/blog/bilingual");
-      assert.equal(alternates.languages?.en, "https://rstride.fr/en/blog/bilingual");
-      assert.equal(alternates.languages?.["x-default"], "https://rstride.fr/blog/bilingual");
-      assert.equal(sitemapLanguagesFor("/blog/bilingual", index).en, "https://rstride.fr/en/blog/bilingual");
-      assert.equal(sitemapLanguagesFor("/blog/bilingual", index).fr, "https://rstride.fr/blog/bilingual");
-      assert.equal(sitemapLanguagesFor("/blog/bilingual", index)["x-default"], "https://rstride.fr/blog/bilingual");
-    }
+    BlogContent.using(root, () => {
+      for (const locale of ["fr", "en"] as const) {
+        const alternates = alternatesFor(`/blog/bilingual`, locale);
+        assert.equal(alternates.canonical, absoluteUrl(locale, "/blog/bilingual"));
+        assert.equal(alternates.languages?.fr, "https://rstride.fr/blog/bilingual");
+        assert.equal(alternates.languages?.en, "https://rstride.fr/en/blog/bilingual");
+        assert.equal(alternates.languages?.["x-default"], "https://rstride.fr/blog/bilingual");
+        assert.equal(sitemapLanguagesFor("/blog/bilingual").en, "https://rstride.fr/en/blog/bilingual");
+        assert.equal(sitemapLanguagesFor("/blog/bilingual").fr, "https://rstride.fr/blog/bilingual");
+        assert.equal(sitemapLanguagesFor("/blog/bilingual")["x-default"], "https://rstride.fr/blog/bilingual");
+      }
 
-    const frenchOnly = alternatesFor("/blog/french-only", "fr", index);
-    assert.equal(frenchOnly.languages?.fr, "https://rstride.fr/blog/french-only");
-    assert.equal(frenchOnly.languages?.en, undefined);
-    assert.equal(frenchOnly.languages?.["x-default"], "https://rstride.fr/blog/french-only");
-    assert.equal(sitemapLanguagesFor("/blog/french-only", index).en, undefined);
-    assert.equal(sitemapLanguagesFor("/blog/french-only", index).fr, "https://rstride.fr/blog/french-only");
+      const frenchOnly = alternatesFor("/blog/french-only", "fr");
+      assert.equal(frenchOnly.languages?.fr, "https://rstride.fr/blog/french-only");
+      assert.equal(frenchOnly.languages?.en, undefined);
+      assert.equal(frenchOnly.languages?.["x-default"], "https://rstride.fr/blog/french-only");
+      assert.equal(sitemapLanguagesFor("/blog/french-only").en, undefined);
+      assert.equal(sitemapLanguagesFor("/blog/french-only").fr, "https://rstride.fr/blog/french-only");
 
-    const englishOnly = buildArticleMetadata({
-      locale: "en",
-      post: fixturePost("english-only"),
-      blogSlugIndex: index,
+      const englishOnly = buildArticleMetadata({
+        locale: "en",
+        post: fixturePost("english-only"),
+      });
+      assert.equal(englishOnly.alternates?.languages?.en, "https://rstride.fr/en/blog/english-only");
+      assert.equal(englishOnly.alternates?.languages?.fr, undefined);
+      assert.equal(englishOnly.alternates?.languages?.["x-default"], "https://rstride.fr/en/blog/english-only");
+      assert.equal(englishOnly.openGraph?.alternateLocale, undefined);
+      assert.equal(sitemapLanguagesFor("/blog/english-only").fr, undefined);
+
+      const drafted = buildArticleMetadata({
+        locale: "fr",
+        post: fixturePost("drafted"),
+      });
+      assert.equal(drafted.alternates?.languages?.fr, "https://rstride.fr/blog/drafted");
+      assert.equal(drafted.alternates?.languages?.en, undefined);
+      assert.equal(drafted.alternates?.languages?.["x-default"], "https://rstride.fr/blog/drafted");
+      assert.equal(drafted.openGraph?.alternateLocale, undefined);
+      assert.equal(sitemapLanguagesFor("/blog/drafted").en, undefined);
+
+      const bilingualMeta = buildArticleMetadata({
+        locale: "fr",
+        post: fixturePost("bilingual"),
+      });
+      assert.deepEqual(bilingualMeta.openGraph?.alternateLocale, ["en_US"]);
+
+      const services = alternatesFor("/services", "en");
+      assert.equal(services.languages?.fr, "https://rstride.fr/services");
+      assert.equal(services.languages?.en, "https://rstride.fr/en/services");
+      assert.equal(services.languages?.["x-default"], "https://rstride.fr/services");
     });
-    assert.equal(englishOnly.alternates?.languages?.en, "https://rstride.fr/en/blog/english-only");
-    assert.equal(englishOnly.alternates?.languages?.fr, undefined);
-    assert.equal(englishOnly.alternates?.languages?.["x-default"], "https://rstride.fr/en/blog/english-only");
-    assert.equal(englishOnly.openGraph?.alternateLocale, undefined);
-    assert.equal(sitemapLanguagesFor("/blog/english-only", index).fr, undefined);
-
-    const drafted = buildArticleMetadata({
-      locale: "fr",
-      post: fixturePost("drafted"),
-      blogSlugIndex: index,
-    });
-    assert.equal(drafted.alternates?.languages?.fr, "https://rstride.fr/blog/drafted");
-    assert.equal(drafted.alternates?.languages?.en, undefined);
-    assert.equal(drafted.alternates?.languages?.["x-default"], "https://rstride.fr/blog/drafted");
-    assert.equal(drafted.openGraph?.alternateLocale, undefined);
-    assert.equal(sitemapLanguagesFor("/blog/drafted", index).en, undefined);
-
-    const bilingualMeta = buildArticleMetadata({
-      locale: "fr",
-      post: fixturePost("bilingual"),
-      blogSlugIndex: index,
-    });
-    assert.deepEqual(bilingualMeta.openGraph?.alternateLocale, ["en_US"]);
 
     assert.equal(BlogAlternates.languageSwitchPath("/blog/bilingual", index), "/en/blog/bilingual");
     assert.equal(BlogAlternates.languageSwitchPath("/en/blog/bilingual", index), "/blog/bilingual");
@@ -157,14 +161,56 @@ test("blog hreflang alternates follow published translations", () => {
     assert.equal(BlogAlternates.languageSwitchPath("/en/services", index), "/services");
     assert.equal(BlogAlternates.languageSwitchPath("/", index), "/en");
     assert.equal(BlogAlternates.languageSwitchPath("/en", index), "/");
-
-    const services = alternatesFor("/services", "en", index);
-    assert.equal(services.languages?.fr, "https://rstride.fr/services");
-    assert.equal(services.languages?.en, "https://rstride.fr/en/services");
-    assert.equal(services.languages?.["x-default"], "https://rstride.fr/services");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+class OneLanguagePost {
+  static async omitsMissingAlternate(present: "fr" | "en") {
+    const missing = present === "fr" ? "en" : "fr";
+    const slug = `${present}-only`;
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "blog-one-language-"));
+    writeFixture(root, present, slug);
+
+    try {
+      assert.equal(getBlogPostBySlug(slug, present, root)?.slug, slug);
+      assert.equal(getBlogPostBySlug(slug, missing, root), null);
+
+      await BlogContent.using(root, async () => {
+        const generate = present === "fr" ? frArticleMetadata : enArticleMetadata;
+        const meta = await generate({ params: Promise.resolve({ slug }) });
+        const selfUrl = absoluteUrl(present, `/blog/${slug}`);
+        const missingUrl = absoluteUrl(missing, `/blog/${slug}`);
+        const pageLanguages = Object.values(meta.alternates?.languages ?? {});
+
+        assert.equal(meta.alternates?.canonical, selfUrl);
+        assert.equal(meta.alternates?.languages?.[present], selfUrl);
+        assert.equal(meta.alternates?.languages?.[missing], undefined);
+        assert.equal(meta.alternates?.languages?.["x-default"], selfUrl);
+        assert.equal(pageLanguages.includes(missingUrl), false);
+
+        const entries = sitemap();
+        const entry = entries.find((item) => item.url === selfUrl);
+        const sitemapLanguages = Object.values(entry?.alternates?.languages ?? {});
+        assert.equal(entry?.alternates?.languages?.[present], selfUrl);
+        assert.equal(entry?.alternates?.languages?.[missing], undefined);
+        assert.equal(entry?.alternates?.languages?.["x-default"], selfUrl);
+        assert.equal(sitemapLanguages.includes(missingUrl), false);
+        assert.equal(entries.some((item) => item.url === missingUrl), false);
+      });
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  }
+}
+
+test("french-only post metadata and sitemap omit the english hreflang", async () => {
+  await OneLanguagePost.omitsMissingAlternate("fr");
+});
+
+test("english-only post metadata and sitemap omit the french hreflang", async () => {
+  await OneLanguagePost.omitsMissingAlternate("en");
 });
 
 test("published blog pages only alternate to translations that exist", async () => {

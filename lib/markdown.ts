@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
@@ -10,6 +11,19 @@ import rehypeSlug from 'rehype-slug';
 import rehypeStringify from 'rehype-stringify';
 
 export const contentDirectory = path.join('content', 'blog');
+
+// Omitted directory arguments read this root. Production leaves it at content/blog.
+export class BlogContent {
+  private static readonly directories = new AsyncLocalStorage<string>();
+
+  static directory(): string {
+    return BlogContent.directories.getStore() ?? contentDirectory;
+  }
+
+  static using<T>(directory: string, run: () => T): T {
+    return BlogContent.directories.run(directory, run);
+  }
+}
 
 export interface BlogPostMeta {
   id: string;
@@ -86,7 +100,7 @@ export async function markdownToHtml(markdown: string) {
   return result.toString();
 }
 
-export function getBlogPosts(locale: 'fr' | 'en', directory: string = contentDirectory): BlogPostMeta[] {
+export function getBlogPosts(locale: 'fr' | 'en', directory: string = BlogContent.directory()): BlogPostMeta[] {
   const localeDir = path.join(directory, locale);
   
   if (!fs.existsSync(localeDir)) {
@@ -132,8 +146,8 @@ export function getBlogPosts(locale: 'fr' | 'en', directory: string = contentDir
   });
 }
 
-export function getBlogPostBySlug(slug: string, locale: 'fr' | 'en') {
-  const localeDir = path.join(contentDirectory, locale);
+export function getBlogPostBySlug(slug: string, locale: 'fr' | 'en', directory: string = BlogContent.directory()) {
+  const localeDir = path.join(directory, locale);
   if (!fs.existsSync(localeDir)) return null;
 
   // search recursively for the slug file
@@ -166,4 +180,23 @@ export function getBlogPostBySlug(slug: string, locale: 'fr' | 'en') {
 
   const { slug: postSlug, content, ...meta } = post;
   return { slug: postSlug, meta, content };
+}
+
+export class BlogPairing {
+  static unpairedPublishedSlugs(directory: string = contentDirectory): string[] {
+    const published = (locale: 'fr' | 'en') => new Set(getBlogPosts(locale, directory).map((post) => post.slug));
+    const french = published('fr');
+    const english = published('en');
+    const missing: string[] = [];
+
+    for (const slug of french) {
+      if (!english.has(slug)) missing.push(`fr/${slug}.md`);
+    }
+
+    for (const slug of english) {
+      if (!french.has(slug)) missing.push(`en/${slug}.md`);
+    }
+
+    return missing.sort();
+  }
 }

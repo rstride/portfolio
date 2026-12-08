@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -9,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { BlogList } from "@/components/blog-list";
 import {
+  BlogPairing,
   getBlogPostBySlug,
   getBlogPosts,
   markdownToHtml,
@@ -103,6 +105,52 @@ test("published posts follow the shared content contract", () => {
   }
 
   assert.deepEqual(postsByLocale.get("fr"), postsByLocale.get("en"));
+});
+
+test("published blog slugs are paired by filename in french and english", () => {
+  assert.deepEqual(BlogPairing.unpairedPublishedSlugs(), []);
+});
+
+class PairingFixture {
+  static write(root: string, locale: "fr" | "en", slug: string, published = true) {
+    const dir = path.join(root, locale, "notes");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, `${slug}.md`),
+      `---
+title: ${slug}
+excerpt: "Pairing fixture."
+date: "2026-01-02"
+tags: ["TEST"]
+icon: "FileText"
+author: "0x7CC"
+published: ${published}
+---
+
+Body
+`,
+    );
+  }
+}
+
+test("BlogPairing reports a published slug that exists in only one language", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "blog-pairing-"));
+  PairingFixture.write(root, "fr", "french-only");
+  PairingFixture.write(root, "en", "english-only");
+  PairingFixture.write(root, "fr", "drafted");
+  PairingFixture.write(root, "en", "drafted", false);
+  PairingFixture.write(root, "fr", "paired");
+  PairingFixture.write(root, "en", "paired");
+
+  try {
+    assert.deepEqual(BlogPairing.unpairedPublishedSlugs(root), [
+      "en/english-only.md",
+      "fr/drafted.md",
+      "fr/french-only.md",
+    ]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("featured authority articles exist in both locales", () => {
