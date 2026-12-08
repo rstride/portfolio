@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Globe, Menu, X } from 'lucide-react';
+import { BlogAlternates, type BlogSlugIndex } from '@/lib/blog-alternates';
 
-export function Navigation() {
+export function Navigation({ publishedBlogSlugs }: { publishedBlogSlugs: BlogSlugIndex }) {
   const pathname = usePathname();
   const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -37,15 +38,7 @@ export function Navigation() {
 
   const toggleLanguage = () => {
     setIsMobileMenuOpen(false);
-    if (isEnglish) {
-      // Switch to French
-      const newPath = pathname.replace(/^\/en/, '') || '/';
-      router.push(newPath);
-    } else {
-      // Switch to English
-      const newPath = pathname === '/' ? '/en' : `/en${pathname}`;
-      router.push(newPath);
-    }
+    router.push(BlogAlternates.languageSwitchPath(pathname, publishedBlogSlugs));
   };
 
   useEffect(() => {
