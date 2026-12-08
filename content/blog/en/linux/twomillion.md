@@ -8,15 +8,15 @@ tags:
   - WRITEUP
   - HACKTHEBOX
   - LINUX
-  - MEDIUM
+  - EASY
   - API-BYPASS
   - COMMAND-INJECTION
   - CVE-2023-0386
 category: WRITEUP
 platform: HACKTHEBOX
 target_os: LINUX
-difficulty: MEDIUM
-severity: MEDIUM
+difficulty: EASY
+severity: EASY
 icon: Terminal
 author: '0x7CC'
 ---

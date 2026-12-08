@@ -45,6 +45,10 @@ test("post normalization strips Markdown from excerpts and hides drafts", () => 
     normalizeExcerpt("A **bold** `excerpt` with [a link](https://example.test)."),
     "A bold excerpt with a link.",
   );
+  assert.equal(
+    normalizeExcerpt("Keep SCM_RIGHTS and l.wilson_adm in the excerpt."),
+    "Keep SCM_RIGHTS and l.wilson_adm in the excerpt.",
+  );
 
   assert.equal(
     normalizeBlogPost("draft", "## Draft", {
