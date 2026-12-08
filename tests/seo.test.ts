@@ -213,6 +213,116 @@ test("english-only post metadata and sitemap omit the french hreflang", async ()
   await OneLanguagePost.omitsMissingAlternate("en");
 });
 
+class PostFileReads {
+  static markdownFiles(root: string): string[] {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.name.endsWith(".md")) files.push(full);
+      }
+    };
+    walk(root);
+    return files;
+  }
+
+  static writeMany(root: string, count: number) {
+    for (let index = 0; index < count; index += 1) {
+      writeFixture(root, "fr", `post-${index}`);
+      writeFixture(root, "en", `post-${index}`);
+    }
+  }
+
+  static assertOnce(root: string, reads: Map<string, number>) {
+    const files = this.markdownFiles(root);
+    assert.ok(files.length > 1);
+    for (const file of files) {
+      assert.equal(reads.get(file), 1, file);
+    }
+  }
+}
+
+test("sitemap reads each post file once", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "blog-sitemap-reads-"));
+  const count = 40;
+  PostFileReads.writeMany(root, count);
+  writeFixture(root, "fr", "french-only");
+
+  try {
+    const { reads } = BlogContent.using(root, () => BlogContent.countingReads(() => {
+      const entries = sitemap();
+      const bilingual = entries.find((entry) => entry.url === "https://rstride.fr/blog/post-0");
+      const frenchOnly = entries.find((entry) => entry.url === "https://rstride.fr/blog/french-only");
+
+      assert.equal(bilingual?.alternates?.languages?.fr, "https://rstride.fr/blog/post-0");
+      assert.equal(bilingual?.alternates?.languages?.en, "https://rstride.fr/en/blog/post-0");
+      assert.equal(bilingual?.alternates?.languages?.["x-default"], "https://rstride.fr/blog/post-0");
+      assert.equal(frenchOnly?.alternates?.languages?.en, undefined);
+      assert.equal(frenchOnly?.alternates?.languages?.fr, "https://rstride.fr/blog/french-only");
+      assert.equal(entries.some((entry) => entry.url === "https://rstride.fr/en/blog/french-only"), false);
+      assert.equal(entries.filter((entry) => entry.url.includes("/blog/post-")).length, count * 2);
+    }));
+    PostFileReads.assertOnce(root, reads);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("article metadata drops hreflang after a translation is unpublished", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "blog-stale-hreflang-"));
+  const slug = "probe";
+  const englishUrl = "https://rstride.fr/en/blog/probe";
+  writeFixture(root, "fr", slug);
+  writeFixture(root, "en", slug);
+
+  try {
+    BlogContent.using(root, () => {
+      const published = buildArticleMetadata({
+        locale: "fr",
+        post: fixturePost(slug),
+      });
+      assert.equal(published.alternates?.languages?.en, englishUrl);
+
+      writeFixture(root, "en", slug, false);
+
+      const unpublished = buildArticleMetadata({
+        locale: "fr",
+        post: fixturePost(slug),
+      });
+      const languages = Object.values(unpublished.alternates?.languages ?? {});
+      assert.equal(unpublished.alternates?.languages?.fr, "https://rstride.fr/blog/probe");
+      assert.equal(unpublished.alternates?.languages?.en, undefined);
+      assert.equal(unpublished.alternates?.languages?.["x-default"], "https://rstride.fr/blog/probe");
+      assert.equal(languages.includes(englishUrl), false);
+    });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("article metadata reads each post file once per content folder", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "blog-metadata-reads-"));
+  const count = 40;
+  PostFileReads.writeMany(root, count);
+
+  try {
+    const { reads } = BlogContent.using(root, () => BlogContent.countingReads(() => {
+      for (let index = 0; index < count; index += 1) {
+        const meta = buildArticleMetadata({
+          locale: index % 2 === 0 ? "fr" : "en",
+          post: fixturePost(`post-${index}`),
+        });
+        assert.equal(meta.alternates?.languages?.fr, `https://rstride.fr/blog/post-${index}`);
+        assert.equal(meta.alternates?.languages?.en, `https://rstride.fr/en/blog/post-${index}`);
+      }
+    }));
+    PostFileReads.assertOnce(root, reads);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("published blog pages only alternate to translations that exist", async () => {
   const index = BlogAlternates.publishedSlugIndex(getBlogPosts);
 

@@ -15,6 +15,7 @@ export const contentDirectory = path.join('content', 'blog');
 // Omitted directory arguments read this root. Production leaves it at content/blog.
 export class BlogContent {
   private static readonly directories = new AsyncLocalStorage<string>();
+  private static readonly readCounts = new AsyncLocalStorage<Map<string, number>>();
 
   static directory(): string {
     return BlogContent.directories.getStore() ?? contentDirectory;
@@ -22,6 +23,43 @@ export class BlogContent {
 
   static using<T>(directory: string, run: () => T): T {
     return BlogContent.directories.run(directory, run);
+  }
+
+  static recordRead(file: string): void {
+    const counts = BlogContent.readCounts.getStore();
+    if (!counts) return;
+    counts.set(file, (counts.get(file) ?? 0) + 1);
+  }
+
+  static countingReads<T>(run: () => T): { result: T; reads: Map<string, number> } {
+    const reads = new Map<string, number>();
+    const result = BlogContent.readCounts.run(reads, run);
+    return { result, reads };
+  }
+
+  static fingerprint(directory: string): string {
+    const records: string[] = [];
+
+    const walk = (dir: string, prefix: string) => {
+      if (!fs.existsSync(dir)) return;
+      const entries = fs.readdirSync(dir, { withFileTypes: true })
+        .sort((left, right) => left.name.localeCompare(right.name));
+      for (const entry of entries) {
+        const relative = `${prefix}/${entry.name}`;
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(full, relative);
+        } else if (entry.isFile() && entry.name.endsWith('.md')) {
+          const stat = fs.statSync(full, { bigint: true });
+          // A same-tick rewrite can keep mtimeNs, so size is part of the key too.
+          records.push(`${relative}:${stat.mtimeNs}:${stat.size}`);
+        }
+      }
+    };
+
+    walk(path.join(directory, 'fr'), 'fr');
+    walk(path.join(directory, 'en'), 'en');
+    return records.join('\n');
   }
 }
 
@@ -123,6 +161,7 @@ export function getBlogPosts(locale: 'fr' | 'en', directory: string = BlogConten
     const fileName = path.basename(fullPath);
     const slug = fileName.replace(/\.md$/, '');
     const fileContents = fs.readFileSync(fullPath, 'utf8');
+    BlogContent.recordRead(fullPath);
     const matterResult = matter(fileContents);
 
     return normalizeBlogPost(

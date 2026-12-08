@@ -66,22 +66,17 @@ test("post normalization strips Markdown from excerpts and hides drafts", () => 
 });
 
 test("published posts follow the shared content contract", () => {
-  const postsByLocale = new Map<string, string[]>();
-
   for (const locale of ["fr", "en"] as const) {
     const directory = path.join(process.cwd(), "content", "blog", locale);
     const files = fs.readdirSync(directory, { recursive: true })
       .filter((entry): entry is string => typeof entry === "string" && entry.endsWith(".md"));
 
-    const slugs: string[] = [];
     for (const relativeFile of files) {
       const fullPath = path.join(directory, relativeFile);
       const parsed = matter(fs.readFileSync(fullPath, "utf8"));
       const metadata = parsed.data as Record<string, unknown>;
-      const slug = path.basename(relativeFile, ".md");
 
       if (metadata.published === false) continue;
-      slugs.push(slug);
 
       for (const field of ["id", "title", "excerpt", "date", "tags", "category", "icon", "author"]) {
         assert.ok(metadata[field], `${fullPath} is missing ${field}`);
@@ -104,11 +99,7 @@ test("published posts follow the shared content contract", () => {
         if (!isFencedCode) assert.doesNotMatch(line, /^# /, `${fullPath} must not contain a body H1`);
       }
     }
-
-    postsByLocale.set(locale, slugs.sort());
   }
-
-  assert.deepEqual(postsByLocale.get("fr"), postsByLocale.get("en"));
 });
 
 test("published blog slugs are paired by filename in french and english", () => {
