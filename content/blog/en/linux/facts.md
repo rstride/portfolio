@@ -97,7 +97,7 @@ A subsequent `/bin/bash -p` (if setuid was the payload) or a direct read perform
 
 ## Remediation and checks
 
-Patch Camaleon past the fixed releases for the media download and related S3 traversal issues; reject `..` and absolute paths in download parameters regardless of storage backend. Store object-storage keys outside world-readable application databases and rotate any key that lived in SQLite or the admin UI. Encrypt SSH keys with strong passphrases and keep private keys out of shared buckets. Replace `NOPASSWD: /usr/bin/facter` with a narrow inventory workflow that cannot load user-writable fact directories, or run facter only from trusted system paths with `--no-external-facts` / equivalent restrictions.
+Patch Camaleon past the fixed releases for the media download and related S3 traversal issues; reject `..` and absolute paths in download parameters regardless of storage backend. Store object-storage keys outside world-readable application databases and rotate any key that lived in SQLite or the admin UI. Encrypt SSH keys with strong passphrases and keep private keys out of shared buckets. Prefer removing `NOPASSWD: /usr/bin/facter` entirely. If a privileged inventory must stay, disable both user-controlled loaders: `--no-external-facts` alone still leaves the Ruby `--custom-dir` path open, so also block or pin custom facts to trusted system directories (or wrap facter so neither flag can point at attacker-writable paths).
 
 A retest should deny traversal reads of `/etc/passwd` and home files for a client session, reject the old MinIO keys, refuse SSH with the old private key, and show that sudo facter either is gone or cannot execute scripts from `/tmp`.
 
