@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getBlogPosts, type BlogPostMeta } from '@/lib/markdown';
 import type { ProjectCaseStudyMeta } from '@/lib/projects';
-import { BlogAlternates, type BlogSlugIndex } from '@/lib/blog-alternates';
+import { BlogAlternates } from '@/lib/blog-alternates';
 import { absoluteUrl, locales, siteUrl, type Locale } from '@/lib/site-url';
 
 export { absoluteUrl, locales, localizedPath, siteUrl, type Locale } from '@/lib/site-url';
@@ -114,12 +114,11 @@ function assetUrl(url: string): string {
 export function alternatesFor(
   path: string,
   locale: Locale,
-  index?: BlogSlugIndex,
 ): NonNullable<Metadata['alternates']> {
   const slug = BlogAlternates.slugFromBlogPath(path);
 
   if (slug) {
-    return BlogAlternates.forPost(slug, locale, index ?? BlogAlternates.publishedSlugIndex(getBlogPosts));
+    return BlogAlternates.forPost(slug, locale, BlogAlternates.publishedSlugIndex(getBlogPosts));
   }
 
   return {
@@ -128,14 +127,14 @@ export function alternatesFor(
   };
 }
 
-export function sitemapLanguagesFor(path: string, index?: BlogSlugIndex): Record<string, string> {
+export function sitemapLanguagesFor(path: string): Record<string, string> {
   const slug = BlogAlternates.slugFromBlogPath(path);
 
   if (!slug) {
     return BlogAlternates.languageMap(path, locales);
   }
 
-  return BlogAlternates.sitemapLanguages(slug, index ?? BlogAlternates.publishedSlugIndex(getBlogPosts));
+  return BlogAlternates.sitemapLanguages(slug, BlogAlternates.publishedSlugIndex(getBlogPosts));
 }
 
 export function buildPageMetadata({
@@ -212,16 +211,14 @@ export function buildProjectMetadata(locale: Locale, project: ProjectCaseStudyMe
 export function buildArticleMetadata({
   locale,
   post,
-  blogSlugIndex,
 }: {
   locale: Locale;
   post: BlogPostMeta;
-  blogSlugIndex?: BlogSlugIndex;
 }): Metadata {
   const seo = getPostSeo(post);
   const path = `/blog/${post.slug}`;
   const url = absoluteUrl(locale, path);
-  const alternates = alternatesFor(path, locale, blogSlugIndex);
+  const alternates = alternatesFor(path, locale);
   const alternateLocale = locales
     .filter((candidate) => candidate !== locale && alternates.languages?.[candidate])
     .map((candidate) => ogLocales[candidate]);

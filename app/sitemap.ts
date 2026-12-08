@@ -1,13 +1,11 @@
 import { MetadataRoute } from 'next';
 import { getBlogPosts } from '@/lib/markdown';
 import { getProjectCaseStudies } from '@/lib/projects';
-import { BlogAlternates } from '@/lib/blog-alternates';
 import { absoluteUrl, Locale, sitemapLanguagesFor } from '@/lib/seo';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const frPosts = getBlogPosts('fr');
   const enPosts = getBlogPosts('en');
-  const blogSlugs = BlogAlternates.publishedSlugIndex((locale) => (locale === 'fr' ? frPosts : enPosts));
   const projectUrls = (['fr', 'en'] as const).flatMap((locale) =>
     getProjectCaseStudies(locale).map((project) => ({
       url: absoluteUrl(locale, `/projects/${project.slug}`),
@@ -24,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: 'monthly' as const,
     priority: 0.7,
     alternates: {
-      languages: sitemapLanguagesFor(`/blog/${post.slug}`, blogSlugs),
+      languages: sitemapLanguagesFor(`/blog/${post.slug}`),
     },
   }));
 
@@ -34,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: 'monthly' as const,
     priority: 0.7,
     alternates: {
-      languages: sitemapLanguagesFor(`/blog/${post.slug}`, blogSlugs),
+      languages: sitemapLanguagesFor(`/blog/${post.slug}`),
     },
   }));
 
