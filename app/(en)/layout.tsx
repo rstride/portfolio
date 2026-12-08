@@ -4,6 +4,8 @@ import '../globals.css';
 import { Footer } from '@/components/footer';
 import { Navigation } from '@/components/navigation';
 import { StructuredData } from '@/components/structured-data';
+import { getBlogPosts } from '@/lib/markdown';
+import { BlogAlternates } from '@/lib/blog-alternates';
 import { pageSeo, siteName, siteUrl, websiteJsonLd } from '@/lib/seo';
 
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-headline' });
@@ -27,7 +29,7 @@ export default function EnglishRootLayout({ children }: { children: React.ReactN
           <div className="site-ambient-glow site-ambient-glow--left"></div>
           <div className="site-ambient-glow site-ambient-glow--right"></div>
         </div>
-        <Navigation />
+        <Navigation publishedBlogSlugs={BlogAlternates.publishedSlugIndex(getBlogPosts)} />
         <main className="relative z-10 flex-grow pt-24">{children}</main>
         <Footer />
       </body>

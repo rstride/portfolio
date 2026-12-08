@@ -1,24 +1,18 @@
 import type { Metadata } from 'next';
-import type { BlogPostMeta } from '@/lib/markdown';
+import { getBlogPosts, type BlogPostMeta } from '@/lib/markdown';
 import type { ProjectCaseStudyMeta } from '@/lib/projects';
+import { BlogAlternates, type BlogSlugIndex } from '@/lib/blog-alternates';
+import { absoluteUrl, locales, siteUrl, type Locale } from '@/lib/site-url';
 
-export type Locale = 'fr' | 'en';
+export { absoluteUrl, locales, localizedPath, siteUrl, type Locale } from '@/lib/site-url';
 
-export const siteUrl = 'https://rstride.fr';
 export const siteName = 'Romain Stride';
 export const defaultOgImage = `${siteUrl}/og-default.png`;
 export const defaultOgImageAlt = 'Romain Stride development and cybersecurity portfolio';
 
-export const locales: Locale[] = ['fr', 'en'];
-
 export const localeLabels: Record<Locale, string> = {
   fr: 'Français',
   en: 'English',
-};
-
-const localePrefixes: Record<Locale, string> = {
-  fr: '',
-  en: '/en',
 };
 
 const ogLocales: Record<Locale, string> = {
@@ -113,37 +107,35 @@ export const pageSeo = {
   },
 } as const;
 
-export function localizedPath(locale: Locale, path: string): string {
-  const normalizedPath = path === '/' ? '' : path.startsWith('/') ? path : `/${path}`;
-  return `${localePrefixes[locale]}${normalizedPath}` || '/';
-}
-
-export function absoluteUrl(locale: Locale, path: string): string {
-  const localized = localizedPath(locale, path);
-  return localized === '/' ? siteUrl : `${siteUrl}${localized}`;
-}
-
 function assetUrl(url: string): string {
   return url.startsWith('http://') || url.startsWith('https://') ? url : `${siteUrl}${url}`;
 }
 
-export function alternatesFor(path: string, locale: Locale): NonNullable<Metadata['alternates']> {
+export function alternatesFor(
+  path: string,
+  locale: Locale,
+  index?: BlogSlugIndex,
+): NonNullable<Metadata['alternates']> {
+  const slug = BlogAlternates.slugFromBlogPath(path);
+
+  if (slug) {
+    return BlogAlternates.forPost(slug, locale, index ?? BlogAlternates.publishedSlugIndex(getBlogPosts));
+  }
+
   return {
     canonical: absoluteUrl(locale, path),
-    languages: {
-      fr: absoluteUrl('fr', path),
-      en: absoluteUrl('en', path),
-      'x-default': absoluteUrl('fr', path),
-    },
+    languages: BlogAlternates.languageMap(path, locales),
   };
 }
 
-export function sitemapLanguagesFor(path: string): Record<string, string> {
-  return {
-    fr: absoluteUrl('fr', path),
-    en: absoluteUrl('en', path),
-    'x-default': absoluteUrl('fr', path),
-  };
+export function sitemapLanguagesFor(path: string, index?: BlogSlugIndex): Record<string, string> {
+  const slug = BlogAlternates.slugFromBlogPath(path);
+
+  if (!slug) {
+    return BlogAlternates.languageMap(path, locales);
+  }
+
+  return BlogAlternates.sitemapLanguages(slug, index ?? BlogAlternates.publishedSlugIndex(getBlogPosts));
 }
 
 export function buildPageMetadata({
@@ -220,19 +212,25 @@ export function buildProjectMetadata(locale: Locale, project: ProjectCaseStudyMe
 export function buildArticleMetadata({
   locale,
   post,
+  blogSlugIndex,
 }: {
   locale: Locale;
   post: BlogPostMeta;
+  blogSlugIndex?: BlogSlugIndex;
 }): Metadata {
   const seo = getPostSeo(post);
   const path = `/blog/${post.slug}`;
   const url = absoluteUrl(locale, path);
+  const alternates = alternatesFor(path, locale, blogSlugIndex);
+  const alternateLocale = locales
+    .filter((candidate) => candidate !== locale && alternates.languages?.[candidate])
+    .map((candidate) => ogLocales[candidate]);
 
   return {
     metadataBase: new URL(siteUrl),
     title: `${seo.title} | ${siteName}`,
     description: seo.description,
-    alternates: alternatesFor(path, locale),
+    alternates,
     openGraph: {
       title: seo.title,
       description: seo.description,
@@ -244,7 +242,7 @@ export function buildArticleMetadata({
       modifiedTime: post.updated || post.date,
       tags: post.tags,
       locale: ogLocales[locale],
-      alternateLocale: locales.filter((candidate) => candidate !== locale).map((candidate) => ogLocales[candidate]),
+      alternateLocale: alternateLocale.length > 0 ? alternateLocale : undefined,
       images: [
         {
           url: seo.image,

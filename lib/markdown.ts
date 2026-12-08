@@ -86,8 +86,8 @@ export async function markdownToHtml(markdown: string) {
   return result.toString();
 }
 
-export function getBlogPosts(locale: 'fr' | 'en'): BlogPostMeta[] {
-  const localeDir = path.join(contentDirectory, locale);
+export function getBlogPosts(locale: 'fr' | 'en', directory: string = contentDirectory): BlogPostMeta[] {
+  const localeDir = path.join(directory, locale);
   
   if (!fs.existsSync(localeDir)) {
     return [];
