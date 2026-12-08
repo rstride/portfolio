@@ -15,6 +15,7 @@ export const contentDirectory = path.join('content', 'blog');
 // Omitted directory arguments read this root. Production leaves it at content/blog.
 export class BlogContent {
   private static readonly directories = new AsyncLocalStorage<string>();
+  private static readonly readCounts = new AsyncLocalStorage<Map<string, number>>();
 
   static directory(): string {
     return BlogContent.directories.getStore() ?? contentDirectory;
@@ -22,6 +23,18 @@ export class BlogContent {
 
   static using<T>(directory: string, run: () => T): T {
     return BlogContent.directories.run(directory, run);
+  }
+
+  static recordRead(file: string): void {
+    const counts = BlogContent.readCounts.getStore();
+    if (!counts) return;
+    counts.set(file, (counts.get(file) ?? 0) + 1);
+  }
+
+  static countingReads<T>(run: () => T): { result: T; reads: Map<string, number> } {
+    const reads = new Map<string, number>();
+    const result = BlogContent.readCounts.run(reads, run);
+    return { result, reads };
   }
 }
 
@@ -123,6 +136,7 @@ export function getBlogPosts(locale: 'fr' | 'en', directory: string = BlogConten
     const fileName = path.basename(fullPath);
     const slug = fileName.replace(/\.md$/, '');
     const fileContents = fs.readFileSync(fullPath, 'utf8');
+    BlogContent.recordRead(fullPath);
     const matterResult = matter(fileContents);
 
     return normalizeBlogPost(

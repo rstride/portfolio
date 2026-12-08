@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getBlogPosts, type BlogPostMeta } from '@/lib/markdown';
+import { BlogContent, getBlogPosts, type BlogPostMeta } from '@/lib/markdown';
 import type { ProjectCaseStudyMeta } from '@/lib/projects';
 import { BlogAlternates } from '@/lib/blog-alternates';
 import { absoluteUrl, locales, siteUrl, type Locale } from '@/lib/site-url';
@@ -118,7 +118,12 @@ export function alternatesFor(
   const slug = BlogAlternates.slugFromBlogPath(path);
 
   if (slug) {
-    return BlogAlternates.forPost(slug, locale, BlogAlternates.publishedSlugIndex(getBlogPosts));
+    const directory = BlogContent.directory();
+    return BlogAlternates.forPost(
+      slug,
+      locale,
+      BlogAlternates.cachedIndex(directory, (candidate) => getBlogPosts(candidate, directory)),
+    );
   }
 
   return {
@@ -134,7 +139,11 @@ export function sitemapLanguagesFor(path: string): Record<string, string> {
     return BlogAlternates.languageMap(path, locales);
   }
 
-  return BlogAlternates.sitemapLanguages(slug, BlogAlternates.publishedSlugIndex(getBlogPosts));
+  const directory = BlogContent.directory();
+  return BlogAlternates.sitemapLanguages(
+    slug,
+    BlogAlternates.cachedIndex(directory, (candidate) => getBlogPosts(candidate, directory)),
+  );
 }
 
 export function buildPageMetadata({
