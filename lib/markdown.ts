@@ -36,6 +36,31 @@ export class BlogContent {
     const result = BlogContent.readCounts.run(reads, run);
     return { result, reads };
   }
+
+  static fingerprint(directory: string): string {
+    const records: string[] = [];
+
+    const walk = (dir: string, prefix: string) => {
+      if (!fs.existsSync(dir)) return;
+      const entries = fs.readdirSync(dir, { withFileTypes: true })
+        .sort((left, right) => left.name.localeCompare(right.name));
+      for (const entry of entries) {
+        const relative = `${prefix}/${entry.name}`;
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(full, relative);
+        } else if (entry.isFile() && entry.name.endsWith('.md')) {
+          const stat = fs.statSync(full, { bigint: true });
+          // A same-tick rewrite can keep mtimeNs, so size is part of the key too.
+          records.push(`${relative}:${stat.mtimeNs}:${stat.size}`);
+        }
+      }
+    };
+
+    walk(path.join(directory, 'fr'), 'fr');
+    walk(path.join(directory, 'en'), 'en');
+    return records.join('\n');
+  }
 }
 
 export interface BlogPostMeta {

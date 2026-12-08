@@ -122,7 +122,11 @@ export function alternatesFor(
     return BlogAlternates.forPost(
       slug,
       locale,
-      BlogAlternates.cachedIndex(directory, (candidate) => getBlogPosts(candidate, directory)),
+      BlogAlternates.cachedIndex(
+        directory,
+        BlogContent.fingerprint(directory),
+        (candidate) => getBlogPosts(candidate, directory),
+      ),
     );
   }
 
@@ -142,7 +146,11 @@ export function sitemapLanguagesFor(path: string): Record<string, string> {
   const directory = BlogContent.directory();
   return BlogAlternates.sitemapLanguages(
     slug,
-    BlogAlternates.cachedIndex(directory, (candidate) => getBlogPosts(candidate, directory)),
+    BlogAlternates.cachedIndex(
+      directory,
+      BlogContent.fingerprint(directory),
+      (candidate) => getBlogPosts(candidate, directory),
+    ),
   );
 }
 

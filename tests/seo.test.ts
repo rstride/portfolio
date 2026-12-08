@@ -269,6 +269,38 @@ test("sitemap reads each post file once", () => {
   }
 });
 
+test("article metadata drops hreflang after a translation is unpublished", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "blog-stale-hreflang-"));
+  const slug = "probe";
+  const englishUrl = "https://rstride.fr/en/blog/probe";
+  writeFixture(root, "fr", slug);
+  writeFixture(root, "en", slug);
+
+  try {
+    BlogContent.using(root, () => {
+      const published = buildArticleMetadata({
+        locale: "fr",
+        post: fixturePost(slug),
+      });
+      assert.equal(published.alternates?.languages?.en, englishUrl);
+
+      writeFixture(root, "en", slug, false);
+
+      const unpublished = buildArticleMetadata({
+        locale: "fr",
+        post: fixturePost(slug),
+      });
+      const languages = Object.values(unpublished.alternates?.languages ?? {});
+      assert.equal(unpublished.alternates?.languages?.fr, "https://rstride.fr/blog/probe");
+      assert.equal(unpublished.alternates?.languages?.en, undefined);
+      assert.equal(unpublished.alternates?.languages?.["x-default"], "https://rstride.fr/blog/probe");
+      assert.equal(languages.includes(englishUrl), false);
+    });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("article metadata reads each post file once per content folder", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "blog-metadata-reads-"));
   const count = 40;

@@ -5,7 +5,7 @@ import { absoluteUrl, locales, localizedPath, type Locale } from '@/lib/site-url
 export type BlogSlugIndex = Record<Locale, readonly string[]>;
 
 export class BlogAlternates {
-  private static readonly indexes = new Map<string, BlogSlugIndex>();
+  private static readonly indexes = new Map<string, { fingerprint: string; index: BlogSlugIndex }>();
 
   static publishedSlugIndex(
     load: (locale: Locale) => readonly { slug: string }[],
@@ -18,13 +18,14 @@ export class BlogAlternates {
 
   static cachedIndex(
     directory: string,
+    fingerprint: string,
     load: (locale: Locale) => readonly { slug: string }[],
   ): BlogSlugIndex {
     const cached = this.indexes.get(directory);
-    if (cached) return cached;
+    if (cached?.fingerprint === fingerprint) return cached.index;
 
     const index = this.publishedSlugIndex(load);
-    this.indexes.set(directory, index);
+    this.indexes.set(directory, { fingerprint, index });
     return index;
   }
 
