@@ -28,6 +28,8 @@ def validate(root=ROOT):
                     permissions.get(key) == 'write' for key in ('packages', 'contents', 'id-token'))):
                 errors.append(f'{filename}: release write permission is forbidden')
         for job_name, job in workflow.get('jobs', {}).items():
+            if job.get('runs-on') != ['self-hosted', 'Linux', 'X64', 'prisma-folio-ci']:
+                errors.append(f'{filename}/{job_name}: expected a VPS runner')
             if not job.get('timeout-minutes'):
                 errors.append(f'{filename}/{job_name}: timeout is required')
             for step in job.get('steps', []):
@@ -51,7 +53,7 @@ def validate(root=ROOT):
     if not any('python3 .github/ci/check-workflows.py' in step.get('run', '') for step in planning_steps):
         errors.append('Planning must include workflow policy verification')
     gate = ci['jobs']['ci-result']
-    if gate['if'] != 'always()' or gate.get('name') != 'CI result':
+    if gate['if'] != "always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)" or gate.get('name') != 'CI result':
         errors.append('CI result must always report')
     if set(gate['needs']) != set(ci['jobs']) - {'ci-result'}:
         errors.append('CI result must depend on every verification job')

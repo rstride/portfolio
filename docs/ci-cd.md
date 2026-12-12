@@ -1,9 +1,11 @@
 # Verification and deployment
 
-GitHub Actions runs Verify on pull requests, pushes to main and manual requests.
-Merging does not publish an image or change production.
+GitHub Actions runs Verify on the VPS for trusted pull requests and main.
+After an application merge passes Verify, the VPS automatically publishes to
+GHCR and deploys through PrismaServer. Check the VPS deployment status on the
+main commit. Fork PRs do not run on the production host.
 
-Run these commands from PrismaServer on the production VPS.
+For manual recovery run these commands from PrismaServer on the production VPS.
 
 ```bash
 k8s/scripts/release-image.sh production portfolio
