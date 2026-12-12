@@ -1,13 +1,13 @@
 ---
 id: "HTB-2026-FIREFLOW"
-title: "Writeup HTB Fireflow : RCE Langflow jusqu'au root Kubernetes"
-seoTitle: "HTB Fireflow : RCE Langflow vers root k8s"
-seoDescription: "Writeup HTB Fireflow (fireflow.htb), Linux Medium : CVE-2026-33017 Langflow, abus JWT none sur MCP, puis nodes/proxy Kubernetes jusqu'au root hôte."
-excerpt: "Writeup HTB Fireflow (fireflow.htb), Linux Medium : CVE-2026-33017 Langflow, abus JWT none sur MCP, puis nodes/proxy Kubernetes jusqu'au root hôte."
+title: "Writeup HTB Fireflow (Linux moyen) : RCE Langflow et élévation Kubernetes"
+seoTitle: "HTB Fireflow : writeup Langflow & K8s"
+seoDescription: "Writeup HTB Fireflow (fireflow.htb), Linux moyen : RCE Langflow CVE-2026-33017, contournement JWT alg:none sur MCP, puis nodes/proxy Kubernetes vers root."
+excerpt: "Writeup HTB Fireflow (fireflow.htb), Linux moyen : RCE Langflow CVE-2026-33017, contournement JWT alg:none sur MCP, puis nodes/proxy Kubernetes vers root."
 date: "2026-12-12"
 updated: "2026-12-12"
 retired: "2026-06-23"
-tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "FIREFLOW", "LANGFLOW", "RCE", "KUBERNETES", "K3S", "KUBELET", "MCP", "JWT", "PRIVESC"]
+tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "LANGFLOW", "CVE-2026-33017", "MCP", "JWT", "KUBERNETES"]
 category: "WRITEUP"
 platform: "HACKTHEBOX"
 target_os: "LINUX"
