@@ -16,12 +16,24 @@ def read_yaml(path):
 
 def validate(root=ROOT):
     errors = []
-    workflows = {p.name: read_yaml(p) for p in (root / '.github/workflows').glob('*.yml')}
+    workflows = {p.name: read_yaml(p) for p in (root / '.github/workflows').glob('*.y*ml')}
     for filename, workflow in workflows.items():
+        triggers = workflow.get('on', {})
+        if workflow.get('name') in ('Publish', 'Deliver', 'Promote', 'Roll back component') or any(
+                event in triggers for event in ('workflow_run', 'repository_dispatch')):
+            errors.append(f'{filename}: publishing and promotion belong on the VPS')
+        for scope in (workflow, *workflow['jobs'].values()):
+            permissions = scope.get('permissions', {})
+            if permissions == 'write-all' or (isinstance(permissions, dict) and any(
+                    permissions.get(key) == 'write' for key in ('packages', 'contents', 'id-token'))):
+                errors.append(f'{filename}: release write permission is forbidden')
         for job_name, job in workflow.get('jobs', {}).items():
             if not job.get('timeout-minutes'):
                 errors.append(f'{filename}/{job_name}: timeout is required')
             for step in job.get('steps', []):
+                if str(step.get('with', {}).get('push', '')).lower() == 'true' or re.search(
+                        r'\bdocker (?:push|buildx build[^\n]*--push)\b', step.get('run', '')):
+                    errors.append(f'{filename}/{job_name}: image pushes belong on the VPS')
                 action = step.get('uses', '')
                 if action and not re.fullmatch(r'[\w./-]+@[0-9a-f]{40}', action):
                     errors.append(f'{filename}/{job_name}: action is not SHA pinned: {action}')
@@ -43,46 +55,6 @@ def validate(root=ROOT):
         errors.append('CI result must always report')
     if set(gate['needs']) != set(ci['jobs']) - {'ci-result'}:
         errors.append('CI result must depend on every verification job')
-    release = next(w for w in workflows.values() if w['name'] == 'Publish')
-    if release['on']['workflow_run']['workflows'] != ['Verify']:
-        errors.append('Publish must follow Verify')
-    if release['on']['workflow_run'].get('branches') != ['main'] or release['on']['workflow_run'].get('types') != ['completed']:
-        errors.append('Publish must follow completed main verification')
-    if 'success' not in release['jobs']['candidate'].get('if', ''):
-        errors.append('Publish must require successful verification')
-    receipt_job = release['jobs']['publication-result']
-    if receipt_job.get('permissions') != {'contents': 'write', 'actions': 'read'}:
-        errors.append('Only publication finalization requires source-repository receipt writes and evidence reads')
-    for name, job in release['jobs'].items():
-        if name != 'publication-result' and job.get('permissions', {}).get('contents') == 'write':
-            errors.append(f'Publish/{name}: image and eligibility jobs must not write source')
-    for name, job in release['jobs'].items():
-        if name not in ('candidate', 'publication-result', 'ctem-runtime'):
-            if job.get('needs') != 'candidate' or not job.get('if'):
-                errors.append(f'Publish/{name}: image must depend on eligibility decision')
-            if job.get('permissions', {}).get('packages') != 'write' or job.get('permissions', {}).get('id-token') != 'write':
-                errors.append(f'Publish/{name}: native package publication and signing permissions required')
-    if 'ctem-runtime' in release['jobs']:
-        for component in ('platform', 'ctem'):
-            steps = release['jobs'][component]['steps']
-            builds = [s for s in steps if s.get('uses', '').startswith('docker/build-push-action@')]
-            setups = [s for s in steps if s.get('uses', '').startswith('docker/setup-buildx-action@')]
-            if len(builds) != 1 or builds[0].get('with', {}).get('builder') != 'prisma-ci':
-                errors.append(f'{component}: publication must explicitly use the persistent CI builder')
-            if len(setups) != 1 or setups[0].get('with', {}).get('driver') != 'docker-container':
-                errors.append(f'{component}: registry cache requires the container BuildKit driver')
-        mode = release['jobs']['ctem-runtime']
-        if set(mode['needs']) != {'candidate', 'ctem'} or mode['runs-on'] != 'ubuntu-24.04' or mode.get('permissions', {}).get('packages') != 'read':
-            errors.append('CTEM modes must validate the built candidate on a hosted runner')
-        if 'ctem-runtime' not in release['jobs']['publication-result']['needs'] or "needs.ctem-runtime.result == 'success'" not in release['jobs']['publication-result']['if']:
-            errors.append('Release evidence requires successful CTEM mode validation')
-    deliver = workflows['deliver.yml']
-    if deliver['on']['workflow_run']['workflows'] != ['Publish']:
-        errors.append('Deliver must follow Publish')
-    if not any('actions/create-github-app-token@' in s.get('uses', '') for s in deliver['jobs']['queue']['steps']):
-        errors.append('Delivery must use a short-lived App token')
-    if 'success' not in deliver['jobs']['queue'].get('if', '') or deliver['on']['workflow_run'].get('branches') != ['main']:
-        errors.append('Deliver must require successful main publication')
     return errors
 
 
