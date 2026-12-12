@@ -4,7 +4,7 @@ title: "HTB Garfield Writeup: Logon Script Hijack (Hard Windows)"
 seoTitle: "HTB Garfield Writeup: Logon Script Hijack"
 seoDescription: "HTB Garfield (garfield.htb) writeup, Hard Windows AD: logon script hijack via a scriptPath ACE to l.wilson_adm, then the Administrator hash cached on RODC."
 excerpt: "HTB Garfield (garfield.htb) writeup, Hard Windows AD: logon script hijack via a scriptPath ACE to l.wilson_adm, then the Administrator hash cached on RODC."
-date: "2026-12-08"
+date: "2026-04-04"
 updated: "2026-12-08"
 retired: "2026-11-07"
 tags: ["WRITEUP", "HACKTHEBOX", "WINDOWS", "HARD", "ACTIVE-DIRECTORY", "SCRIPTPATH", "RODC", "PASS-THE-HASH"]

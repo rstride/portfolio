@@ -2,7 +2,7 @@
 id: HTB-2026-TWOMILLION
 title: TwoMillion
 excerpt: "TwoMillion is an API authorization lesson that becomes a command-injection and local privilege-escalation chain. Each API response must be interpreted in the context of the caller's role."
-date: '2025-09-20'
+date: '2023-06-07'
 updated: "2026-10-15"
 tags:
   - WRITEUP

@@ -4,7 +4,7 @@ title: "HTB CCTV : writeup SQLi ZoneMinder (Facile Linux)"
 seoTitle: "HTB CCTV : writeup SQLi ZoneMinder"
 seoDescription: "Writeup HTB CCTV (cctv.htb), Linux facile : injection SQL ZoneMinder (CVE-2024-51482), SSH en tant que mark, puis MotionEye CVE-2025-60787 jusqu'à root."
 excerpt: "Writeup HTB CCTV (cctv.htb), Linux facile : injection SQL ZoneMinder (CVE-2024-51482), SSH en tant que mark, puis MotionEye CVE-2025-60787 jusqu'à root."
-date: "2026-12-08"
+date: "2026-03-07"
 updated: "2026-12-08"
 retired: "2026-07-11"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "EASY", "ZONEMINDER", "SQLI", "CVE-2024-51482", "CVE-2025-60787"]

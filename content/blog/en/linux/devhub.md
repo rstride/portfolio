@@ -4,7 +4,7 @@ title: "HTB DevHub Writeup: MCPJam RCE (Medium Linux)"
 seoTitle: "HTB DevHub Writeup: MCPJam RCE"
 seoDescription: "HTB DevHub writeup, Medium Linux: MCPJam Inspector STDIO command execution, a leaked Jupyter token for the analyst user, then a hidden OPSMCP tool to root."
 excerpt: "HTB DevHub writeup, Medium Linux: MCPJam Inspector STDIO command execution, a leaked Jupyter token for the analyst user, then a hidden OPSMCP tool to root."
-date: "2026-12-08"
+date: "2026-05-30"
 updated: "2026-12-08"
 retired: "2026-10-10"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "MCPJAM", "MCP", "JUPYTER"]

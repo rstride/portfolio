@@ -4,7 +4,7 @@ title: "HTB NanoCorp Writeup: NTLM Leak to SYSTEM (Hard Windows)"
 seoTitle: "HTB NanoCorp Writeup: NTLM Leak to SYSTEM"
 seoDescription: "HTB NanoCorp (nanocorp.htb) writeup, Hard Windows AD: NTLM hash coercion (CVE-2025-24071), DACL abuse to WinRM, then Check_MK CVE-2024-0670 to SYSTEM."
 excerpt: "HTB NanoCorp (nanocorp.htb) writeup, Hard Windows AD: NTLM hash coercion (CVE-2025-24071), DACL abuse to WinRM, then Check_MK CVE-2024-0670 to SYSTEM."
-date: "2026-12-08"
+date: "2025-11-08"
 updated: "2026-12-08"
 retired: "2026-06-20"
 tags: ["WRITEUP", "HACKTHEBOX", "WINDOWS", "HARD", "ACTIVE-DIRECTORY", "CVE-2025-24071", "CVE-2024-0670", "DACL", "NTLM-COERCION"]

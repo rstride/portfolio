@@ -4,7 +4,7 @@ title: "HTB Checkpoint : writeup BadSuccessor dMSA (Moyen Windows)"
 seoTitle: "HTB Checkpoint : writeup BadSuccessor dMSA"
 seoDescription: "Writeup HTB Checkpoint (checkpoint.htb), Windows moyen : compte restauré, extension VS Code piégée, BadSuccessor, puis snapshot de VM jusqu'à Domain Admin."
 excerpt: "Writeup HTB Checkpoint (checkpoint.htb), Windows moyen : compte restauré, extension VS Code piégée, BadSuccessor, puis snapshot de VM jusqu'à Domain Admin."
-date: "2026-12-08"
+date: "2026-06-13"
 updated: "2026-12-08"
 retired: "2026-10-24"
 tags: ["WRITEUP", "HACKTHEBOX", "WINDOWS", "MEDIUM", "ACTIVE-DIRECTORY", "BADSUCCESSOR", "DMSA", "VOLATILITY", "PASS-THE-HASH"]

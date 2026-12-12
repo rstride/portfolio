@@ -4,7 +4,7 @@ title: "HTB Pirate : writeup Pre-2k vers Domain Admin (Difficile Windows)"
 seoTitle: "HTB Pirate : writeup Pre-2k vers Domain Admin"
 seoDescription: "Writeup HTB Pirate (pirate.htb), Windows AD difficile : compte machine pre-2000, gMSA, relais LDAP et RBCD, puis SPN/KCD détourné vers Domain Admin."
 excerpt: "Writeup HTB Pirate (pirate.htb), Windows AD difficile : compte machine pre-2000, gMSA, relais LDAP et RBCD, puis SPN/KCD détourné vers Domain Admin."
-date: "2026-12-08"
+date: "2026-02-28"
 updated: "2026-12-08"
 retired: "2026-09-05"
 tags: ["WRITEUP", "HACKTHEBOX", "WINDOWS", "HARD", "ACTIVE-DIRECTORY", "GMSA", "RBCD", "KCD", "NTLM-RELAY", "SHADOW-CREDENTIALS"]

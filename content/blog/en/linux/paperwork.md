@@ -4,7 +4,7 @@ title: "HTB PaperWork Writeup: LPD Injection (Easy Linux)"
 seoTitle: "HTB PaperWork Writeup: LPD Injection"
 seoDescription: "HTB PaperWork (paperwork.htb) writeup, Easy Linux: LPD job-name command injection, PJL path traversal to archivist, then an SCM_RIGHTS fd leak to root."
 excerpt: "HTB PaperWork (paperwork.htb) writeup, Easy Linux: LPD job-name command injection, PJL path traversal to archivist, then an SCM_RIGHTS fd leak to root."
-date: "2026-12-08"
+date: "2026-07-11"
 updated: "2026-12-08"
 retired: "2026-10-15"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "EASY", "LPD", "PJL", "PATH-TRAVERSAL", "SCM-RIGHTS"]

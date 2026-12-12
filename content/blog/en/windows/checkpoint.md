@@ -4,7 +4,7 @@ title: "HTB Checkpoint Writeup: BadSuccessor dMSA (Medium Windows)"
 seoTitle: "HTB Checkpoint Writeup: BadSuccessor dMSA"
 seoDescription: "HTB Checkpoint (checkpoint.htb) writeup, Medium Windows AD: restored user, malicious VS Code extension, BadSuccessor dMSA, then VM memory to Domain Admin."
 excerpt: "HTB Checkpoint (checkpoint.htb) writeup, Medium Windows AD: restored user, malicious VS Code extension, BadSuccessor dMSA, then VM memory to Domain Admin."
-date: "2026-12-08"
+date: "2026-06-13"
 updated: "2026-12-08"
 retired: "2026-10-24"
 tags: ["WRITEUP", "HACKTHEBOX", "WINDOWS", "MEDIUM", "ACTIVE-DIRECTORY", "BADSUCCESSOR", "DMSA", "VOLATILITY", "PASS-THE-HASH"]

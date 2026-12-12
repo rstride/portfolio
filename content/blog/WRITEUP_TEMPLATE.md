@@ -13,7 +13,7 @@ Replace all placeholders in this starting frontmatter before publication:
 id: "REQ-YYYY-NNN"
 title: "Specific technical subject"
 excerpt: "A complete plain-text sentence describing the mechanism and useful takeaway, at least 80 characters."
-date: "YYYY-MM-DD"
+date: "YYYY-MM-DD" # HTB machine release date
 updated: "YYYY-MM-DD"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "API"]
 category: "WRITEUP"
@@ -26,7 +26,8 @@ published: false
 ---
 ```
 
-- Preserve original publication dates. Set `updated` to the actual substantive revision date in both languages.
+- For Hack The Box writeups, `date` is the machine's release date (`YYYY-MM-DD`). Use that same release date in the English and French posts. Set `updated` to the substantive revision date in both languages. When `retired` is set, it is on or after the release `date`, and `updated` is on or after both.
+- For guides and research, `date` is the original publication date. Set `updated` to the substantive revision date in both languages.
 - During revisions, preserve IDs, slugs, authors, categories, difficulty, and featured status.
 - Guides and research use `GUIDE` or `RESEARCH` with corresponding tags; omit inapplicable machine metadata. Add `featured: true` only deliberately.
 - Machine difficulties are `EASY`, `MEDIUM`, `HARD`, or `INSANE`. Difficulty is distinct from vulnerability severity.

@@ -4,7 +4,7 @@ title: "HTB PingPong Writeup: ADCS ESC13 to DA (Insane Windows)"
 seoTitle: "HTB PingPong Writeup: ADCS ESC13 to DA"
 seoDescription: "HTB PingPong (dc1.ping.htb) writeup, Insane Windows AD: Kerberos-only access, ADCS ESC13, trust pivot, gMSA, JEA, RBCD, then ESC4 to ESC1 for root."
 excerpt: "HTB PingPong (dc1.ping.htb) writeup, Insane Windows AD: Kerberos-only access, ADCS ESC13, trust pivot, gMSA, JEA, RBCD, then ESC4 to ESC1 for root."
-date: "2026-12-08"
+date: "2026-04-25"
 updated: "2026-12-08"
 retired: "2026-11-21"
 tags: ["WRITEUP", "HACKTHEBOX", "WINDOWS", "INSANE", "ACTIVE-DIRECTORY", "ADCS", "ESC13", "ESC4", "ESC1", "GMSA", "RBCD", "JEA"]

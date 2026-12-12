@@ -4,7 +4,7 @@ title: "HTB MakeSense : writeup XSS WordPress (Moyen Linux)"
 seoTitle: "HTB MakeSense : writeup XSS WordPress"
 seoDescription: "Writeup HTB MakeSense (makesense.htb), Linux moyen : XSS stocké dans un thème WordPress, web shell par plugin, puis service OCR root écrivant des .php."
 excerpt: "Writeup HTB MakeSense (makesense.htb), Linux moyen : XSS stocké dans un thème WordPress, web shell par plugin, puis service OCR root écrivant des .php."
-date: "2026-12-08"
+date: "2026-07-04"
 updated: "2026-12-08"
 retired: "2026-10-31"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "WORDPRESS", "STORED-XSS", "OCR"]

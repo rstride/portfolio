@@ -4,7 +4,7 @@ title: "HTB Reactor Writeup: React2Shell (Easy Linux)"
 seoTitle: "HTB Reactor Writeup: React2Shell"
 seoDescription: "HTB Reactor (reactor.htb) writeup, Easy Linux: React2Shell (CVE-2025-55182) RCE on Next.js, a cracked DB hash for SSH, then the Node inspector to root."
 excerpt: "HTB Reactor (reactor.htb) writeup, Easy Linux: React2Shell (CVE-2025-55182) RCE on Next.js, a cracked DB hash for SSH, then the Node inspector to root."
-date: "2026-12-08"
+date: "2026-05-23"
 updated: "2026-12-08"
 retired: "2026-10-03"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "EASY", "NEXTJS", "REACT2SHELL", "CVE-2025-55182", "NODE-INSPECTOR"]

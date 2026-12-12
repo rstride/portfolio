@@ -4,7 +4,7 @@ title: "HTB WingData Writeup: Wing FTP RCE (Easy Linux)"
 seoTitle: "HTB WingData Writeup: Wing FTP RCE"
 seoDescription: "HTB WingData (wingdata.htb) writeup, Easy Linux: Wing FTP Server 7.4.3 null-byte RCE (CVE-2025-47812), then a sudo-run backup restore script to root."
 excerpt: "HTB WingData (wingdata.htb) writeup, Easy Linux: Wing FTP Server 7.4.3 null-byte RCE (CVE-2025-47812), then a sudo-run backup restore script to root."
-date: "2026-12-08"
+date: "2026-02-14"
 updated: "2026-12-08"
 retired: "2026-06-27"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "EASY", "WING-FTP", "CVE-2025-47812", "CVE-2025-4517", "SUDO"]

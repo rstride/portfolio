@@ -4,7 +4,7 @@ title: "HTB SmartHire Writeup: MLflow Pickle RCE (Medium Linux)"
 seoTitle: "HTB SmartHire Writeup: MLflow Pickle RCE"
 seoDescription: "HTB SmartHire (smarthire.htb) writeup, Medium Linux: default MLflow credentials, a poisoned model pickle for RCE, then a .pth file in a writable dir."
 excerpt: "HTB SmartHire (smarthire.htb) writeup, Medium Linux: default MLflow credentials, a poisoned model pickle for RCE, then a .pth file in a writable dir."
-date: "2026-12-08"
+date: "2026-05-16"
 updated: "2026-12-08"
 retired: "2026-09-26"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "MLFLOW", "PICKLE", "SUDO"]

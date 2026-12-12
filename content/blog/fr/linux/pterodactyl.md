@@ -4,7 +4,7 @@ title: "HTB Pterodactyl : writeup LFI du panel (Moyen Linux)"
 seoTitle: "HTB Pterodactyl : writeup LFI du panel"
 seoDescription: "Writeup HTB Pterodactyl (pterodactyl.htb), Linux moyen : LFI du panel (CVE-2025-49132) vers RCE via pearcmd, puis CVE-2025-6018 et CVE-2025-6019."
 excerpt: "Writeup HTB Pterodactyl (pterodactyl.htb), Linux moyen : LFI du panel (CVE-2025-49132) vers RCE via pearcmd, puis CVE-2025-6018 et CVE-2025-6019."
-date: "2026-12-08"
+date: "2026-02-07"
 updated: "2026-12-08"
 retired: "2026-05-16"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "PTERODACTYL", "CVE-2025-49132", "CVE-2025-6018", "CVE-2025-6019", "PEARCMD", "POLKIT", "UDISKS"]

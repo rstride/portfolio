@@ -5,14 +5,14 @@
  * Content-safety checks for the blog, focused on Hack The Box writeups.
  *
  * 1. Every published HTB writeup (category WRITEUP + platform HACKTHEBOX)
- *    dated on or after 2026-12-08 must carry a `retired: YYYY-MM-DD`
- *    field, and that retirement date must not be later than the post's
- *    own `date`. HTB forbids publishing solutions for machines that have
- *    not retired, so a post without a verified past retirement date must
- *    not ship. Writeups dated earlier omit the field: their recorded
- *    date is often the machine release, which is before retirement, so
- *    backfilling a real retire date would fail the date ordering rule.
- *    A `retired` value on any post is still checked.
+ *    uses `date` as the HTB machine release date (YYYY-MM-DD). A writeup
+ *    whose release date is on or after 2026-12-08 must carry
+ *    `retired: YYYY-MM-DD`. Retirement is on or after release, so the
+ *    check fails when `retired < date`. When `updated` is present it must
+ *    also be YYYY-MM-DD, and the check fails when `updated < retired` or
+ *    `updated < date`. Writeups released before 2026-12-08 may omit
+ *    `retired` (that field was not backfilled on the earlier set). A
+ *    `retired` value on any post is still checked.
  *
  * 2. No post (any locale, any category) may contain a bare 32-character
  *    hex string (\b[a-f0-9]{32}\b, case-insensitive). On these pages that
@@ -32,11 +32,10 @@ import matter from 'gray-matter';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HEX32_RE = /\b[a-f0-9]{32}\b/i;
-// `retired` landed with the 2026-12-08 publish (Facts and this batch).
-// Earlier writeups record a publication date that is often the machine
-// release, which is before HTB retirement, so a real `retired` value
-// would fail the retired <= date rule. Do not fail those files only for
-// omitting the field. Any post that sets `retired` is still validated.
+// `retired` landed with the 2026-12-08 batch and was not backfilled onto
+// earlier writeups. `date` is the HTB release date, which for that earlier
+// set is before 2026-12-08, so those files may omit `retired`. Any post
+// that sets `retired` is still validated against the release date.
 const RETIRED_REQUIRED_FROM = "2026-12-08";
 
 export function gatherMarkdownFiles(dir) {
@@ -85,22 +84,37 @@ export function checkWriteups(contentRoot) {
 
       const retired = meta.retired;
       const date = meta.date;
-      const predatesRetiredField =
-        date && DATE_RE.test(String(date)) && String(date) < RETIRED_REQUIRED_FROM;
+      const updated = meta.updated;
+      const dateOk = Boolean(date && DATE_RE.test(String(date)));
+      const predatesRetiredField = dateOk && String(date) < RETIRED_REQUIRED_FROM;
+      const retiredOk = Boolean(retired && DATE_RE.test(String(retired)));
+
       if (!retired) {
-        if (predatesRetiredField) continue;
-        errors.push(`${rel}: HTB writeup is missing the "retired: YYYY-MM-DD" field`);
-        continue;
-      }
-      if (!DATE_RE.test(String(retired))) {
+        if (!predatesRetiredField) {
+          errors.push(`${rel}: HTB writeup is missing the "retired: YYYY-MM-DD" field`);
+        }
+      } else if (!retiredOk) {
         errors.push(`${rel}: "retired" must be YYYY-MM-DD, got "${retired}"`);
-        continue;
+      } else if (dateOk && String(retired) < String(date)) {
+        errors.push(
+          `${rel}: "retired" (${retired}) is earlier than "date" (${date}); retirement cannot precede the HTB release date`,
+        );
       }
-      if (date && DATE_RE.test(String(date))) {
-        if (String(retired) > String(date)) {
-          errors.push(
-            `${rel}: "retired" (${retired}) is later than "date" (${date}); a machine must retire before its writeup is published`,
-          );
+
+      if (updated) {
+        if (!DATE_RE.test(String(updated))) {
+          errors.push(`${rel}: "updated" must be YYYY-MM-DD, got "${updated}"`);
+        } else {
+          if (retiredOk && String(updated) < String(retired)) {
+            errors.push(
+              `${rel}: "updated" (${updated}) is earlier than "retired" (${retired})`,
+            );
+          }
+          if (dateOk && String(updated) < String(date)) {
+            errors.push(
+              `${rel}: "updated" (${updated}) is earlier than "date" (${date})`,
+            );
+          }
         }
       }
     }
@@ -117,5 +131,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const e of errors) console.error(`  - ${e}`);
     process.exit(1);
   }
-  console.log('check-writeups: all writeups pass (retired dates present, no exposed flags/hashes).');
+  console.log('check-writeups: all writeups pass (release, retired, and updated dates ordered; no exposed flags/hashes).');
 }

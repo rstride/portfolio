@@ -4,7 +4,7 @@ title: "HTB Bedside Writeup: pdfminer Pickle RCE (Medium Linux)"
 seoTitle: "HTB Bedside Writeup: pdfminer Pickle RCE"
 seoDescription: "HTB Bedside (bedside.htb) writeup, Medium Linux: a pdfminer CMap pickle gives RCE, path traversal leaks an SSH key, then a PyTorch checkpoint abuses sudo."
 excerpt: "HTB Bedside (bedside.htb) writeup, Medium Linux: a pdfminer CMap pickle gives RCE, path traversal leaks an SSH key, then a PyTorch checkpoint abuses sudo."
-date: "2026-12-08"
+date: "2026-07-18"
 updated: "2026-12-08"
 retired: "2026-12-05"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "PDFMINER", "PICKLE", "PATH-TRAVERSAL", "PYTORCH", "SUDO"]
