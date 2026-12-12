@@ -4,7 +4,7 @@ title: "Writeup HTB Fireflow (Linux moyen) : RCE Langflow et élévation Kuberne
 seoTitle: "HTB Fireflow : writeup Langflow & K8s"
 seoDescription: "Writeup HTB Fireflow (fireflow.htb), Linux moyen : RCE Langflow CVE-2026-33017, contournement JWT alg:none sur MCP, puis nodes/proxy Kubernetes vers root."
 excerpt: "Writeup HTB Fireflow (fireflow.htb), Linux moyen : RCE Langflow CVE-2026-33017, contournement JWT alg:none sur MCP, puis nodes/proxy Kubernetes vers root."
-date: "2026-12-12"
+date: "2026-06-23"
 updated: "2026-12-12"
 retired: "2026-06-23"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "LANGFLOW", "CVE-2026-33017", "MCP", "JWT", "KUBERNETES"]
