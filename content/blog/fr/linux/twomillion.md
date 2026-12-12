@@ -2,7 +2,7 @@
 id: "HTB-2026-TWOMILLION"
 title: "TwoMillion"
 excerpt: "TwoMillion enseigne l’autorisation des API avant de devenir une chaîne d’injection de commandes et d’élévation locale. Chaque réponse doit être interprétée selon le rôle du demandeur."
-date: "2025-09-20"
+date: "2023-06-07"
 updated: "2026-10-15"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "EASY", "API-BYPASS", "COMMAND-INJECTION", "CVE-2023-0386"]
 category: "WRITEUP"

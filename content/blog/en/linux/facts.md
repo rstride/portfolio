@@ -4,7 +4,7 @@ title: "HTB Facts Writeup: Camaleon CMS LFI (Easy Linux)"
 seoTitle: "HTB Facts Writeup: Camaleon CMS LFI"
 seoDescription: "HTB Facts (facts.htb) writeup, Easy Linux: Camaleon CMS path traversal (CVE-2024-46987), leaked S3 keys and an SSH key, then sudo facter to root."
 excerpt: "HTB Facts (facts.htb) writeup, Easy Linux: Camaleon CMS path traversal (CVE-2024-46987), leaked S3 keys and an SSH key, then sudo facter to root."
-date: "2026-12-08"
+date: "2026-01-31"
 updated: "2026-12-08"
 retired: "2026-06-06"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "EASY", "CAMALEON", "PATH-TRAVERSAL", "S3", "MINIO", "SSH", "FACTER", "PRIVESC"]

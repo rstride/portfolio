@@ -2,7 +2,7 @@
 id: HTB-2026-OVERWATCH
 title: Overwatch
 excerpt: "Overwatch combines a public software share, a stored SQL credential, DNS control over a linked server's destination, and a PowerShell injection in a local management service."
-date: '2026-02-07'
+date: '2026-01-24'
 updated: "2026-10-15"
 tags:
   - WRITEUP

@@ -4,7 +4,7 @@ title: "HTB DevArea Writeup: CXF SSRF, Hoverfly RCE (Medium Linux)"
 seoTitle: "HTB DevArea Writeup: CXF SSRF, Hoverfly RCE"
 seoDescription: "HTB DevArea (devarea.htb) writeup, Medium Linux: Apache CXF SSRF (CVE-2022-46364), Hoverfly RCE (CVE-2025-54123), then a sudo shebang abuse to root."
 excerpt: "HTB DevArea (devarea.htb) writeup, Medium Linux: Apache CXF SSRF (CVE-2022-46364), Hoverfly RCE (CVE-2025-54123), then a sudo shebang abuse to root."
-date: "2026-12-08"
+date: "2026-03-28"
 updated: "2026-12-08"
 retired: "2026-07-04"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "APACHE-CXF", "HOVERFLY", "CVE-2022-46364", "CVE-2025-54123", "SUDO"]

@@ -4,7 +4,7 @@ title: "HTB DevHub : writeup RCE MCPJam (Moyen Linux)"
 seoTitle: "HTB DevHub : writeup RCE MCPJam"
 seoDescription: "Writeup HTB DevHub, Linux moyen : commande STDIO dans MCPJam Inspector, jeton Jupyter exposé pour analyst, puis outil OPSMCP caché jusqu'à root."
 excerpt: "Writeup HTB DevHub, Linux moyen : commande STDIO dans MCPJam Inspector, jeton Jupyter exposé pour analyst, puis outil OPSMCP caché jusqu'à root."
-date: "2026-12-08"
+date: "2026-05-30"
 updated: "2026-12-08"
 retired: "2026-10-10"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "MEDIUM", "MCPJAM", "MCP", "JUPYTER"]

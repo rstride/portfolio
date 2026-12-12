@@ -4,7 +4,7 @@ title: "HTB PingPong : writeup ADCS ESC13 (Insane Windows)"
 seoTitle: "HTB PingPong : writeup ADCS ESC13"
 seoDescription: "Writeup HTB PingPong (dc1.ping.htb), Windows AD insane : accès Kerberos seul, ADCS ESC13, pivot de trust, gMSA, JEA, RBCD, puis ESC4 vers ESC1 pour root."
 excerpt: "Writeup HTB PingPong (dc1.ping.htb), Windows AD insane : accès Kerberos seul, ADCS ESC13, pivot de trust, gMSA, JEA, RBCD, puis ESC4 vers ESC1 pour root."
-date: "2026-12-08"
+date: "2026-04-25"
 updated: "2026-12-08"
 retired: "2026-11-21"
 tags: ["WRITEUP", "HACKTHEBOX", "WINDOWS", "INSANE", "ACTIVE-DIRECTORY", "ADCS", "ESC13", "ESC4", "ESC1", "GMSA", "RBCD", "JEA"]

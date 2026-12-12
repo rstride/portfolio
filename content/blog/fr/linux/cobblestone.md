@@ -4,7 +4,7 @@ title: "HTB Cobblestone : writeup Cobbler RCE (Insane Linux)"
 seoTitle: "HTB Cobblestone : writeup Cobbler RCE"
 seoDescription: "Writeup HTB Cobblestone (cobblestone.htb), Linux insane : SQLi de second ordre vers un web shell, SSH via la BDD, puis Cobbler CVE-2024-47533 en root."
 excerpt: "Writeup HTB Cobblestone (cobblestone.htb), Linux insane : SQLi de second ordre vers un web shell, SSH via la BDD, puis Cobbler CVE-2024-47533 en root."
-date: "2026-12-08"
+date: "2025-08-09"
 updated: "2026-12-08"
 retired: "2026-08-15"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "INSANE", "SQLI", "COBBLER", "CVE-2024-47533"]

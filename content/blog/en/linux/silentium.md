@@ -4,7 +4,7 @@ title: "HTB Silentium Writeup: Flowise RCE (Easy Linux)"
 seoTitle: "HTB Silentium Writeup: Flowise RCE"
 seoDescription: "HTB Silentium (silentium.htb) writeup, Easy Linux: Flowise reset-token leak (CVE-2025-58434), CustomMCP RCE (CVE-2025-59528), then Gogs symlink write to root."
 excerpt: "HTB Silentium (silentium.htb) writeup, Easy Linux: Flowise reset-token leak (CVE-2025-58434), CustomMCP RCE (CVE-2025-59528), then Gogs symlink write to root."
-date: "2026-12-08"
+date: "2026-04-11"
 updated: "2026-12-08"
 retired: "2026-09-12"
 tags: ["WRITEUP", "HACKTHEBOX", "LINUX", "EASY", "FLOWISE", "CVE-2025-58434", "CVE-2025-59528", "GOGS", "CVE-2025-8110"]

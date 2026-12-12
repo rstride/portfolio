@@ -2,7 +2,7 @@
 id: "HTB-2026-OVERWATCH"
 title: "Overwatch"
 excerpt: "Overwatch associe un partage de logiciels lisible, un identifiant SQL embarqué, le contrôle DNS de la destination d’un serveur lié et une injection PowerShell dans un service local de gestion."
-date: "2026-02-07"
+date: "2026-01-24"
 updated: "2026-10-15"
 tags: ["WRITEUP", "HACKTHEBOX", "WINDOWS", "MEDIUM", "DNS-POISONING", "WCF-SERVICE", "COMMAND-INJECTION"]
 category: "WRITEUP"

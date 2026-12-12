@@ -4,7 +4,7 @@ title: "HTB Eloquia : writeup XSS AngularJS & OAuth (Insane Windows)"
 seoTitle: "HTB Eloquia : writeup XSS AngularJS & OAuth"
 seoDescription: "Writeup HTB Eloquia (eloquia.htb), Windows insane : XSS AngularJS (CVE-2025-2336) et OAuth pour prendre le compte admin, puis binaire de service écrasé."
 excerpt: "Writeup HTB Eloquia (eloquia.htb), Windows insane : XSS AngularJS (CVE-2025-2336) et OAuth pour prendre le compte admin, puis binaire de service écrasé."
-date: "2026-12-08"
+date: "2025-12-13"
 updated: "2026-12-08"
 retired: "2026-10-17"
 tags: ["WRITEUP", "HACKTHEBOX", "WINDOWS", "INSANE", "XSS", "OAUTH", "CVE-2025-2336", "SERVICE-HIJACK", "DPAPI", "SQLITE"]
