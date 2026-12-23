@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { normalizeContactSource, getContactServiceOption } from '@/features/contact/schema';
 import { Globe, Menu, X } from 'lucide-react';
 
 export function Navigation() {
@@ -36,16 +37,18 @@ export function Navigation() {
   const closeMenuLabel = isEnglish ? 'Close navigation menu' : 'Fermer le menu de navigation';
 
   const toggleLanguage = () => {
-    setIsMobileMenuOpen(false);
-    if (isEnglish) {
-      // Switch to French
-      const newPath = pathname.replace(/^\/en/, '') || '/';
-      router.push(newPath);
-    } else {
-      // Switch to English
-      const newPath = pathname === '/' ? '/en' : `/en${pathname}`;
-      router.push(newPath);
+    const destination = isEnglish ? pathname.slice(3) || '/' : pathname === '/' ? '/en' : `/en${pathname}`;
+    const params = new URLSearchParams(location.search);
+    const keep = new URLSearchParams();
+    if (destination.endsWith('/contact')) {
+      if (!window.dispatchEvent(new Event('contact-language-change', { cancelable: true }))) return;
+      const source = normalizeContactSource(params.get('source'));
+      const service = params.get('service');
+      if (source) keep.set('source', source);
+      if (service && getContactServiceOption(service)) keep.set('service', service);
     }
+    setIsMobileMenuOpen(false);
+    router.push(destination + (keep.size ? '?' + keep : ''));
   };
 
   useEffect(() => {

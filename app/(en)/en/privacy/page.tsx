@@ -17,7 +17,7 @@ export default function PrivacyPage() {
     >
       <div className="reading-column">
         <span className="font-mono text-primary uppercase tracking-[0.3em] text-xs mb-6 block">
-          Legal // Privacy
+          Privacy
         </span>
         <h1 className="text-4xl md:text-6xl font-headline font-bold text-on-surface tracking-tighter leading-none mb-12">
           PRIVACY <br />
@@ -27,9 +27,7 @@ export default function PrivacyPage() {
         <div className="space-y-8 text-on-surface-variant leading-relaxed font-light">
         <section>
           <h2 className="text-2xl font-headline font-bold text-on-surface mb-4">1. Data Collection</h2>
-          <p>
-            This portfolio website does not collect any personal data without the user&apos;s knowledge. The only information collected is what you choose to transmit via the contact form (name, email address, engagement type, message, and optionally company and phone).
-          </p>
+          <p>The form sends your name, email address, request type, message and optional organization and phone number by email. A label may identify the link you used to open the form. The server temporarily uses your IP address in memory to limit spam.</p>
         </section>
 
         <section>

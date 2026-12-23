@@ -1,12 +1,13 @@
 'use client';
 
-import { type FormEvent, useId, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Send, ShieldCheck, AlertTriangle } from 'lucide-react';
 
 import {
   contactServiceOptions,
+  normalizeContactSource,
   getContactFieldErrors,
   getContactServiceOption,
   hasContactFieldErrors,
@@ -45,7 +46,6 @@ function isRequiredContactField(field: ContactField): field is RequiredContactFi
 const copy = {
   fr: {
     panelTitle: 'Votre message',
-    intro: 'Présentez le poste, votre équipe ou votre demande de prestation pour commencer l’échange.',
     labels: {
       name: 'Nom ou équipe',
       email: 'Adresse e-mail',
@@ -53,14 +53,6 @@ const copy = {
       company: 'Organisation',
       phone: 'Téléphone',
       message: 'Message',
-    },
-    systemLabels: {
-      name: 'Votre identité',
-      email: 'Pour vous répondre',
-      service: 'Objet du message',
-      company: 'Facultatif',
-      phone: 'Facultatif',
-      message: 'Contexte de votre demande',
     },
     placeholders: {
       name: 'Nom, équipe ou organisation',
@@ -82,11 +74,9 @@ const copy = {
     trustNote: 'Réponse directe par e-mail. N’envoyez pas de secrets via ce formulaire.',
     privacyHref: '/privacy',
     privacyLabel: 'Confidentialité',
-    required: 'requis',
   },
   en: {
     panelTitle: 'Your message',
-    intro: 'Introduce the role, your team, or your freelance request to start the conversation.',
     labels: {
       name: 'Name or team',
       email: 'Email address',
@@ -94,14 +84,6 @@ const copy = {
       company: 'Organization',
       phone: 'Phone',
       message: 'Message',
-    },
-    systemLabels: {
-      name: 'About you',
-      email: 'So I can reply',
-      service: 'What you’re contacting me about',
-      company: 'Optional',
-      phone: 'Optional',
-      message: 'Context for your request',
     },
     placeholders: {
       name: 'Name, team, or organization',
@@ -123,13 +105,10 @@ const copy = {
     trustNote: 'Direct reply by email. Do not send secrets through this form.',
     privacyHref: '/en/privacy',
     privacyLabel: 'Privacy',
-    required: 'required',
   },
 } satisfies Record<Locale, {
   panelTitle: string;
-  intro: string;
   labels: Record<Exclude<ContactField, 'referrer' | 'source'>, string>;
-  systemLabels: Record<Exclude<ContactField, 'referrer' | 'source'>, string>;
   placeholders: {
     name: string;
     email: string;
@@ -148,14 +127,13 @@ const copy = {
   trustNote: string;
   privacyHref: string;
   privacyLabel: string;
-  required: string;
 }>;
 
 export function ContactForm({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const searchParams = useSearchParams();
   const requestedService = getContactServiceOption(searchParams.get('service'), locale);
-  const requestedSource = searchParams.get('source') ?? '';
+  const requestedSource = normalizeContactSource(searchParams.get('source')) ?? '';
   const formId = useId();
   const [preselectedService] = useState(requestedService);
   const [values, setValues] = useState<FormState>(() => ({
@@ -167,6 +145,17 @@ export function ContactForm({ locale }: { locale: Locale }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formMessage, setFormMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const fieldRefs = useRef<Partial<Record<RequiredContactField, HTMLElement | null>>>({});
+
+  useEffect(() => {
+    function guard(event: Event) {
+      if (isSubmitting || ([values.name, values.email, values.message, values.phone, values.company].some(Boolean)
+        && !window.confirm(locale === 'fr'
+          ? 'Changer de langue effacera le texte saisi. Continuer ?'
+          : 'Switching languages will clear your typed details. Continue?'))) event.preventDefault();
+    }
+    window.addEventListener('contact-language-change', guard);
+    return () => window.removeEventListener('contact-language-change', guard);
+  }, [values, locale, isSubmitting]);
 
   function updateField(field: ContactField, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -260,19 +249,11 @@ export function ContactForm({ locale }: { locale: Locale }) {
       : 'border-error/30 bg-error/10 text-error';
 
   return (
-    <div className="xl:col-span-7 bg-surface-container-low p-8 md:p-12 xl:p-14 border border-outline-variant/20 relative tech-border">
+    <div className="contact-panel bg-surface-container-low p-5 md:p-8 border border-outline-variant/20 relative tech-border">
       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary"></div>
 
-      <div className="flex items-center gap-3 mb-4 border-b border-outline-variant/20 pb-4">
-        <Send className="w-5 h-5 text-primary" />
-        <h3 className="font-mono text-sm uppercase text-on-surface tracking-widest">{t.panelTitle}</h3>
-      </div>
-
-      <p className="text-sm text-on-surface-variant font-light leading-relaxed mb-8 max-w-2xl">
-        {t.intro}
-      </p>
-
-      <form className="space-y-6" onSubmit={handleSubmit} noValidate>
+      <h2 className="sr-only">{t.panelTitle}</h2>
+      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <input type="hidden" name="source" value={values.source} />
         <input
           type="text"
@@ -284,12 +265,10 @@ export function ContactForm({ locale }: { locale: Locale }) {
           aria-hidden="true"
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field
             id={`${formId}-name`}
             label={t.labels.name}
-            systemLabel={t.systemLabels.name}
-            requiredLabel={t.required}
             value={values.name}
             error={errors.name}
             placeholder={t.placeholders.name}
@@ -303,8 +282,6 @@ export function ContactForm({ locale }: { locale: Locale }) {
           <Field
             id={`${formId}-email`}
             label={t.labels.email}
-            systemLabel={t.systemLabels.email}
-            requiredLabel={t.required}
             type="email"
             value={values.email}
             error={errors.email}
@@ -319,8 +296,8 @@ export function ContactForm({ locale }: { locale: Locale }) {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
-          {preselectedService && (
+        <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
+          {preselectedService && values.service === preselectedService && (
             <div className="border border-secondary/30 bg-secondary/10 px-4 py-3 text-xs font-mono text-secondary">
               {t.preselectedService(preselectedService)}
             </div>
@@ -328,8 +305,6 @@ export function ContactForm({ locale }: { locale: Locale }) {
           <SelectField
             id={`${formId}-service`}
             label={t.labels.service}
-            systemLabel={t.systemLabels.service}
-            requiredLabel={t.required}
             value={values.service}
             error={errors.service}
             emptyOption={t.options.emptyService}
@@ -342,34 +317,9 @@ export function ContactForm({ locale }: { locale: Locale }) {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Field
-            id={`${formId}-company`}
-            label={t.labels.company}
-            systemLabel={t.systemLabels.company}
-            requiredLabel={t.required}
-            value={values.company}
-            autoComplete="organization"
-            onChange={(value) => updateField('company', value)}
-          />
-          <Field
-            id={`${formId}-phone`}
-            label={t.labels.phone}
-            systemLabel={t.systemLabels.phone}
-            requiredLabel={t.required}
-            value={values.phone}
-            type="tel"
-            autoComplete="tel"
-            inputMode="tel"
-            onChange={(value) => updateField('phone', value)}
-          />
-        </div>
-
         <TextAreaField
           id={`${formId}-message`}
           label={t.labels.message}
-          systemLabel={t.systemLabels.message}
-          requiredLabel={t.required}
           value={values.message}
           error={errors.message}
           placeholder={t.placeholders.message}
@@ -379,6 +329,29 @@ export function ContactForm({ locale }: { locale: Locale }) {
           }}
           onChange={(value) => updateField('message', value)}
         />
+
+        <details>
+          <summary>{locale === 'fr' ? 'Organisation et téléphone (facultatif)' : 'Organization and phone (optional)'}</summary>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Field
+            id={`${formId}-company`}
+            label={t.labels.company}
+            value={values.company}
+            autoComplete="organization"
+            onChange={(value) => updateField('company', value)}
+          />
+          <Field
+            id={`${formId}-phone`}
+            label={t.labels.phone}
+            value={values.phone}
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            onChange={(value) => updateField('phone', value)}
+          />
+        </div>
+
+        </details>
 
         {formMessage && (
           <div
@@ -393,7 +366,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
 
         <p className="border border-outline-variant/20 bg-surface-container px-4 py-3 text-xs font-mono leading-relaxed text-on-surface-variant">
           {t.trustNote}{' '}
-          <Link href={t.privacyHref} className="text-secondary hover:text-primary transition-colors">
+          <Link href={t.privacyHref} className="underline text-secondary hover:text-primary transition-colors">
             {t.privacyLabel}
           </Link>
         </p>
@@ -415,8 +388,6 @@ export function ContactForm({ locale }: { locale: Locale }) {
 function Field({
   id,
   label,
-  systemLabel,
-  requiredLabel,
   value,
   error,
   placeholder,
@@ -429,8 +400,6 @@ function Field({
 }: {
   id: string;
   label: string;
-  systemLabel: string;
-  requiredLabel: string;
   value: string;
   error?: string;
   placeholder?: string;
@@ -447,9 +416,6 @@ function Field({
     <div className="space-y-2">
       <label htmlFor={id} className="block">
         <span className="block text-sm text-on-surface">{label} {required && <span className="text-primary">*</span>}</span>
-        <span className="font-mono text-[10px] uppercase text-on-surface-variant tracking-widest">
-          {systemLabel}{required && ` / ${requiredLabel}`}
-        </span>
       </label>
       <input
         id={id}
@@ -473,8 +439,6 @@ function Field({
 function SelectField({
   id,
   label,
-  systemLabel,
-  requiredLabel,
   value,
   error,
   emptyOption,
@@ -485,8 +449,6 @@ function SelectField({
 }: {
   id: string;
   label: string;
-  systemLabel: string;
-  requiredLabel: string;
   value: string;
   error?: string;
   emptyOption: string;
@@ -501,9 +463,6 @@ function SelectField({
     <div className="space-y-2">
       <label htmlFor={id} className="block">
         <span className="block text-sm text-on-surface">{label} {required && <span className="text-primary">*</span>}</span>
-        <span className="font-mono text-[10px] uppercase text-on-surface-variant tracking-widest">
-          {systemLabel}{required && ` / ${requiredLabel}`}
-        </span>
       </label>
       <select
         id={id}
@@ -513,7 +472,7 @@ function SelectField({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className={`w-full bg-surface-container border px-4 py-3 font-mono text-sm text-on-surface focus:outline-none transition-colors appearance-none ${error ? 'border-error/40 focus:border-error' : 'border-outline-variant/30 focus:border-primary'}`}
+        className={`w-full bg-surface-container border px-4 py-3 font-mono text-sm text-on-surface focus:outline-none transition-colors appearance-auto ${error ? 'border-error/40 focus:border-error' : 'border-outline-variant/30 focus:border-primary'}`}
       >
         <option value="">{emptyOption}</option>
         {options.map((option) => (
@@ -530,8 +489,6 @@ function SelectField({
 function TextAreaField({
   id,
   label,
-  systemLabel,
-  requiredLabel,
   value,
   error,
   placeholder,
@@ -541,8 +498,6 @@ function TextAreaField({
 }: {
   id: string;
   label: string;
-  systemLabel: string;
-  requiredLabel: string;
   value: string;
   error?: string;
   placeholder?: string;
@@ -556,9 +511,6 @@ function TextAreaField({
     <div className="space-y-2">
       <label htmlFor={id} className="block">
         <span className="block text-sm text-on-surface">{label} {required && <span className="text-primary">*</span>}</span>
-        <span className="font-mono text-[10px] uppercase text-on-surface-variant tracking-widest">
-          {systemLabel}{required && ` / ${requiredLabel}`}
-        </span>
       </label>
       <textarea
         id={id}
