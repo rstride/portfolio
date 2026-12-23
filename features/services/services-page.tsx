@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Check, Cloud, Code2, Globe, Network } from 'lucide-react';
-import * as motion from 'motion/react-client';
 
 import { StructuredData } from '@/components/structured-data';
 import { professionalServiceJsonLd } from '@/lib/seo';
@@ -25,8 +24,7 @@ export function ServicesPage({ locale }: { locale: ContactLocale }) {
   const contactPath = `${prefix}/contact`;
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }} className="page-frame services-page py-12 xl:py-16">
+    <div className="page-frame services-page py-12 xl:py-16">
       <StructuredData data={professionalServiceJsonLd(locale)} />
 
       <header className="services-hero">
@@ -121,7 +119,7 @@ export function ServicesPage({ locale }: { locale: ContactLocale }) {
           </Link>
         </div>
       </section>
-    </motion.div>
+    </div>
   );
 }
 

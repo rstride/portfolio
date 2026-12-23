@@ -2,7 +2,6 @@ import { typeName } from '@/lib/article-types';
 import { ArticleBody } from '@/components/article-body';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import * as motion from 'motion/react-client';
 import { getBlogPostBySlug, getBlogPosts, sectionHeadings, markdownToHtml } from '@/lib/markdown';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
@@ -47,11 +46,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   const isCriticalLike = badgeValue === 'CRITICAL' || badgeValue === 'HARD' || badgeValue === 'INSANE';
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="reading-frame frame-stack py-12 xl:py-16"
+    <div className="reading-frame frame-stack py-12 xl:py-16"
     >
       <StructuredData data={articleJsonLd(postMeta, 'fr')} />
       <StructuredData
@@ -144,6 +139,6 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         </footer>
         </article>
       </div>
-    </motion.div>
+    </div>
   );
 }

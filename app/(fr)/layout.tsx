@@ -27,8 +27,9 @@ export default function FrenchRootLayout({ children }: { children: React.ReactNo
           <div className="site-ambient-glow site-ambient-glow--left"></div>
           <div className="site-ambient-glow site-ambient-glow--right"></div>
         </div>
+        <a className="skip-link" href="#main">Aller au contenu</a>
         <Navigation />
-        <main className="relative z-10 flex-grow pt-24">{children}</main>
+        <main id="main" tabIndex={-1} className="relative z-10 flex-grow pt-24">{children}</main>
         <Footer />
       </body>
     </html>

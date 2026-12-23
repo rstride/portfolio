@@ -1,4 +1,3 @@
-import * as motion from 'motion/react-client';
 import { buildPageMetadata, pageSeo } from '@/lib/seo';
 
 export const metadata = buildPageMetadata({
@@ -9,11 +8,7 @@ export const metadata = buildPageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="reading-frame frame-stack py-24 min-h-[80vh]"
+    <div className="reading-frame frame-stack py-24 min-h-[80vh]"
     >
       <div className="reading-column">
         <span className="font-mono text-primary uppercase tracking-[0.3em] text-xs mb-6 block">
@@ -59,6 +54,6 @@ export default function PrivacyPage() {
         </section>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

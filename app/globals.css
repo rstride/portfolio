@@ -2004,3 +2004,6 @@ main :is(.reading-column, .article-body, article, .project-reading-grid, .frame-
 .article-contents a { display: block; padding-block: .45rem; }
 .article-contents a:hover { color: var(--color-secondary); }
 @media (min-width: 1024px) { .archive { grid-template-columns: minmax(18rem, 1fr) 2.4fr; gap: 3rem; } }
+.skip-link { position: fixed; top: .5rem; left: .5rem; z-index: 100; background: var(--color-primary); color: var(--color-background); padding: .8rem 1rem; transform: translateY(-150%); }
+.skip-link:focus { transform: none; }
+.home-kicker, .project-tags li, .home-article-grid article > span { font-size: .75rem; }
