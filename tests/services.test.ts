@@ -55,3 +55,23 @@ test("every localized audit and training offer preselects a valid contact option
     ]);
   }
 });
+
+test("every offer has a distinct localized email preview", async () => {
+  const { formatContactEmailText } = await import("@/features/contact/server/send-contact-email");
+  const { serviceSlugFor } = await import("@/features/contact/schema");
+  for (const locale of ["fr", "en"] as const) {
+    const { audits, training } = servicesContent[locale];
+    const labels = new Set();
+    for (const offer of [...audits, ...training]) {
+      const service = getContactServiceOption(offer.slug, locale);
+      assert.ok(service);
+      assert.equal(serviceSlugFor(service, locale), offer.slug);
+      labels.add(service);
+      const source = "audience" in offer ? "services_training" : "services_offer";
+      const preview = formatContactEmailText({ name: "Example", email: "test@example.com", message: "Information", service, source });
+      assert.ok(preview.includes(`Service: ${service}\n`));
+      assert.ok(preview.includes(`Source: ${source}\n`));
+    }
+    assert.equal(labels.size, 7);
+  }
+});

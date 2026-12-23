@@ -56,12 +56,12 @@ const copy = {
       message: 'Message',
     },
     placeholders: {
-      name: 'Nom, équipe ou organisation',
+      name: 'Nom ou équipe',
       email: 'vous@entreprise.com',
       message: 'Poste et équipe, enjeux techniques, ou objectif d’un audit ou d’une formation…',
     },
     options: {
-      emptyService: 'Sélectionner un type de demande',
+      emptyService: 'Choisir un motif',
     },
     preselectedService: (service: string) =>
       `Demande présélectionnée : ${service}. Vous pouvez modifier ce choix.`,
@@ -87,7 +87,7 @@ const copy = {
       message: 'Message',
     },
     placeholders: {
-      name: 'Name, team, or organization',
+      name: 'Name or team',
       email: 'you@company.com',
       message: 'Role and team, technical challenges, or the goal of an audit or training session…',
     },

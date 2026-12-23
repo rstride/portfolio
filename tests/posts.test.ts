@@ -145,3 +145,24 @@ test("RSS feeds return valid response with correct language and links", async ()
   assert.match(enXml, /https:\/\/rstride\.fr\/en\/blog\/expressway/);
   assert.doesNotMatch(enXml, /Offensive security write-up\./);
 });
+
+test("table regions and section links preserve Markdown semantics", async () => {
+  const { sectionHeadings } = await import("@/lib/markdown");
+  const html = await markdownToHtml("## A **small** table\n\n| Key | Value |\n| --- | --- |\n| a | b |", "en");
+  assert.match(html, /role="region" tabindex="0" aria-label="Table 1"/);
+  assert.match(html, /<th>Key<\/th>/);
+  assert.deepEqual(sectionHeadings(html), [{ id: "a-small-table", title: "A small table" }]);
+});
+
+test("archive filters combine type, topic and metadata search", async () => {
+  const { matchesPost } = await import("@/components/blog-list");
+  for (const locale of ["fr", "en"] as const) {
+    const posts = getBlogPosts(locale);
+    const guides = posts.filter(post => matchesPost(post, "GUIDE", "", ""));
+    assert.ok(guides.length);
+    const guide = guides[0];
+    assert.ok(matchesPost(guide, "GUIDE", guide.tags[0], guide.id.toLowerCase()));
+    assert.ok(!matchesPost(guide, "RESEARCH", "", ""));
+    assert.ok(!matchesPost(guide, "", "missing-topic", ""));
+  }
+});

@@ -1966,7 +1966,10 @@ main :is(.reading-column, .article-body, article, .project-reading-grid, .frame-
 .table-scroll:focus-visible, summary:focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 3px; }
 .table-scroll.is-wide::before { content: attr(data-hint); display: block; position: sticky; left: 0; color: var(--color-primary); font-size: .9rem; padding-bottom: .6rem; }
 .article-body .table-scroll table { margin: 0; }
-.table-scroll :is(td,th) { min-width: 8rem; }
+.table-scroll :is(td,th) { min-width: 10rem; }
+.table-scroll td code { white-space: nowrap; }
+/* Increase the Aurora X comment contrast on the dark code background. */
+.article-body pre span[style*="#546E7A" i] { color: #97aeba !important; }
 
 .home-work { max-width: 34rem; margin-top: 1.4rem; border-top: 1px solid var(--color-outline-variant); }
 .home-work a { display: flex; justify-content: space-between; gap: .75rem; align-items: center; padding-block: .8rem; border-bottom: 1px solid var(--color-outline-variant); font-weight: 600; }
