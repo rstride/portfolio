@@ -8,6 +8,7 @@ import { Send, ShieldCheck, AlertTriangle } from 'lucide-react';
 import {
   contactServiceOptions,
   normalizeContactSource,
+  serviceSlugFor,
   getContactFieldErrors,
   getContactServiceOption,
   hasContactFieldErrors,
@@ -158,6 +159,13 @@ export function ContactForm({ locale }: { locale: Locale }) {
   }, [values, locale, isSubmitting]);
 
   function updateField(field: ContactField, value: string) {
+    if (field === 'service') {
+      const url = new URL(location.href);
+      const slug = serviceSlugFor(value, locale);
+      if (slug) url.searchParams.set('service', slug);
+      else url.searchParams.delete('service');
+      history.replaceState(null, '', url);
+    }
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => {
       if (!isRequiredContactField(field) || !current[field]) {
@@ -227,7 +235,10 @@ export function ContactForm({ locale }: { locale: Locale }) {
         return;
       }
 
-      setValues(initialState);
+      setValues({ ...initialState, source: requestedSource });
+      const url = new URL(location.href);
+      url.searchParams.delete('service');
+      history.replaceState(null, '', url);
       setErrors({});
       setFormMessage({
         tone: 'success',

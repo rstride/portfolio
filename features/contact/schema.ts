@@ -12,6 +12,7 @@ export type ContactPayload = {
 export type ContactLocale = "fr" | "en";
 export type ContactFieldErrors = Partial<Record<"name" | "email" | "service" | "message", string>>;
 export type ContactServiceSlug =
+  | "advisory"
   | "recruitment"
   | "web-application-pentest"
   | "api-security-assessment"
@@ -39,11 +40,6 @@ export type ContactSource = (typeof contactSources)[number];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const contactServiceOptions = {
-  fr: ["Opportunité professionnelle", "Pentest applicatif", "Audit de sécurité API", "Audit Cloud & DevSecOps", "Audit d'infrastructure interne", "Formation sécurité", "Conseil / Architecture"],
-  en: ["Career opportunity", "Web Application Pentest", "API Security Assessment", "Cloud & DevSecOps Assessment", "Internal Infrastructure Audit", "Security Training", "Advisory / Architecture"],
-} satisfies Record<ContactLocale, string[]>;
-
 const contactServiceSlugMap = {
   "recruitment": {
     fr: "Opportunité professionnelle",
@@ -66,18 +62,29 @@ const contactServiceSlugMap = {
     en: "Internal Infrastructure Audit",
   },
   "security-awareness": {
-    fr: "Formation sécurité",
-    en: "Security Training",
+    fr: "Sensibilisation à la cybersécurité",
+    en: "Cybersecurity awareness",
   },
   "technical-operator-track": {
-    fr: "Formation sécurité",
-    en: "Security Training",
+    fr: "Formation des équipes techniques",
+    en: "Training for technical teams",
   },
   "ctf-simulation-cell": {
-    fr: "Formation sécurité",
-    en: "Security Training",
+    fr: "Challenges et simulations de sécurité",
+    en: "Security challenges & simulations",
   },
+  advisory: { fr: "Conseil / Architecture", en: "Advisory / Architecture" },
 } satisfies Record<ContactServiceSlug, Record<ContactLocale, string>>;
+
+const serviceSlugs = Object.keys(contactServiceSlugMap) as ContactServiceSlug[];
+export const contactServiceOptions = {
+  fr: serviceSlugs.map(slug => contactServiceSlugMap[slug].fr),
+  en: serviceSlugs.map(slug => contactServiceSlugMap[slug].en),
+};
+
+export function serviceSlugFor(label: string, locale: ContactLocale) {
+  return serviceSlugs.find(slug => contactServiceSlugMap[slug][locale] === label);
+}
 
 const validationMessages = {
   fr: {
@@ -113,7 +120,7 @@ export function getContactServiceOption(
 ) {
   const normalizedSlug = trimValue(slug);
 
-  if (normalizedSlug in contactServiceSlugMap) {
+  if (Object.hasOwn(contactServiceSlugMap, normalizedSlug)) {
     return contactServiceSlugMap[normalizedSlug as ContactServiceSlug][locale];
   }
 

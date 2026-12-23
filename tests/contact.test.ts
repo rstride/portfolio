@@ -18,9 +18,9 @@ const expectedFrenchServiceMappings = {
   "api-security-assessment": "Audit de sécurité API",
   "cloud-devsecops": "Audit Cloud & DevSecOps",
   "internal-infrastructure": "Audit d'infrastructure interne",
-  "security-awareness": "Formation sécurité",
-  "technical-operator-track": "Formation sécurité",
-  "ctf-simulation-cell": "Formation sécurité",
+  "security-awareness": "Sensibilisation à la cybersécurité",
+  "technical-operator-track": "Formation des équipes techniques",
+  "ctf-simulation-cell": "Challenges et simulations de sécurité",
 } as const;
 
 const expectedEnglishServiceMappings = {
@@ -29,9 +29,9 @@ const expectedEnglishServiceMappings = {
   "api-security-assessment": "API Security Assessment",
   "cloud-devsecops": "Cloud & DevSecOps Assessment",
   "internal-infrastructure": "Internal Infrastructure Audit",
-  "security-awareness": "Security Training",
-  "technical-operator-track": "Security Training",
-  "ctf-simulation-cell": "Security Training",
+  "security-awareness": "Cybersecurity awareness",
+  "technical-operator-track": "Training for technical teams",
+  "ctf-simulation-cell": "Security challenges & simulations",
 } as const;
 
 test("getContactFieldErrors returns localized French field errors", () => {
