@@ -1,3 +1,4 @@
+import { ArticleBody } from '@/components/article-body';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import * as motion from 'motion/react-client';
@@ -37,7 +38,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     notFound();
   }
 
-  const html = await markdownToHtml(post.content);
+  const html = await markdownToHtml(post.content, 'fr');
   const postMeta = { slug: post.slug, ...post.meta };
   const badgeValue = (post.meta.difficulty || post.meta.severity || '').toUpperCase();
   const contentType = (post.meta.category || 'ARTICLE').toUpperCase();
@@ -99,10 +100,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           <span className="article-intro-line"></span>
         </div>
 
-        <div
-          className="article-body"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        <ArticleBody html={html} />
 
         <footer className="mt-24 pt-12 border-t border-outline-variant/20">
           <div className="bg-surface-container-low p-8 border-l-4 border-primary flex flex-col md:flex-row items-center gap-8">

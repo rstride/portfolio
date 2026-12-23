@@ -1,9 +1,10 @@
+import { ArticleBody } from '@/components/article-body';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { StructuredData } from '@/components/structured-data';
-import { markdownToHtml } from '@/lib/markdown';
+import { markdownToHtml, sectionHeadings } from '@/lib/markdown';
 import { getProjectCaseStudyBySlug } from '@/lib/projects';
 import { breadcrumbJsonLd, localizedPath, type Locale } from '@/lib/seo';
 import { projectsContent } from './projects-content';
@@ -12,8 +13,8 @@ export async function ProjectPage({ locale, slug }: { locale: Locale; slug: stri
   const project = getProjectCaseStudyBySlug(locale, slug);
   if (!project) notFound();
   const t = projectsContent[locale];
-  const html = await markdownToHtml(project.content);
-  const headings = Array.from(html.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g), ([, id, title]) => ({ id, title }));
+  const html = await markdownToHtml(project.content, locale);
+  const headings = sectionHeadings(html);
   return <div className="page-frame project-page">
     <StructuredData data={breadcrumbJsonLd(locale, [
       { name: locale === 'fr' ? 'Accueil' : 'Home', path: '/' },
@@ -31,7 +32,7 @@ export async function ProjectPage({ locale, slug }: { locale: Locale; slug: stri
       <div className="project-cover"><Image src={project.coverImage} alt={project.coverAlt} fill sizes="(max-width: 1439px) calc(100vw - 48px), 1280px" loading="eager" className={project.coverFit === 'contain' ? 'object-contain' : 'object-cover'} /></div>
       <div className="project-reading-grid">
         <nav className="project-contents" aria-label={t.contents}><span className="home-kicker">{t.contents}</span><ol>{headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ol></nav>
-        <div className="article-body project-prose" dangerouslySetInnerHTML={{ __html: html }} />
+        <ArticleBody className="project-prose" html={html} />
       </div>
     </article>
     <section className="project-closing"><div><h2>{t.contactTitle}</h2><p>{t.contactText}</p></div><Link href={localizedPath(locale, '/contact')} className="cta-primary inline-flex">{t.contact}<ArrowUpRight className="size-4" aria-hidden="true" /></Link></section>

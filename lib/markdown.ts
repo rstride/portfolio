@@ -71,7 +71,7 @@ export function normalizeBlogPost(
   };
 }
 
-export async function markdownToHtml(markdown: string) {
+export async function markdownToHtml(markdown: string, locale: 'fr' | 'en' = 'fr') {
   const result = await unified()
     .use(remarkParse)
     .use(remarkGfm)
@@ -83,7 +83,18 @@ export async function markdownToHtml(markdown: string) {
     .use(rehypeSlug)
     .use(rehypeStringify)
     .process(markdown);
-  return result.toString();
+  const label = locale === 'fr' ? 'Tableau' : 'Table';
+  const hint = locale === 'fr' ? 'Faire défiler horizontalement →' : 'Scroll horizontally →';
+  let index = 0;
+  return result.toString().replace(/<table>/g, () =>
+    `<div class="table-scroll" role="region" tabindex="0" aria-label="${label} ${++index}" data-hint="${hint}"><table>`
+  ).replaceAll('</table>', '</table></div>');
+}
+
+export function sectionHeadings(html: string) {
+  return Array.from(html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g), ([, id, heading]) => ({
+    id, title: heading.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&').replaceAll('&#x26;', '&'),
+  }));
 }
 
 export function getBlogPosts(locale: 'fr' | 'en'): BlogPostMeta[] {
