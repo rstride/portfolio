@@ -30,6 +30,7 @@ export async function ProjectPage({ locale, slug }: { locale: Locale; slug: stri
         {project.externalUrl && <a href={project.externalUrl} target="_blank" rel="noopener noreferrer" className="cta-primary inline-flex mt-6">{project.externalLabel ?? t.product}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
       </header>
       <div className="project-cover"><Image src={project.coverImage} alt={project.coverAlt} fill sizes="(max-width: 1439px) calc(100vw - 48px), 1280px" loading="eager" className={project.coverFit === 'contain' ? 'object-contain' : 'object-cover'} /></div>
+      {slug === 'journees-cybersecurite-42-perpignan' && <p className="mt-3 text-sm text-on-surface-variant">{project.coverAlt}</p>}
       <div className="project-reading-grid">
         <nav className="project-contents" aria-label={t.contents}><span className="home-kicker">{t.contents}</span><ol>{headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ol></nav>
         <ArticleBody className="project-prose" html={html} />

@@ -1,7 +1,7 @@
 ---
 title: "Cybersecurity Days — 42 Perpignan"
-order: 2
-summary: "Organising the Cybersecurity Days at 42 Perpignan: conferences and a CTF on 21–22 January 2026, followed by preparations for the second edition."
+order: 3
+summary: "I co-organised two days of talks and practice. According to 42 Perpignan, the CTF drew 60 participants in about 30 teams."
 role: "Co-organiser & speaker"
 period: "2026 — present"
 tags: ["CYBERSECURITY", "CONFERENCES", "CTF", "EVENT ORGANISATION", "42 PERPIGNAN"]
@@ -10,8 +10,8 @@ externalLabel: "View the LinkedIn recap"
 coverImage: "/projects/journees-cyber-42-conference.jpg"
 coverAlt: "Cloé F. giving a talk on learning cybersecurity at 42 Perpignan"
 seoTitle: "Organising the 42 Perpignan Cybersecurity Days | Romain Stride"
-seoDescription: "Organising the 42 Perpignan Cybersecurity Days: first edition on 21–22 January 2026, conferences, a CTF and preparations for the second edition."
-updated: "2026-10-30"
+seoDescription: "I co-organised two days of talks and practice. According to 42 Perpignan, the CTF drew 60 participants in about 30 teams."
+updated: "2026-12-23"
 published: true
 ---
 
@@ -41,4 +41,4 @@ The cover photo comes from [Cloé F.’s conference recap](https://fr.linkedin.c
 
 ## Preparing the second edition
 
-We are currently working on the **second edition**, continuing the project with further opportunities to meet and share cybersecurity knowledge.
+In October 2026, we were working on the **second edition**, continuing the project with further opportunities to meet and share cybersecurity knowledge.

@@ -1,7 +1,7 @@
 ---
 title: "KFS — Kernel From Scratch"
-order: 3
-summary: "Développement d’un noyau x86 de type Unix en Rust et assembleur, du premier démarrage aux processus utilisateurs isolés et à un système de fichiers ext2 persistant."
+order: 2
+summary: "J’ai construit un noyau x86 en Rust et assembleur en six étapes. Des tests sous QEMU vérifient que les fichiers persistent après redémarrage."
 role: "Développeur noyau · École 42"
 period: "École 42 · KFS 1–6"
 tags: ["X86", "RUST", "ASSEMBLY", "MEMORY MANAGEMENT", "EXT2", "QEMU"]
@@ -12,8 +12,8 @@ coverFit: "contain"
 coverAlt: "Illustration de l’architecture KFS : démarrage, noyau Rust, processus utilisateurs isolés et stockage ext2"
 ogImage: "/projects/kfs-og.png"
 seoTitle: "KFS : un noyau x86 en Rust à l’École 42 | Romain Stride"
-seoDescription: "Développement d’un noyau x86 pédagogique à l’École 42 : Rust, assembleur, pagination, interruptions, processus ring 3, ext2 et tests sous QEMU."
-updated: "2026-10-30"
+seoDescription: "J’ai construit un noyau x86 en Rust et assembleur en six étapes. Des tests sous QEMU vérifient que les fichiers persistent après redémarrage."
+updated: "2026-12-23"
 published: true
 ---
 

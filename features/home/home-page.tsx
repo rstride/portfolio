@@ -25,12 +25,16 @@ export function HomePage({ locale }: { locale: Locale }) {
           <p className="home-intro">{t.intro}</p>
           <div className="home-actions">
             <Link href={localizedPath(locale, '/projects')} className="cta-primary inline-flex">{t.primaryCta}<ArrowRight className="size-4" aria-hidden="true" /></Link>
+            <Link href={`${localizedPath(locale, '/contact')}?service=recruitment&source=home_hero`} className="portfolio-evidence">{t.hiring}<ArrowUpRight size={16} aria-hidden /></Link>
+          </div>
+          <div className="home-work">
+            <Link href={localizedPath(locale, '/projects/prismasec')}>PrismaSec <span>{t.product} ↗</span></Link>
+            <Link href={localizedPath(locale, '/projects/kfs')}>KFS <span>{t.kernel} ↗</span></Link>
           </div>
           <div className="home-socials">
             <a href="https://github.com/rstride" target="_blank" rel="noopener noreferrer"><Code2 className="size-4" aria-hidden="true" />GitHub<ArrowUpRight className="size-3" aria-hidden="true" /></a>
             <a href="https://linkedin.com/in/romainstride" target="_blank" rel="noopener noreferrer"><ExternalLink className="size-4" aria-hidden="true" />LinkedIn<ArrowUpRight className="size-3" aria-hidden="true" /></a>
           </div>
-          <div className="home-hero-foundations">{t.foundations.map((item) => <span key={item}>{item}</span>)}</div>
         </div>
         <div className="home-hero-visual">
           <div className="home-portrait">
