@@ -1,3 +1,4 @@
+import { typeName } from '@/lib/article-types';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Code2, ExternalLink, ShieldCheck, Workflow } from 'lucide-react';
@@ -78,7 +79,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <div className="page-frame">
           <SectionIntro id="articles-title" kicker={t.articlesKicker} title={t.articlesTitle} text={t.articlesText} />
           <div className="home-article-grid">{selectedPosts.map((post) => <article key={post.slug}>
-            <span>{post.category || 'WRITEUP'} / <time dateTime={post.date}>{new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(post.date))}</time></span>
+            <span>{typeName(post.category, locale)} / <time dateTime={post.date}>{new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(post.date))}</time></span>
             <h3>{post.title}</h3><p>{post.excerpt}</p><Link href={localizedPath(locale, `/blog/${post.slug}`)} className="portfolio-evidence">{t.readArticle}<ArrowRight className="size-4" aria-hidden="true" /></Link>
           </article>)}</div>
           <Link href={localizedPath(locale, '/blog')} className="cta-text inline-flex mt-6">{t.allArticles}<ArrowRight className="size-4" aria-hidden="true" /></Link>
