@@ -1,4 +1,3 @@
-import * as motion from 'motion/react-client';
 import { buildPageMetadata, pageSeo } from '@/lib/seo';
 
 export const metadata = buildPageMetadata({
@@ -9,15 +8,11 @@ export const metadata = buildPageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="reading-frame frame-stack py-24 min-h-[80vh]"
+    <div className="reading-frame frame-stack py-24 min-h-[80vh]"
     >
       <div className="reading-column">
         <span className="font-mono text-primary uppercase tracking-[0.3em] text-xs mb-6 block">
-          Legal // Privacy
+          Informations légales
         </span>
         <h1 className="text-4xl md:text-6xl font-headline font-bold text-on-surface tracking-tighter leading-none mb-12">
           POLITIQUE DE <br />
@@ -27,9 +22,7 @@ export default function PrivacyPage() {
         <div className="space-y-8 text-on-surface-variant leading-relaxed font-light">
         <section>
           <h2 className="text-2xl font-headline font-bold text-on-surface mb-4">1. Collecte des données</h2>
-          <p>
-            Ce site vitrine ne collecte aucune donnée personnelle à l&apos;insu de l&apos;utilisateur. Les seules informations recueillies sont celles que vous choisissez de transmettre via le formulaire de contact (nom, adresse e-mail, type de demande, message, ainsi que le cas échéant votre société et téléphone).
-          </p>
+          <p>Le formulaire transmet par e-mail votre nom, votre adresse e-mail, le type de demande, votre message et, si vous les indiquez, votre organisation et votre téléphone. Un libellé peut identifier le lien utilisé pour ouvrir le formulaire.</p>
         </section>
 
         <section>
@@ -61,6 +54,6 @@ export default function PrivacyPage() {
         </section>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

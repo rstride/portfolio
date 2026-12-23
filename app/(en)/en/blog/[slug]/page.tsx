@@ -1,7 +1,8 @@
+import { typeName } from '@/lib/article-types';
+import { ArticleBody } from '@/components/article-body';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import * as motion from 'motion/react-client';
-import { getBlogPostBySlug, getBlogPosts, markdownToHtml } from '@/lib/markdown';
+import { getBlogPostBySlug, getBlogPosts, sectionHeadings, markdownToHtml } from '@/lib/markdown';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { StructuredData } from '@/components/structured-data';
@@ -37,18 +38,15 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     notFound();
   }
 
-  const html = await markdownToHtml(post.content);
+  const html = await markdownToHtml(post.content, 'en');
   const postMeta = { slug: post.slug, ...post.meta };
   const badgeValue = (post.meta.difficulty || post.meta.severity || '').toUpperCase();
-  const contentType = (post.meta.category || 'ARTICLE').toUpperCase();
+  const contentType = typeName(post.meta.category, 'en');
+  const headings = sectionHeadings(html);
   const isCriticalLike = badgeValue === 'CRITICAL' || badgeValue === 'HARD' || badgeValue === 'INSANE';
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="reading-frame frame-stack py-12 xl:py-16"
+    <div className="reading-frame frame-stack py-12 xl:py-16"
     >
       <StructuredData data={articleJsonLd(postMeta, 'en')} />
       <StructuredData
@@ -61,7 +59,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
       <div className="reading-column">
         <Link href="/en/blog" className="inline-flex items-center gap-2 font-mono text-xs text-on-surface-variant hover:text-primary transition-colors mb-12 uppercase tracking-widest">
           <ArrowLeft className="w-4 h-4" />
-          RETURN_TO_LOGS
+          Back to articles
         </Link>
 
         <article>
@@ -71,13 +69,14 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               {post.meta.id}
             </span>
             <span className="font-mono text-xs text-on-surface-variant">
-              DATE: {post.meta.date}
+              <time dateTime={post.meta.date}>{post.meta.date}</time>
+              {post.meta.updated && post.meta.updated !== post.meta.date && <span> · Updated <time dateTime={post.meta.updated}>{post.meta.updated}</time></span>}
             </span>
             <span className={`font-mono text-xs px-3 py-1.5 border ${isCriticalLike ? 'text-error border-error/30 bg-error/10' : 'text-secondary border-secondary/20'}`}>
               {badgeValue ? `DIFFICULTY: ${badgeValue}` : `TYPE: ${contentType}`}
             </span>
             <span className="font-mono text-xs text-on-surface-variant">
-              AUTHOR: {post.meta.author}
+              Author {post.meta.author}
             </span>
           </div>
           
@@ -87,22 +86,18 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           
           <div className="flex flex-wrap gap-3">
             {post.meta.tags.map(tag => (
-              <span key={tag} className="font-mono text-[10px] text-on-surface-variant/80 uppercase bg-surface-container px-3 py-1 border border-outline-variant/20">
+              <span key={tag} className="font-mono text-xs text-on-surface-variant uppercase bg-surface-container px-3 py-1 border border-outline-variant/20">
                 #{tag}
               </span>
             ))}
           </div>
         </header>
 
-        <div className="article-intro-rail mb-10">
-          <span className="article-intro-kicker">TECHNICAL_DOSSIER</span>
-          <span className="article-intro-line"></span>
-        </div>
-
-        <div
-          className="article-body"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        {headings.length >= 4 && <details className="article-contents">
+          <summary>Contents</summary>
+          <ol>{headings.map(({ id, title }) => <li key={id}><a href={`#${id}`}>{title}</a></li>)}</ol>
+        </details>}
+        <ArticleBody html={html} />
 
         <footer className="mt-24 pt-12 border-t border-outline-variant/20">
           <div className="bg-surface-container-low p-8 border-l-4 border-primary flex flex-col md:flex-row items-center gap-8">
@@ -110,19 +105,19 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               <span className="font-headline font-bold text-xl text-primary">0x</span>
             </div>
             <div>
-              <h4 className="font-headline font-bold text-lg text-on-surface mb-2">ABOUT THE AUTHOR</h4>
+              <h2 className="font-headline font-bold text-lg text-on-surface mb-2">ABOUT THE AUTHOR</h2>
               <p className="text-sm text-on-surface-variant font-light leading-relaxed">
                 Romain Stride is a cybersecurity consultant, pentester, and PrismaSec founder working across web and API security, low-level engineering, and secure system design.
               </p>
             </div>
           </div>
           <div className="mt-8 bg-surface-container p-8 border border-outline-variant/20">
-            <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-secondary">
+            <span className="font-mono text-xs uppercase tracking-[0.28em] text-secondary">
               Next step
             </span>
-            <h3 className="mt-4 font-headline text-3xl font-bold uppercase text-on-surface">
+            <h2 className="mt-4 font-headline text-3xl font-bold uppercase text-on-surface">
               Need to assess a similar surface?
-            </h3>
+            </h2>
             <p className="mt-4 text-sm text-on-surface-variant font-light leading-relaxed max-w-2xl">
               Describe the scope and constraints to frame a web app, API, or cloud audit.
             </p>
@@ -144,6 +139,6 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         </footer>
         </article>
       </div>
-    </motion.div>
+    </div>
   );
 }

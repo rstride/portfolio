@@ -1,3 +1,4 @@
+import { typeName } from '@/lib/article-types';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Code2, ExternalLink, ShieldCheck, Workflow } from 'lucide-react';
@@ -25,12 +26,16 @@ export function HomePage({ locale }: { locale: Locale }) {
           <p className="home-intro">{t.intro}</p>
           <div className="home-actions">
             <Link href={localizedPath(locale, '/projects')} className="cta-primary inline-flex">{t.primaryCta}<ArrowRight className="size-4" aria-hidden="true" /></Link>
+            <Link href={`${localizedPath(locale, '/contact')}?service=recruitment&source=home_hero`} className="portfolio-evidence">{t.hiring}<ArrowUpRight size={16} aria-hidden /></Link>
+          </div>
+          <div className="home-work">
+            <Link href={localizedPath(locale, '/projects/prismasec')}>PrismaSec <span>{t.product} ↗</span></Link>
+            <Link href={localizedPath(locale, '/projects/kfs')}>KFS <span>{t.kernel} ↗</span></Link>
           </div>
           <div className="home-socials">
             <a href="https://github.com/rstride" target="_blank" rel="noopener noreferrer"><Code2 className="size-4" aria-hidden="true" />GitHub<ArrowUpRight className="size-3" aria-hidden="true" /></a>
             <a href="https://linkedin.com/in/romainstride" target="_blank" rel="noopener noreferrer"><ExternalLink className="size-4" aria-hidden="true" />LinkedIn<ArrowUpRight className="size-3" aria-hidden="true" /></a>
           </div>
-          <div className="home-hero-foundations">{t.foundations.map((item) => <span key={item}>{item}</span>)}</div>
         </div>
         <div className="home-hero-visual">
           <div className="home-portrait">
@@ -74,7 +79,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <div className="page-frame">
           <SectionIntro id="articles-title" kicker={t.articlesKicker} title={t.articlesTitle} text={t.articlesText} />
           <div className="home-article-grid">{selectedPosts.map((post) => <article key={post.slug}>
-            <span>{post.category || 'WRITEUP'} / <time dateTime={post.date}>{new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(post.date))}</time></span>
+            <span>{typeName(post.category, locale)} / <time dateTime={post.date}>{new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(post.date))}</time></span>
             <h3>{post.title}</h3><p>{post.excerpt}</p><Link href={localizedPath(locale, `/blog/${post.slug}`)} className="portfolio-evidence">{t.readArticle}<ArrowRight className="size-4" aria-hidden="true" /></Link>
           </article>)}</div>
           <Link href={localizedPath(locale, '/blog')} className="cta-text inline-flex mt-6">{t.allArticles}<ArrowRight className="size-4" aria-hidden="true" /></Link>

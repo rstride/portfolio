@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Check, Cloud, Code2, Globe, Network } from 'lucide-react';
-import * as motion from 'motion/react-client';
 
 import { StructuredData } from '@/components/structured-data';
 import { professionalServiceJsonLd } from '@/lib/seo';
@@ -25,8 +24,7 @@ export function ServicesPage({ locale }: { locale: ContactLocale }) {
   const contactPath = `${prefix}/contact`;
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }} className="page-frame services-page py-12 xl:py-16">
+    <div className="page-frame services-page py-12 xl:py-16">
       <StructuredData data={professionalServiceJsonLd(locale)} />
 
       <header className="services-hero">
@@ -60,6 +58,11 @@ export function ServicesPage({ locale }: { locale: ContactLocale }) {
                   <summary>{t.scopeLabel}<span className="sr-only"> — {audit.title}</span></summary>
                   <ul className="service-tag-list">{audit.scope.map((item) => <li key={item}>{item}</li>)}</ul>
                 </details>
+                {(audit.slug === 'web-application-pentest' || audit.slug === 'api-security-assessment') &&
+                  <div className="grid gap-3 text-secondary underline underline-offset-4">
+                    <Link href={`${prefix}/blog/preparer-saas-pentest`}>{locale === 'fr' ? 'Préparer un audit SaaS' : 'SaaS preparation checklist'}</Link>
+                    <Link href={`${prefix}/blog/rapport-remediation-retest`}>{locale === 'fr' ? 'Voir un exemple fictif de rapport' : 'Read a fictional sample report'}</Link>
+                  </div>}
                 <Link href={`${contactPath}?service=${audit.slug}&source=services_offer`} className="services-simple-cta">
                   <span>{t.offerCta}<span className="sr-only"> — {audit.title}</span></span><ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
@@ -79,6 +82,9 @@ export function ServicesPage({ locale }: { locale: ContactLocale }) {
               <div className="service-offer-detail"><span>{t.fitLabel}</span><p>{program.audience}</p></div>
               <div className="service-offer-detail"><span>{t.formatLabel}</span><p>{program.format}</p></div>
               <div className="service-offer-detail"><span>{t.outcomeLabel}</span><p>{program.outcome}</p></div>
+              {program.slug === 'ctf-simulation-cell' && <Link className="text-secondary underline underline-offset-4" href={`${prefix}/projects/journees-cybersecurite-42-perpignan`}>
+                {locale === 'fr' ? 'Découvrir le CTF de 42 Perpignan' : 'See the 42 Perpignan CTF'}
+              </Link>}
               <Link href={`${contactPath}?service=${program.slug}&source=services_training`} className="services-simple-cta">
                 <span>{t.trainingCta}<span className="sr-only"> — {program.title}</span></span><ArrowRight className="size-4" aria-hidden="true" />
               </Link>
@@ -113,7 +119,7 @@ export function ServicesPage({ locale }: { locale: ContactLocale }) {
           </Link>
         </div>
       </section>
-    </motion.div>
+    </div>
   );
 }
 

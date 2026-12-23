@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { normalizeContactSource, getContactServiceOption } from '@/features/contact/schema';
 import { Globe, Menu, X } from 'lucide-react';
 import { BlogAlternates, type BlogSlugIndex } from '@/lib/blog-alternates';
 
@@ -21,24 +22,38 @@ export function Navigation({ publishedBlogSlugs }: { publishedBlogSlugs: BlogSlu
     { name: 'PROJECTS', path: '/en/projects' },
     { name: 'SERVICES', path: '/en/services' },
     { name: 'ARTICLES', path: '/en/blog' },
-    { name: 'CONTACT', path: '/en/contact' },
   ] : [
     { name: 'ACCUEIL', path: '/' },
     { name: 'PROJETS', path: '/projects' },
     { name: 'SERVICES', path: '/services' },
     { name: 'ARTICLES', path: '/blog' },
-    { name: 'CONTACT', path: '/contact' },
   ];
   const primaryCta = isEnglish
     ? { label: 'Contact me', path: '/en/contact?source=nav_cta' }
     : { label: 'Me contacter', path: '/contact?source=nav_cta' };
-  const languageToggleLabel = isEnglish ? 'Passer en français' : 'Switch to English';
+  const languageToggleLabel = isEnglish ? 'FR · Switch to French' : 'EN · Basculer en anglais';
   const openMenuLabel = isEnglish ? 'Open navigation menu' : 'Ouvrir le menu de navigation';
   const closeMenuLabel = isEnglish ? 'Close navigation menu' : 'Fermer le menu de navigation';
 
   const toggleLanguage = () => {
+    const destination = BlogAlternates.languageSwitchPath(pathname, publishedBlogSlugs);
+    const params = new URLSearchParams(location.search);
+    const keep = new URLSearchParams();
+    if (destination.endsWith('/blog')) {
+      for (const key of ['category', 'tag', 'q']) {
+        const value = params.get(key);
+        if (value) keep.set(key, value);
+      }
+    }
+    if (destination.endsWith('/contact')) {
+      if (!window.dispatchEvent(new Event('contact-language-change', { cancelable: true }))) return;
+      const source = normalizeContactSource(params.get('source'));
+      const service = params.get('service');
+      if (source) keep.set('source', source);
+      if (service && getContactServiceOption(service)) keep.set('service', service);
+    }
     setIsMobileMenuOpen(false);
-    router.push(BlogAlternates.languageSwitchPath(pathname, publishedBlogSlugs));
+    router.push(destination + (keep.size ? '?' + keep : ''));
   };
 
   useEffect(() => {
@@ -147,7 +162,7 @@ export function Navigation({ publishedBlogSlugs }: { publishedBlogSlugs: BlogSlu
               aria-label={languageToggleLabel}
             >
               <Globe className="w-5 h-5" />
-              <span className="font-mono text-xs font-bold">{isEnglish ? 'EN' : 'FR'}</span>
+              <span className="font-mono text-xs font-bold">{isEnglish ? 'FR' : 'EN'}</span>
             </button>
             <button
               ref={menuButtonRef}

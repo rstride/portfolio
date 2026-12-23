@@ -1,7 +1,7 @@
 ---
 title: "PrismaSec"
 order: 1
-summary: "Conception et mise en production d’une plateforme CTEM qui transforme des actifs publics vérifiés en risques priorisés, plans de remédiation et retests traçables."
+summary: "J’ai conçu et lancé PrismaSec pour aider les équipes à prioriser les failles, suivre les corrections et vérifier leur efficacité."
 role: "Fondateur, CEO & Lead Engineer"
 period: "2025 — aujourd’hui"
 tags: ["CTEM", "NEXT.JS", "RUST", "KUBERNETES", "SECURITY ENGINEERING"]
@@ -11,8 +11,8 @@ coverImage: "/projects/prismasec-product.webp"
 coverAlt: "Visualisation publique PrismaSec représentant une surface d’attaque et ses contrôles de sécurité"
 ogImage: "/projects/prismasec-og.png"
 seoTitle: "PrismaSec : étude de cas CTEM | Romain Stride"
-seoDescription: "Étude de cas sur la conception de PrismaSec : actifs vérifiés, scans contrôlés, priorisation du risque, remédiation, retests et architecture cloisonnée."
-updated: "2026-09-29"
+seoDescription: "J’ai conçu et lancé PrismaSec pour aider les équipes à prioriser les failles, suivre les corrections et vérifier leur efficacité."
+updated: "2026-12-23"
 featured: true
 published: true
 ---
@@ -22,6 +22,8 @@ published: true
 Les équipes exposent des domaines, applications et API sans toujours disposer d’une lecture continue de ce qui est réellement exploitable. Les outils produisent souvent des signaux fragmentés : inventaire d’un côté, vulnérabilités de l’autre, puis des rapports difficiles à relier au travail de remédiation.
 
 PrismaSec a été conçu pour réunir cette chaîne dans un même flux, sans confondre visibilité et autorisation de tester.
+
+Le sigle CTEM (*Continuous Threat Exposure Management*) désigne la gestion continue de l’exposition aux menaces.
 
 ## Mon rôle
 

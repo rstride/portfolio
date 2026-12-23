@@ -29,8 +29,9 @@ export default function EnglishRootLayout({ children }: { children: React.ReactN
           <div className="site-ambient-glow site-ambient-glow--left"></div>
           <div className="site-ambient-glow site-ambient-glow--right"></div>
         </div>
+        <a className="skip-link" href="#main">Skip to content</a>
         <Navigation publishedBlogSlugs={BlogAlternates.publishedSlugIndex(getBlogPosts)} />
-        <main className="relative z-10 flex-grow pt-24">{children}</main>
+        <main id="main" tabIndex={-1} className="relative z-10 flex-grow pt-24">{children}</main>
         <Footer />
       </body>
     </html>

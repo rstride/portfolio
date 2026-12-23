@@ -12,7 +12,7 @@ Personal portfolio and service site for Romain Stride, connecting software devel
 - Markdown blog content with frontmatter, GitHub-flavored Markdown, heading slugs, and syntax highlighting
 - SEO helpers for canonical URLs, hreflang alternates, Open Graph, Twitter cards, robots, sitemap, and RSS feed
 - Contact API with locale-aware validation, honeypot spam handling, and SMTP delivery through Nodemailer
-- Localized career opportunity contact option, preselected by homepage contact buttons through `service=recruitment`
+- Localized career opportunity contact option, preselected by the dedicated homepage hiring link through `service=recruitment`
 - Privacy-preserving CTA source attribution included only in contact emails
 - Report-only Content Security Policy, security headers, and RFC 9116 security.txt
 - Responsive navigation with mobile focus handling and language switching
@@ -179,6 +179,7 @@ Container bases and CI actions use verified immutable digests/commit SHAs.
 The npm audit findings in gray-matter's legacy YAML parser remain unresolved
 upstream. Treat repository Markdown/front matter as trusted author content.
 
+
 ## CI efficiency
 
 Workflow policy verification runs in the change-planning job; **CI result** still
@@ -192,3 +193,24 @@ Verification caches only `.next/cache`, keyed by OS, architecture, resolved Node
 lockfile and package/framework/TypeScript configuration, with the source SHA as the final
 key segment. Fallback restores use that same compatible prefix. Missing caches run the
 normal checks. Production images continue to build in their own container environment.
+
+## Portfolio browser checks
+
+Run a production build and serve it locally on port 3000. The browser check uses Google Chrome with Playwright, available separately from the runtime dependencies.
+
+```bash
+npm run build
+npm run start
+```
+
+In a second terminal, install the browser driver in an isolated folder and run the checks.
+
+```bash
+driver_dir="$(mktemp -d)"
+npm install --prefix "$driver_dir" playwright@1.59.1
+NODE_PATH="$driver_dir/node_modules" node scripts/check-portfolio.cjs
+```
+
+Use the same PORT environment variable for both commands if changing ports. The check visits the sitemap and privacy pages at five widths, verifies localized links and tests recruitment, service selection, language switches and archive history. Contact requests are intercepted in the browser.
+
+The archive uses `category`, `tag` and `q` for shareable filters. The contact page carries only service and source codes through the language switch. Visitors can cancel the switch to keep typed text. See the [audit checklist](docs/portfolio-audit-checklist.md) for the original baseline and follow-up checks.

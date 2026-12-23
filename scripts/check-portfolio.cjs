@@ -1,0 +1,120 @@
+// Run against a local production build with Playwright available on NODE_PATH.
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const origin = 'http://127.0.0.1:' + (process.env.PORT || 3000);
+
+async function checkPages(browser) {
+  const xml = await (await fetch(origin + '/sitemap.xml')).text();
+  const routes = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname);
+  assert(routes.includes('/en/blog'));
+  routes.push('/privacy', '/en/privacy');
+  const results = new Map();
+  const errors = [];
+  async function worker() {
+    const page = await browser.newPage();
+    while (routes.length) {
+      const route = routes.shift();
+      const response = await page.goto(origin + route);
+      assert.equal(response.status(), 200, route);
+      await page.evaluate(() => document.fonts.ready);
+      const info = await page.evaluate(() => ({
+        ids: [...document.querySelectorAll('[id]')].map(e => e.id),
+        links: [...document.links].filter(a => a.origin === location.origin).map(a => [a.pathname, decodeURIComponent(a.hash.slice(1))]),
+        headings: document.querySelectorAll('h1').length,
+        canonical: new URL(document.querySelector('link[rel=canonical]').href).pathname,
+        languages: document.querySelectorAll('link[hreflang]').length,
+      }));
+      results.set(route, info);
+      assert.equal(info.headings, 1, route);
+      assert.equal(info.canonical, route);
+      assert.equal(info.languages, 3, route);
+      for (const width of [320,390,768,1024,1440]) {
+        await page.setViewportSize({width, height:844});
+        const actual = await page.evaluate(async () => {
+          await document.fonts.ready;
+          return document.documentElement.scrollWidth;
+        });
+        if (actual > width) errors.push({route, width, actual});
+      }
+    }
+    await page.close();
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  for (const [route, {links}] of results) {
+    for (const [path, id] of links) {
+      if (!results.has(path) || (id && !results.get(path).ids.includes(id))) errors.push({route, path, id});
+    }
+  }
+  console.log(results.size, 'routes at five widths', errors);
+  assert.equal(errors.length, 0);
+}
+
+async function journeys(browser, prefix) {
+  const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  page.setDefaultTimeout(5000);
+  await page.route('**/api/contact', route => route.abort());
+  const go = async route => {
+    await page.goto(origin + prefix + route);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForLoadState('networkidle');
+  };
+  await go('');
+  await page.locator('nav [aria-expanded]').click();
+  await page.keyboard.press('Escape');
+  assert(await page.locator('nav [aria-expanded]').evaluate(el => el === document.activeElement));
+  await page.locator('.home-actions a[href*="recruitment"]').click();
+  await page.locator('select').waitFor();
+  assert.equal(await page.locator('select').inputValue(), prefix ? 'Career opportunity' : 'Opportunité professionnelle');
+  await go('/contact');
+  const name = page.locator('input[required]').first();
+  const field = (await name.boundingBox()).y;
+  assert(field < 450);
+  await page.locator('button[type=submit]').click();
+  await page.locator('[aria-invalid=true]').first().waitFor();
+  assert.equal(await page.locator('[aria-invalid=true]').count(), 4);
+  await go('/services');
+  const links = await page.locator('.services-simple-cta').evaluateAll(nodes => nodes.map(n => n.href));
+  assert.equal(links.length, 7);
+  const selected = new Set();
+  for (const url of links) {
+    await page.goto(url);
+    await page.locator('select').waitFor();
+    selected.add(await page.locator('select').inputValue());
+    assert.equal(await page.locator('[name=source]').inputValue(), new URL(url).searchParams.get('source'));
+  }
+  assert.equal(selected.size, 7);
+  assert(!selected.has(''));
+  await name.fill('Example');
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.locator('nav button[title]').click();
+  assert.equal(await name.inputValue(), 'Example');
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('nav button[title]').click();
+  await page.waitForURL(origin + (prefix ? '' : '/en') + '/contact?**');
+  assert.equal(await page.locator('select').inputValue(), prefix ? 'Challenges et simulations de sécurité' : 'Security challenges & simulations');
+  assert.equal(await page.locator('[name=source]').inputValue(), 'services_training');
+  await go('/blog');
+  const first = (await page.locator('article').first().boundingBox()).y;
+  console.log(prefix || 'fr', {field, first});
+  assert(first < 500);
+  await page.getByRole('button',{name:'Guides',exact:true}).click();
+  assert.equal(await page.locator('article').count(), 2);
+  await page.locator('article').first().click();
+  await page.locator('.article-body').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => [...document.querySelectorAll('.table-scroll')].every(region =>
+    region.classList.contains('is-wide') === (region.scrollWidth > region.clientWidth)));
+  assert.equal(await page.locator('.article-body table').count(), await page.locator('.table-scroll table').count());
+  await page.goBack();
+  await page.locator('[aria-pressed=true]').filter({hasText:'Guides'}).waitFor();
+  assert.equal(await page.locator('article').count(), 2);
+  await page.close();
+}
+
+(async () => {
+  const browser = await chromium.launch({channel:'chrome'});
+  try {
+    await checkPages(browser);
+    for (const prefix of ['', '/en']) await journeys(browser, prefix);
+  } finally { await browser.close(); }
+})();

@@ -67,15 +67,15 @@ export const pageSeo = {
   },
   blog: {
     fr: {
-      title: 'Write-ups cybersécurité offensive | Romain Stride',
+      title: 'Guides, recherche et write-ups cybersécurité | Romain Stride',
       description:
-        'Write-ups techniques, analyses de vulnérabilités et notes de recherche en sécurité offensive sur web, API, cloud, Linux et exploitation.',
+        'Guides pratiques, write-ups et notes de recherche en sécurité offensive sur web, API, cloud, Linux et exploitation.',
       path: '/blog',
     },
     en: {
-      title: 'Offensive Security Write-ups | Romain Stride',
+      title: 'Security Guides, Research and Write-ups | Romain Stride',
       description:
-        'Technical write-ups, vulnerability analysis, and offensive security research notes on web, API, cloud, Linux, and exploitation topics.',
+        'Practical guides, technical write-ups, and offensive security research notes on web, API, cloud, Linux, and exploitation topics.',
       path: '/blog',
     },
   },

@@ -2,10 +2,10 @@ import type { Locale } from '@/lib/seo';
 
 export const homeContent = {
   fr: {
-    kicker: 'Portfolio // Développement & sécurité', title: 'Romain Stride', specialty: 'Développement & cybersécurité',
-    intro: 'Je conçois des applications et j’en explore les failles. Fondateur de PrismaSec, je relie développement logiciel, sécurité offensive et compréhension des systèmes.',
+    kicker: 'Portfolio // École 42', title: 'Romain Stride', specialty: 'Développeur full-stack et pentester',
+    intro: 'J’ai fondé PrismaSec pour aider les équipes à suivre les failles jusqu’à leur correction. Je développe la plateforme avec Next.js et Rust.',
+    hiring: 'Proposer un poste', product: 'Plateforme de sécurité', kernel: 'Noyau x86 en Rust',
     primaryCta: 'Voir mes projets', portraitAlt: 'Portrait de Romain Stride',
-    foundations: ['Ingénierie logicielle', 'Sécurité offensive'],
     servicesKicker: '00 // Services', servicesTitle: 'Évaluez vos systèmes. Formez vos équipes.',
     servicesText: 'Audits de sécurité web, API, cloud et réseaux, sensibilisation et ateliers techniques : un accompagnement adapté à vos systèmes et à vos équipes.',
     allServices: 'Voir tous les services',
@@ -27,10 +27,10 @@ export const homeContent = {
     finalText: 'Un poste, un projet ou une collaboration technique ? Échangeons sur ce que nous pouvons construire ensemble.', finalCta: 'Me contacter',
   },
   en: {
-    kicker: 'Portfolio // Development & security', title: 'Romain Stride', specialty: 'Development & cybersecurity',
-    intro: 'I build applications and explore their weaknesses. As the founder of PrismaSec, I connect software development, offensive security, and systems knowledge.',
+    kicker: 'Portfolio // École 42', title: 'Romain Stride', specialty: 'Full-stack developer and penetration tester',
+    intro: 'I founded PrismaSec to help teams track security issues through to resolution. I build the platform with Next.js and Rust.',
+    hiring: 'Discuss a role', product: 'Security platform', kernel: 'Rust x86 kernel',
     primaryCta: 'Explore my projects', portraitAlt: 'Portrait of Romain Stride',
-    foundations: ['Software engineering', 'Offensive security'],
     servicesKicker: '00 // Services', servicesTitle: 'Assess your systems. Train your teams.',
     servicesText: 'Web, API, cloud, and network security audits, awareness sessions, and technical workshops tailored to your systems and your team.',
     allServices: 'Explore all services',

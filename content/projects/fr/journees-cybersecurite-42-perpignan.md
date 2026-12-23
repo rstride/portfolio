@@ -1,7 +1,7 @@
 ---
 title: "Journées cybersécurité — 42 Perpignan"
-order: 2
-summary: "Organisation des journées cybersécurité de 42 Perpignan : conférences et CTF les 21 et 22 janvier 2026, puis préparation de la deuxième édition."
+order: 3
+summary: "J’ai coorganisé deux journées de conférences et de pratique. Selon 42 Perpignan, le CTF a réuni 60 participants en une trentaine d’équipes."
 role: "Coorganisateur & conférencier"
 period: "2026 — aujourd’hui"
 tags: ["CYBERSÉCURITÉ", "CONFÉRENCES", "CTF", "ÉVÉNEMENTIEL", "42 PERPIGNAN"]
@@ -10,8 +10,8 @@ externalLabel: "Voir le bilan sur LinkedIn"
 coverImage: "/projects/journees-cyber-42-conference.jpg"
 coverAlt: "Conférence de Cloé F. sur l’apprentissage de la cybersécurité à 42 Perpignan"
 seoTitle: "Organisation des journées cybersécurité de 42 Perpignan | Romain Stride"
-seoDescription: "Organisation des journées cybersécurité de 42 Perpignan : première édition les 21 et 22 janvier 2026, conférences, CTF et préparation de la deuxième édition."
-updated: "2026-10-30"
+seoDescription: "J’ai coorganisé deux journées de conférences et de pratique. Selon 42 Perpignan, le CTF a réuni 60 participants en une trentaine d’équipes."
+updated: "2026-12-23"
 published: true
 ---
 
@@ -41,4 +41,4 @@ La photo de couverture provient du [retour de Cloé F. sur les conférences](htt
 
 ## Une deuxième édition en préparation
 
-Nous travaillons actuellement à la **deuxième édition**. Ce projet s’inscrit ainsi dans la durée, avec la volonté de poursuivre les rencontres et le partage de connaissances autour de la cybersécurité.
+En octobre 2026, nous préparions la deuxième édition.
