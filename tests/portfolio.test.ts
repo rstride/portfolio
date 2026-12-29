@@ -50,7 +50,9 @@ test('both homepages share a localized, renderable PNG', async () => {
     const metadata = buildPageMetadata({ locale, ...pageSeo.home[locale] });
     const images = metadata.openGraph?.images;
     assert.ok(Array.isArray(images));
-    assert.equal(images[0].url, absoluteUrl(locale, '/og-default.png'));
+    const card = images[0];
+    assert.ok(typeof card === 'object' && 'url' in card);
+    assert.equal(card.url, absoluteUrl(locale, '/og-default.png'));
 
     const response = await cards[locale]();
     assert.match(response.headers.get('content-type') ?? '', /^image\/png/);

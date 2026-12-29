@@ -33,12 +33,14 @@ Romain Stride’s bilingual Next.js portfolio showcases software engineering and
 ```text
 app/                    Next.js App Router routes, API route, sitemap, robots, RSS
 components/             Shared UI components
+features/home/          Homepage and bilingual Open Graph cards rendered at build time
+features/projects/      Project index, cards and case studies
 features/contact/       Contact form, validation, and mail delivery
 lib/                    Markdown, SEO, and utility helpers
 content/blog/fr/        French guides, research, and write-ups
 content/blog/en/        English guides, research, and write-ups
 content/projects/       Published localized project case studies
-public/                 Static assets and Open Graph image
+public/                 Portrait, project illustrations and static assets
 tests/                  Node test suite
 ```
 
