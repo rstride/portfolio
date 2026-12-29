@@ -7,13 +7,30 @@ import sharp from 'sharp';
 
 import { GET as frenchCard } from '@/app/og-default.png/route';
 import { GET as englishCard } from '@/app/(en)/en/og-default.png/route';
+import manifest from '@/app/manifest';
 import sitemap from '@/app/sitemap';
+import { ArticleFooter } from '@/components/article-footer';
 import { HomePage } from '@/features/home/home-page';
 import { getBlogPosts } from '@/lib/markdown';
-import { buildPageMetadata, pageSeo } from '@/lib/seo';
+import { buildPageMetadata, pageSeo, personJsonLd, websiteJsonLd } from '@/lib/seo';
 import { getProjectCaseStudies } from '@/lib/projects';
 import { absoluteUrl, locales, localizedPath } from '@/lib/site-url';
 import nextConfig from '../next.config';
+
+test('the site uses the software engineer title consistently in both languages', () => {
+  const roles = { en: 'Software Engineer', fr: 'Ingénieur logiciel' };
+  for (const locale of locales) {
+    const role = roles[locale];
+    const home = renderToStaticMarkup(createElement(HomePage, { locale }));
+    const byline = renderToStaticMarkup(createElement(ArticleFooter, { locale }));
+    assert.ok(home.includes(`class="home-role">${role}</p>`));
+    assert.ok(byline.includes(role));
+    assert.equal(pageSeo.home[locale].title, `Romain Stride — ${role}`);
+    assert.equal(personJsonLd(locale).jobTitle, role);
+    assert.equal(websiteJsonLd(locale).description, pageSeo.home[locale].description);
+  }
+  assert.equal(manifest().name, pageSeo.home.en.title);
+});
 
 test('the sitemap lists the portfolio, projects, blog and contact in both languages', () => {
   const urls = new Set(sitemap().map((entry) => entry.url));
@@ -93,6 +110,12 @@ test('both homepages share a localized, renderable PNG', async () => {
       .greyscale().raw().toBuffer();
     assert.ok(label.some((value) => value < 60), 'the share card contains visible text');
     labels.push(label);
+
+    // The middle of the portrait should contain photo detail, even if the
+    // renderer silently drops an image and leaves its frame in place.
+    const portrait = await sharp(bytes).extract({ left: 825, top: 215, width: 200, height: 200 })
+      .resize(64, 64).greyscale().removeAlpha().raw().toBuffer();
+    assert.ok(new Set(portrait).size > 100, 'the share card contains a portrait');
   }
   assert.ok(!labels[0].equals(labels[1]), 'the French and English captions differ');
 });

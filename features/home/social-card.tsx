@@ -31,7 +31,7 @@ export async function socialCard(locale: Locale) {
         <div style={{ display: 'flex', padding: 14, borderRadius: 180, background: blue }}>
           {/* ImageResponse embeds the local PNG directly in the static card. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img width="332" height="332" style={{ borderRadius: 166 }} alt="" src={'data:image/png;base64,' + photo} />
+          <img width={332} height={332} style={{ borderRadius: 166 }} alt="" src={'data:image/png;base64,' + photo} />
         </div>
       </div>
     </div>,
