@@ -3,20 +3,25 @@ import sharp from 'sharp';
 
 // All exports use outlined SVG geometry; no installed font is required.
 const source = await readFile(new URL('../public/icon-source.svg', import.meta.url));
-const png = (size) => sharp(source).resize(size, size).png().toBuffer();
+function png(size, opaque = false) {
+  const icon = sharp(source).resize(size, size);
+  // iOS applies its own corner mask to the full square.
+  if (opaque) icon.flatten({ background: '#214ee4' });
+  return icon.png().toBuffer();
+}
 
-for (const [path, size] of [
+for (const [path, size, opaque] of [
   ['../app/icon.png', 512],
-  ['../app/apple-icon.png', 180],
+  ['../app/apple-icon.png', 180, true],
   ['../public/icon-192.png', 192],
   ['../public/icon-512.png', 512],
 ]) {
-  await writeFile(new URL(path, import.meta.url), await png(size));
+  await writeFile(new URL(path, import.meta.url), await png(size, opaque));
 }
 
 // An ICO directory with separate images gives browsers a native tab-size export.
 const sizes = [16, 32, 48, 256];
-const frames = await Promise.all(sizes.map(png));
+const frames = await Promise.all(sizes.map((size) => png(size)));
 const directory = Buffer.alloc(6 + sizes.length * 16);
 directory.writeUInt16LE(1, 2); // Icon resource.
 directory.writeUInt16LE(sizes.length, 4);

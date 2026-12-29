@@ -196,6 +196,10 @@ lockfile and package/framework/TypeScript configuration, with the source SHA as 
 key segment. Fallback restores use that same compatible prefix. Missing caches run the
 normal checks. Production images continue to build in their own container environment.
 
+## Portfolio icons
+
+Edit the outlined R in `public/icon-source.svg` and run `node scripts/generate-icons.mjs` to refresh the multi-size favicon, Apple touch icon and app icons.
+
 ## Portfolio browser checks
 
 Run a production build and serve it locally on port 3000. The browser check uses Google Chrome with Playwright, available separately from the runtime dependencies.
