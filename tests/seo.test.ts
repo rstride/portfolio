@@ -365,11 +365,12 @@ test("published blog pages only alternate to translations that exist", async () 
 
 test("blog SEO falls back to title excerpt and default OG image", () => {
   const post = getBlogPosts("en").find(p => p.slug === "expressway")!;
-  const seo = getPostSeo(post);
+  const seo = getPostSeo(post, "en");
 
   assert.equal(seo.title, post.title);
   assert.equal(seo.description, post.excerpt);
-  assert.equal(seo.image, defaultOgImage);
+  assert.equal(seo.image, defaultOgImage("en"));
   assert.equal(absoluteUrl("en", `/blog/${post.slug}`), "https://rstride.fr/en/blog/expressway");
-  assert.equal(defaultOgImage, "https://rstride.fr/og-default.png");
+  assert.equal(defaultOgImage("fr"), "https://rstride.fr/og-default.png");
+  assert.equal(defaultOgImage("en"), "https://rstride.fr/en/og-default.png");
 });

@@ -8,8 +8,13 @@ import { absoluteUrl, locales, siteUrl, type Locale } from '@/lib/site-url';
 export { absoluteUrl, locales, localizedPath, siteUrl, type Locale } from '@/lib/site-url';
 
 export const siteName = profile.name;
-export const defaultOgImage = `${siteUrl}/og-default.png`;
-export const defaultOgImageAlt = 'Romain Stride development and cybersecurity portfolio';
+export function defaultOgImage(locale: Locale) {
+  return absoluteUrl(locale, '/og-default.png');
+}
+
+function defaultOgImageAlt(locale: Locale) {
+  return `${siteName} — ${profile[locale].role}`;
+}
 
 export const localeLabels: Record<Locale, string> = {
   fr: 'Français',
@@ -146,8 +151,8 @@ export function buildPageMetadata({
   path,
   title,
   description,
-  image = defaultOgImage,
-  imageAlt = defaultOgImageAlt,
+  image = defaultOgImage(locale),
+  imageAlt = defaultOgImageAlt(locale),
   noIndex = false,
 }: {
   locale: Locale;
@@ -192,12 +197,12 @@ export function buildPageMetadata({
   };
 }
 
-export function getPostSeo(post: BlogPostMeta) {
+export function getPostSeo(post: BlogPostMeta, locale: Locale) {
   return {
     title: post.seoTitle || post.title,
     description: post.seoDescription || post.excerpt,
-    image: post.ogImage || defaultOgImage,
-    imageAlt: post.ogImageAlt || `${post.title} article by ${siteName}`,
+    image: post.ogImage || defaultOgImage(locale),
+    imageAlt: post.ogImageAlt || (post.ogImage ? post.title : defaultOgImageAlt(locale)),
   };
 }
 
@@ -207,8 +212,8 @@ export function buildProjectMetadata(locale: Locale, project: ProjectCaseStudyMe
     path: `/projects/${project.slug}`,
     title: project.seoTitle || `${project.title} | ${siteName}`,
     description: project.seoDescription || project.summary,
-    image: project.ogImage || defaultOgImage,
-    imageAlt: project.coverAlt,
+    image: project.ogImage || defaultOgImage(locale),
+    imageAlt: project.ogImage ? project.coverAlt : defaultOgImageAlt(locale),
   });
 }
 
@@ -219,7 +224,7 @@ export function buildArticleMetadata({
   locale: Locale;
   post: BlogPostMeta;
 }): Metadata {
-  const seo = getPostSeo(post);
+  const seo = getPostSeo(post, locale);
   const path = `/blog/${post.slug}`;
   const url = absoluteUrl(locale, path);
   const alternates = alternatesFor(path, locale);
@@ -303,7 +308,7 @@ export function personJsonLd() {
 }
 
 export function articleJsonLd(post: BlogPostMeta, locale: Locale) {
-  const seo = getPostSeo(post);
+  const seo = getPostSeo(post, locale);
   const path = `/blog/${post.slug}`;
 
   return {

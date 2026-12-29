@@ -66,6 +66,9 @@ async function journeys(browser, prefix) {
     await page.waitForLoadState('networkidle');
   };
   await go('');
+  const contact = page.locator('.nav-actions a[href*="/contact"]');
+  assert(await contact.isVisible());
+  assert.equal(await contact.getAttribute('href'), prefix + '/contact?source=nav_cta');
   await page.locator('nav [aria-expanded]').click();
   await page.keyboard.press('Escape');
   assert(await page.locator('nav [aria-expanded]').evaluate(el => el === document.activeElement));

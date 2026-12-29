@@ -72,7 +72,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               <article key={slug}>
                 <Link href={path('/projects/' + slug)} className="work-link">
                   <div className={'work-cover work-cover--' + slug}>
-                    <h3>{slug === 'kfs' ? <>KFS<span>Kernel From Scratch</span></> : title}</h3>
+                    <h3>{slug === 'kfs' ? <>KFS{' '}<span>Kernel From Scratch</span></> : title}</h3>
                     <span className="work-topic">{t.projectLabels[slug]}</span>
                     <ArrowUpRight size={22} aria-hidden />
                   </div>

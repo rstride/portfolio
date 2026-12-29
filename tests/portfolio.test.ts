@@ -2,10 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import sharp from 'sharp';
 
+import { GET as frenchCard } from '@/app/og-default.png/route';
+import { GET as englishCard } from '@/app/(en)/en/og-default.png/route';
 import sitemap from '@/app/sitemap';
 import { HomePage } from '@/features/home/home-page';
 import { getBlogPosts } from '@/lib/markdown';
+import { buildPageMetadata, pageSeo } from '@/lib/seo';
 import { getProjectCaseStudies } from '@/lib/projects';
 import { absoluteUrl, locales, localizedPath } from '@/lib/site-url';
 import nextConfig from '../next.config';
@@ -29,6 +33,36 @@ test('old services URLs lead to the corresponding project index', async () => {
     const destination = localizedPath(locale, '/projects');
     assert.ok(redirects?.some((rule) => rule.source === source && rule.destination === destination));
   }
+});
+
+test('project illustrations render at the expected aspect ratio', async () => {
+  for (const project of ['prismasec', 'kfs']) {
+    const { info } = await sharp(`public/projects/${project}-cover.svg`)
+      .resize(540).png().toBuffer({ resolveWithObject: true });
+    assert.equal(info.height, 250);
+  }
+});
+
+test('both homepages share a localized, renderable PNG', async () => {
+  const cards = { fr: frenchCard, en: englishCard };
+  const labels: Buffer[] = [];
+  for (const locale of locales) {
+    const metadata = buildPageMetadata({ locale, ...pageSeo.home[locale] });
+    const images = metadata.openGraph?.images;
+    assert.ok(Array.isArray(images));
+    assert.equal(images[0].url, absoluteUrl(locale, '/og-default.png'));
+
+    const response = await cards[locale]();
+    assert.match(response.headers.get('content-type') ?? '', /^image\/png/);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    const { width, height, format } = await sharp(bytes).metadata();
+    assert.deepEqual({ width, height, format }, { width: 1200, height: 630, format: 'png' });
+    const label = await sharp(bytes).extract({ left: 80, top: 96, width: 600, height: 420 })
+      .greyscale().raw().toBuffer();
+    assert.ok(label.some((value) => value < 60), 'the share card contains visible text');
+    labels.push(label);
+  }
+  assert.ok(!labels[0].equals(labels[1]), 'the French and English captions differ');
 });
 
 for (const locale of locales) {

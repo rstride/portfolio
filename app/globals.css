@@ -207,12 +207,17 @@ button:disabled, [aria-disabled='true'] {
 
 .mobile-nav-actions { justify-content: space-between; padding-bottom: 2rem; }
 @media (max-width: 35.99rem) {
-  .nav-actions .nav-contact { display: none; }
+  .nav-actions .nav-contact { padding: .55rem .75rem; font-size: .825rem; gap: .3rem; }
 }
 @media (min-width: 60rem) {
-  .site-nav .chrome-frame { min-height: 5rem; }
+  .site-nav .chrome-frame {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    min-height: 5rem;
+  }
+  .site-nav .wordmark { justify-self: start; }
   .nav-links { display: flex; }
-  .nav-actions { gap: 1.15rem; }
+  .nav-actions { justify-self: end; gap: 1.15rem; }
   .mobile-nav-toggle, .mobile-nav-overlay { display: none; }
 }
 

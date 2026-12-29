@@ -49,9 +49,6 @@ export function Navigation({ publishedBlogSlugs }: { publishedBlogSlugs: BlogSlu
       </Link>
     );
   });
-  const primaryCta = isEnglish
-    ? { label: 'Contact me', path: '/en/contact?source=nav_cta' }
-    : { label: 'Me contacter', path: '/contact?source=nav_cta' };
   const languageToggleLabel = isEnglish ? 'FR · Switch to French' : 'EN · Basculer en anglais';
   const openMenuLabel = isEnglish ? 'Open navigation menu' : 'Ouvrir le menu de navigation';
   const closeMenuLabel = isEnglish ? 'Close navigation menu' : 'Fermer le menu de navigation';
@@ -160,8 +157,13 @@ export function Navigation({ publishedBlogSlugs }: { publishedBlogSlugs: BlogSlu
   );
 
   const contact = (
-    <Link href={primaryCta.path} className="nav-contact" onClick={() => setIsMobileMenuOpen(false)}>
-      {primaryCta.label}<ArrowUpRight size={17} aria-hidden />
+    <Link
+      href={base + '/contact?source=nav_cta'}
+      aria-current={pathname === base + '/contact' ? 'page' : undefined}
+      className="nav-contact"
+      onClick={() => setIsMobileMenuOpen(false)}
+    >
+      Contact<ArrowUpRight size={17} aria-hidden />
     </Link>
   );
 

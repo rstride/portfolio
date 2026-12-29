@@ -165,7 +165,7 @@
   display: block;
   margin-top: .5em;
   color: #e6e5e3;
-  font: 500 3.5cqw/1.2 var(--font-headline);
+  font: 500 clamp(.6875rem, 3.5cqw, 1.15rem)/1.2 var(--font-headline);
   letter-spacing: -.02em;
 }
 
