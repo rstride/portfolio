@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="500" viewBox="0 0 1080 500">
+  <!-- Named fragments show individual layers. The default view is the complete cover. -->
+  <style>
+    #background:target ~ g:not(#backdrop),
+    #bottom:target ~ g:not(#lower),
+    #center:target ~ g:not(#beam-layer, #middle, #guides),
+    #top:target ~ g:not(#upper, #shield) { display: none; }
+  </style>
+  <g id="background"/><g id="bottom"/><g id="center"/><g id="top"/>
   <defs>
     <radialGradient id="sky" cx="76%" cy="36%" r="74%">
       <stop stop-color="#285adc"/>
@@ -46,25 +54,38 @@
       <circle r="11" stroke="white" stroke-opacity=".6" fill="none"/>
     </g>
   </defs>
-  <path fill="url(#sky)" d="M0 0h1080v500H0z"/>
-  <path d="M0 0h1080v500H0z" fill="url(#grid)" mask="url(#crop)" opacity=".55"/>
-  <g fill="none" stroke="#81d8ff" stroke-width="1.7" opacity=".68">
-    <path d="M412 499 638 378v-81l-113-61V99L339-1M870 279l148-80v-66l87-47M738-1v87l-65 35M927 411l107-57 95 51"/>
-    <path stroke-dasharray="6 7" d="M385 96 698 264l-130 70v103M986 530V322l119-64M940 0v134l-279 150"/>
-  </g>
-  <use href="#node" x="525" y="99"/><use href="#node" x="1018" y="199"/>
-  <use href="#node" x="1034" y="354"/><use href="#node" x="568" y="437"/>
-  <g transform="translate(785 332)">
-    <use href="#layer"/>
-    <path d="M-199-156 0-48 199-156V0L0 108-199 0z" fill="url(#beam)"/>
-    <use href="#layer" y="-84"/>
-    <use href="#layer" y="-168"/>
-    <path d="M-203 0v-168M203 0v-168M0 109V-59" stroke="#bce5ff" opacity=".8" stroke-width="1.5" stroke-dasharray="5 7"/>
-    <g transform="translate(0 -167) scale(1 .63) rotate(-30)" fill="none" stroke="#f0fcff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M0-94Q30-70 75-62V0Q70 63 0 93-70 63-75 0v-62Q-30-70 0-94Z" fill="#4485fd"/>
-      <path d="m-33-4 24 24 45-47" stroke-width="13"/>
+  <g id="backdrop">
+    <path fill="url(#sky)" d="M0 0h1080v500H0z"/>
+    <path d="M0 0h1080v500H0z" fill="url(#grid)" mask="url(#crop)" opacity=".55"/>
+    <g fill="none" stroke="#81d8ff" stroke-width="1.7" opacity=".68">
+      <path d="M412 499 638 378v-81l-113-61V99L339-1M870 279l148-80v-66l87-47M738-1v87l-65 35M927 411l107-57 95 51"/>
+      <path stroke-dasharray="6 7" d="M385 96 698 264l-130 70v103M986 530V322l119-64M940 0v134l-279 150"/>
     </g>
-    <use href="#node" x="-203" y="-168"/><use href="#node" x="203" y="-84"/>
+    <use href="#node" x="525" y="99"/><use href="#node" x="1018" y="199"/>
+    <use href="#node" x="1034" y="354"/><use href="#node" x="568" y="437"/>
+  </g>
+  <g id="lower" transform="translate(785 332)">
+    <use href="#layer"/>
     <use href="#node" y="109"/>
+  </g>
+  <g id="beam-layer" transform="translate(785 332)">
+    <path d="M-199-156 0-48 199-156V0L0 108-199 0z" fill="url(#beam)"/>
+  </g>
+  <g id="middle" transform="translate(785 332)">
+    <use href="#layer" y="-84"/>
+    <use href="#node" x="203" y="-84"/>
+  </g>
+  <g id="upper" transform="translate(785 332)">
+    <use href="#layer" y="-168"/>
+    <use href="#node" x="-203" y="-168"/>
+  </g>
+  <g id="shield" transform="translate(785 332)">
+      <g transform="translate(0 -167) scale(1 .63) rotate(-30)" fill="none" stroke="#f0fcff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0-94Q30-70 75-62V0Q70 63 0 93-70 63-75 0v-62Q-30-70 0-94Z" fill="#4485fd"/>
+        <path d="m-33-4 24 24 45-47" stroke-width="13"/>
+      </g>
+  </g>
+  <g id="guides" transform="translate(785 332)">
+    <path d="M-203 0v-168M203 0v-168M0 109V-59" stroke="#bce5ff" opacity=".8" stroke-width="1.5" stroke-dasharray="5 7"/>
   </g>
 </svg>

@@ -121,6 +121,19 @@ test('both homepages share a localized, renderable PNG', async () => {
 });
 
 for (const locale of locales) {
+  test(`${locale} introduction leads with PrismaSec and keeps KFS in the showcase`, () => {
+    const home = renderToStaticMarkup(createElement(HomePage, { locale }));
+    const intro = home.match(/<p class="home-intro">(.+?)<\/p>/)?.[1];
+    assert.ok(intro);
+    assert.ok(intro.includes(localizedPath(locale, '/projects/prismasec')));
+    assert.match(intro, locale === 'fr' ? /fondé/ : /founder/);
+    assert.match(intro, /Rust/);
+    assert.doesNotMatch(intro, /kernel|noyau|KFS|\b42\b|full[ -]?stack/i);
+    assert.ok(home.includes(localizedPath(locale, '/projects/kfs')));
+    assert.match(home, /ext2/);
+    assert.match(home, /QEMU/);
+  });
+
   test(`${locale} homepage features published projects and links to the blog`, () => {
     const html = renderToStaticMarkup(createElement(HomePage, { locale }));
     const projects = getProjectCaseStudies(locale);

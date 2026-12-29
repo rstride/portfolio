@@ -1,8 +1,8 @@
 ---
 title: "KFS — Kernel From Scratch"
 order: 2
-summary: "I built an x86 kernel in Rust and assembly across six milestones. QEMU tests check that files survive a reboot."
-role: "Kernel developer · École 42"
+summary: "I implemented a writable ext2 filesystem in Rust. A test in QEMU writes files to disk, reboots the kernel and reads them back."
+role: "Kernel development and integration testing"
 period: "École 42 · KFS 1–6"
 tags: ["X86", "RUST", "ASSEMBLY", "MEMORY MANAGEMENT", "EXT2", "QEMU"]
 externalUrl: "https://github.com/rstride/kfs"
@@ -12,7 +12,7 @@ coverFit: "contain"
 coverAlt: "KFS architecture illustration: boot, Rust kernel, isolated user processes, and ext2 storage"
 ogImage: "/projects/kfs-og.png"
 seoTitle: "KFS: Rust x86 Kernel From Scratch | Romain Stride"
-seoDescription: "I built an x86 kernel in Rust and assembly across six milestones. QEMU tests check that files survive a reboot."
+seoDescription: "I implemented a writable ext2 filesystem in Rust. A test in QEMU writes files to disk, reboots the kernel and reads them back."
 updated: "2026-12-23"
 published: true
 ---

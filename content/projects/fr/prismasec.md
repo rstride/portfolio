@@ -1,7 +1,7 @@
 ---
 title: "PrismaSec"
 order: 1
-summary: "J’ai conçu et lancé PrismaSec pour aider les équipes à prioriser les failles, suivre les corrections et vérifier leur efficacité."
+summary: "Un correctif peut laisser une faille ouverte. J’ai relié chaque signalement au correctif déployé et au test qui en vérifie l’efficacité."
 role: "Fondateur, CEO & Lead Engineer"
 period: "2025 — aujourd’hui"
 tags: ["CTEM", "NEXT.JS", "RUST", "KUBERNETES", "SECURITY ENGINEERING"]
@@ -11,7 +11,7 @@ coverImage: "/projects/prismasec-product.webp"
 coverAlt: "Visualisation publique PrismaSec représentant une surface d’attaque et ses contrôles de sécurité"
 ogImage: "/projects/prismasec-og.png"
 seoTitle: "PrismaSec : étude de cas CTEM | Romain Stride"
-seoDescription: "J’ai conçu et lancé PrismaSec pour aider les équipes à prioriser les failles, suivre les corrections et vérifier leur efficacité."
+seoDescription: "Un correctif peut laisser une faille ouverte. J’ai relié chaque signalement au correctif déployé et au test qui en vérifie l’efficacité."
 updated: "2026-12-23"
 featured: true
 published: true

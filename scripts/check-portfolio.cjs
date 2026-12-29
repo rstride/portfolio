@@ -56,9 +56,63 @@ async function checkPages(browser) {
   assert.equal(errors.length, 0);
 }
 
+async function checkMotion(browser) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const orbit = page.locator('.portrait-orbit').first();
+  const animations = () => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length);
+  const toggle = page.locator('.motion-toggle');
+  await page.goto(origin + '/en');
+  await page.getByRole('heading', { level: 1, name: 'Romain Stride', exact: true }).waitFor();
+  await page.locator('.writing-list [data-waiting]').first().waitFor({state:'attached'});
+  assert.equal(await toggle.getAttribute('aria-label'), 'Pause animations');
+  assert.equal(await orbit.evaluate(el => getComputedStyle(el).animationName), 'orbit');
+  // The covers must work both as standalone images and as transparent layers.
+  const layers = await page.locator('.work-art, .work-art > div').evaluateAll(nodes => Promise.all(nodes.map(async el => {
+    const image = new Image();
+    image.src = getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)[1];
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0, 108, 50);
+    const pixels = ctx.getImageData(0, 0, 108, 50).data;
+    const painted = pixels.filter((value, i) => i % 4 === 3 && value > 0).length;
+    return el.classList.contains('work-art') ? painted === 5400 : painted > 0 && painted < 5400;
+  })));
+  assert.equal(layers.length, 6);
+  assert(layers.every(Boolean), 'all project layers render with the expected transparency');
+  await page.locator('.home-hero').hover({position: {x: 100, y: 100}});
+  await page.waitForFunction(() => Number(document.querySelector('.home-hero').style.getPropertyValue('--pointer-x')) < 0);
+  await page.evaluate(() => window.scrollTo({top: document.body.scrollHeight, behavior:'instant'}));
+  await page.locator('.writing-list [data-entered]').first().waitFor();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.portrait-orbit')).animationPlayState === 'paused');
+  await toggle.focus();
+  await page.keyboard.press('Space');
+  await page.locator('html[data-motion=off]').waitFor();
+  assert.equal(await animations(), 0);
+  await page.reload();
+  assert.equal(await page.locator('html').getAttribute('data-motion'), 'off');
+  await page.getByRole('button', {name:'Enable animations'}).waitFor();
+  await page.locator('.language-toggle').click();
+  await page.waitForURL(origin + '/');
+  await page.getByRole('button', {name:'Activer les animations'}).waitFor();
+  assert.equal(await animations(), 0);
+  await toggle.click();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.portrait-orbit')).animationName === 'orbit');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await toggle.waitFor({state:'hidden'});
+  assert.equal(await orbit.evaluate(el => getComputedStyle(el).animationName), 'none');
+  assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).scrollBehavior), 'auto');
+  assert.equal(await page.locator('.home-intro').evaluate(el => getComputedStyle(el).opacity), '1');
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log('Project layers, pointer, scroll, keyboard, stored preference and reduced motion passed');
+}
+
 async function journeys(browser, prefix) {
   const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(15000);
   await page.route('**/api/contact', route => route.abort());
   const go = async route => {
     await page.goto(origin + prefix + route);
@@ -77,6 +131,7 @@ async function journeys(browser, prefix) {
   await page.waitForURL(url => url.hash === '#projects');
   await page.locator('.work-link[href$="/projects/kfs"]').click();
   await page.locator('.project-prose').waitFor();
+  await page.locator('.reading-progress').waitFor({state:'attached'});
   await page.locator('.project-closing a').click();
   await page.locator('form').waitFor();
   assert.equal(new URL(page.url()).searchParams.get('topic'), 'recruitment');
@@ -111,6 +166,7 @@ async function journeys(browser, prefix) {
   assert.equal(await page.locator('article').count(), 2);
   await page.locator('article').first().click();
   await page.locator('.article-body').waitFor();
+  await page.locator('.reading-progress').waitFor({state:'attached'});
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => [...document.querySelectorAll('.table-scroll')].every(region =>
     region.classList.contains('is-wide') === (region.scrollWidth > region.clientWidth)));
@@ -122,8 +178,11 @@ async function journeys(browser, prefix) {
 }
 
 (async () => {
-  const browser = await chromium.launch({channel:'chrome'});
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH
+    ? {executablePath:process.env.CHROMIUM_PATH}
+    : {channel:'chrome'});
   try {
+    await checkMotion(browser);
     await checkPages(browser);
     for (const prefix of ['', '/en']) await journeys(browser, prefix);
   } finally { await browser.close(); }

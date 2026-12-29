@@ -37,6 +37,9 @@ export default function PrivacyPage() {
           <p>
             Ce site n&apos;utilise pas de cookies de suivi publicitaire ou d&apos;analyse comportementale intrusifs. Seuls des cookies techniques strictement nécessaires au bon fonctionnement du site peuvent être déposés.
           </p>
+          <p className="mt-4">
+            Votre navigateur utilise le stockage local de cet appareil pour mémoriser votre choix d’activer ou de suspendre les animations.
+          </p>
         </section>
 
         <section>

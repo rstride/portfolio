@@ -1,7 +1,7 @@
 ---
 title: "PrismaSec"
 order: 1
-summary: "I built and launched PrismaSec to help teams prioritize security findings, track fixes and verify the results."
+summary: "Shipping a patch doesn’t guarantee a vulnerability is fixed. I built the workflow that connects each finding to a fix and a follow-up test."
 role: "Founder, CEO & Lead Engineer"
 period: "2025 — present"
 tags: ["CTEM", "NEXT.JS", "RUST", "KUBERNETES", "SECURITY ENGINEERING"]
@@ -11,7 +11,7 @@ coverImage: "/projects/prismasec-product.webp"
 coverAlt: "Public PrismaSec visual representing an attack surface and its security controls"
 ogImage: "/projects/prismasec-og.png"
 seoTitle: "PrismaSec CTEM Case Study | Romain Stride"
-seoDescription: "I built and launched PrismaSec to help teams prioritize security findings, track fixes and verify the results."
+seoDescription: "Shipping a patch doesn’t guarantee a vulnerability is fixed. I built the workflow that connects each finding to a fix and a follow-up test."
 updated: "2026-12-23"
 featured: true
 published: true

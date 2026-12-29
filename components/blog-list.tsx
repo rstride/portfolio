@@ -69,7 +69,7 @@ export function BlogList({ posts, locale }: { posts: BlogPostMeta[]; locale: 'fr
     </div>
     <div className="min-w-0">
       <div className="archive-count">
-        <span role="status">{filtered.length} article{filtered.length !== 1 && 's'}</span>
+        <span role="status"><span key={filtered.length}>{filtered.length}</span> article{filtered.length !== 1 && 's'}</span>
         {(category || tag || query) && <button type="button" onClick={reset}>{fr ? 'Réinitialiser les filtres' : 'Reset filters'}</button>}
       </div>
       {!filtered.length && <div className="archive-card">

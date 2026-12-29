@@ -1,5 +1,10 @@
 @import "tailwindcss";
 @import "../features/home/home.css";
+@import "../components/motion/motion.css";
+@import "../components/motion/navigation.css";
+@import "../components/motion/pages.css";
+@import "../features/home/hero-motion.css";
+@import "../features/home/work-motion.css";
 
 @theme {
   --color-background: #f9fafc;
@@ -152,13 +157,17 @@ button:disabled, [aria-disabled='true'] {
   min-height: 44px;
 }
 
-.nav-links a[aria-current]::after {
+.nav-links a::after {
   content: '';
   position: absolute;
   height: 2px;
   inset: auto 0 0;
   background: currentColor;
+  transform-origin: left center;
+  transform: scaleX(0);
 }
+
+.nav-links a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
 
 :is(.nav-links, .mobile-nav-links) a:is(:hover, [aria-current]),
 .language-toggle:hover, .mobile-nav-toggle:hover {

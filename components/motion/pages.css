@@ -1,0 +1,85 @@
+@keyframes reveal-cover {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes count-change {
+  from { opacity: .35; translate: 0 .45em; }
+}
+@keyframes send-message {
+  0%, 100% { opacity: 1; transform: none; }
+  42% { opacity: 0; transform: translate(1rem, -1rem); }
+  43% { opacity: 0; transform: translate(-1rem, 1rem); }
+  85% { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :root:not([data-motion="off"]) {
+    /* The heading, lead and supporting information arrive in reading order. */
+    :is(.portfolio-page-header, .contact-layout > header, .reading-column header) {
+      > :first-child { animation: introduce .44s var(--ease-out-quint) backwards; }
+      h1 { animation: introduce .56s .06s var(--ease-out-quint) backwards; }
+      h1 > .text-primary { display: inline-block; animation: land-dot .52s .26s var(--ease-out-quint) backwards; }
+      > p, h1 + div { animation: introduce .5s .13s var(--ease-out-quint) backwards; }
+    }
+    .project-facts, .project-header .project-tags, .contact-layout > header > div {
+      animation: introduce .5s .2s var(--ease-out-quint) backwards;
+    }
+    .project-header .project-tags { animation-delay: .26s; }
+
+    .project-cover:not([data-waiting]), .project-card:not([data-waiting]) .project-card-image {
+      animation: reveal-cover .78s .12s var(--ease-out-quint) backwards;
+    }
+    .project-card-image img { transition: transform .6s var(--ease-out-quint); }
+    .project-card-image:is(:hover, :focus-visible) .object-cover {
+      transform: scale(1.055) translate(calc(-2% * var(--pointer-x, 0)), calc(-2% * var(--pointer-y, 0)));
+    }
+    .project-card-image:is(:hover, :focus-visible) .object-contain { transform: none; }
+    .project-tags li { transition: translate .4s var(--ease-spring), color .24s, border-color .24s; }
+    :is(.project-card, .work-link):is(:hover, :focus-within) .project-tags li {
+      translate: 0 -3px;
+      color: var(--color-primary);
+      border-color: #b7c8fa;
+      &:nth-child(2) { transition-delay: .035s; }
+      &:nth-child(3) { transition-delay: .07s; }
+      &:nth-child(4) { transition-delay: .105s; }
+      &:nth-child(n+5) { transition-delay: .14s; }
+    }
+
+    /* Animate only the first results, even in a long, filterable archive. */
+    .archive-tools { animation: introduce .54s .12s var(--ease-out-quint) backwards; }
+    .archive-search svg { transition: transform .4s var(--ease-spring), color .2s; }
+    .archive-search:focus-within svg { transform: translateY(-50%) rotate(-12deg) scale(1.12); color: var(--color-primary); }
+    .archive-tools button {
+      transition: translate .24s var(--ease-out-quint), scale .2s, color .2s, border-color .2s, background-color .2s;
+    }
+    .archive-tools button:hover { translate: 0 -2px; }
+    .archive-tools button:active { scale: .96; }
+    .archive-count [role="status"] span { display: inline-block; animation: count-change .28s var(--ease-out-quint); }
+    .archive-card {
+      transition: translate .35s var(--ease-out-quint), box-shadow .35s, border-color .25s;
+      &:nth-child(-n+4) { animation: enter-section .46s var(--ease-out-quint) backwards; }
+      &:nth-child(3) { animation-delay: .055s; }
+      &:nth-child(4) { animation-delay: .11s; }
+    }
+    a.archive-card:is(:hover, :focus-visible) {
+      translate: 0 -4px;
+      box-shadow: 0 14px 26px -16px #16368240;
+    }
+    .archive-card h2 { transition: color .22s; }
+    :is(.project-contents, .article-contents) a { transition: translate .3s var(--ease-out-quint), color .18s; }
+    :is(.project-contents, .article-contents) a:is(:hover, :focus-visible) { translate: .35rem; }
+    .article-body h2[data-entered]::before { animation: reveal-cover .48s .12s var(--ease-out-quint) backwards; }
+    details[open] > :not(summary) { animation: introduce .3s var(--ease-out-quint); }
+
+    .contact-panel { animation: enter-section .6s .12s var(--ease-out-quint) backwards; }
+    .contact-panel label { transition: translate .3s var(--ease-out-quint); }
+    .contact-panel label > span { transition: color .22s; }
+    .contact-panel label:has(+ :focus) { translate: 0 -2px; }
+    .contact-panel label:has(+ :focus) > span { color: var(--color-primary); }
+    .contact-panel :is(input, textarea), .archive-tools input { transition: border-color .2s, box-shadow .25s; }
+    :is(.contact-panel, .archive-tools) :is(input, textarea):focus { box-shadow: 0 0 0 5px #204ffa15; }
+    .contact-panel button:disabled svg { animation: send-message 1.15s ease-in-out infinite; }
+    .contact-panel [aria-invalid=true] + p, .contact-panel [aria-live] { animation: count-change .32s var(--ease-out-quint); }
+    .contact-panel [role="status"] svg { animation: dial-in .5s var(--ease-spring); }
+  }
+}

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google';
 import '../globals.css';
 import { Footer } from '@/components/footer';
+import { MotionPreference } from '@/components/motion/preference';
 import { Navigation } from '@/components/navigation';
 import { StructuredData } from '@/components/structured-data';
 import { getBlogPosts } from '@/lib/markdown';
@@ -21,7 +22,8 @@ export const metadata: Metadata = {
 
 export default function FrenchRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
+    <html suppressHydrationWarning data-scroll-behavior="smooth" lang="fr" className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
+      <head><MotionPreference /></head>
       <body className="bg-background text-on-surface font-body selection:bg-primary selection:text-on-primary antialiased min-h-screen flex flex-col">
         <StructuredData data={websiteJsonLd('fr')} />
         <a className="skip-link" href="#main">Aller au contenu</a>

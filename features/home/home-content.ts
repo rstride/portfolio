@@ -4,9 +4,8 @@ export const homeContent = {
   fr: {
     status: 'À l’écoute d’opportunités',
     portraitAlt: 'Portrait de Romain Stride',
-    intro: 'J’ai lancé ',
-    product: ' pour aider les équipes à suivre les failles jusqu’à leur correction. À l’École 42, j’ai écrit un ',
-    kernel: 'noyau x86 en Rust',
+    intro: 'J’ai fondé ',
+    product: ' et j’en dirige le développement. Je conçois ses API et son moteur en Rust pour aider les équipes de sécurité à décider quelles failles corriger en priorité.',
     viewProjects: 'Voir mes projets',
     projects: 'Projets sélectionnés',
     allProjects: 'Tous les projets',
@@ -17,9 +16,8 @@ export const homeContent = {
   en: {
     status: 'Open to work',
     portraitAlt: 'Portrait of Romain Stride',
-    intro: 'I launched ',
-    product: ' to help teams track security issues through to resolution. At École 42, I wrote an ',
-    kernel: 'x86 kernel in Rust',
+    intro: 'I’m the founder and lead engineer at ',
+    product: '. I build the APIs and Rust engine that help security teams decide what to fix first.',
     viewProjects: 'View projects',
     projects: 'Selected projects',
     allProjects: 'All projects',

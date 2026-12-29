@@ -27,27 +27,27 @@ export const pageSeo = {
     fr: {
       title: profileTitle('fr'),
       description:
-        'Découvrez mon travail sur PrismaSec, mon noyau x86 en Rust et mes recherches en sécurité des API. Parlons d’un poste en ingénierie logicielle ou en cybersécurité.',
+        'Romain Stride, ingénieur logiciel et fondateur de PrismaSec. Découvrez mes projets en Rust, mes choix d’architecture et mes articles sur la sécurité des API.',
       path: '/',
     },
     en: {
       title: profileTitle('en'),
       description:
-        'Explore my work on PrismaSec, my x86 kernel in Rust and my API security research. Get in touch about a software engineering or cybersecurity role.',
+        'Romain Stride, software engineer and founder of PrismaSec. Explore my work in Rust, software architecture and API security, or get in touch about a role.',
       path: '/',
     },
   },
   projects: {
     fr: {
       title: 'Projets logiciels et cybersécurité | Romain Stride',
-      description: 'Découvrez PrismaSec, les journées cybersécurité de 42 Perpignan et KFS, mon noyau x86 en Rust : développement, transmission et ingénierie sécurité.',
+      description: 'Découvrez l’architecture de PrismaSec, le système de fichiers de KFS et les journées cybersécurité de 42 Perpignan.',
       path: '/projects',
       image: '/projects/prismasec-og.png',
       imageAlt: 'PrismaSec : développement et ingénierie sécurité',
     },
     en: {
       title: 'Software Engineering & Cybersecurity Projects | Romain Stride',
-      description: 'Explore PrismaSec, the 42 Perpignan Cybersecurity Days, and KFS, my Rust x86 kernel: software development, knowledge sharing, and security engineering.',
+      description: 'Explore the architecture of PrismaSec, the filesystem behind KFS and the Cybersecurity Days at 42 Perpignan.',
       path: '/projects',
       image: '/projects/prismasec-og.png',
       imageAlt: 'PrismaSec: development and security engineering',

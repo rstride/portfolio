@@ -23,7 +23,7 @@ Romain Stride’s bilingual Next.js portfolio showcases software engineering and
 
 - Next.js 16, React 19, TypeScript
 - Tailwind CSS 4 and custom global styles
-- Motion for page transitions
+- CSS and SVG animation, with IntersectionObserver for section entrances and offscreen pausing
 - Nodemailer for contact email delivery
 - Unified, Remark, Rehype, Shiki, and Gray Matter for markdown rendering
 - Node's built-in test runner via `tsx`
@@ -217,6 +217,8 @@ npm install --prefix "$driver_dir" playwright@1.59.1
 NODE_PATH="$driver_dir/node_modules" node scripts/check-portfolio.cjs
 ```
 
-Use the same PORT environment variable for both commands if changing ports. The check visits the sitemap and privacy pages at five widths, verifies localized links and tests project and blog navigation, recruitment, language switches and archive history. Contact requests are intercepted in the browser.
+Use the same PORT environment variable for both commands if changing ports. Set `CHROMIUM_PATH` to a local Chromium executable to use it in place of Chrome. The check visits the sitemap and privacy pages at five widths, verifies localized links and tests project and blog navigation, recruitment, language switches and archive history. Contact requests are intercepted in the browser.
+
+The motion checks cover the project illustrations, pointer tracking, section entrances, offscreen pausing and the keyboard-accessible pause button. Pausing saves a preference across reloads and language switches when local storage is available. The operating system’s reduced motion setting takes precedence.
 
 The archive uses `category`, `tag` and `q` for shareable filters. The contact page carries only a recognized hiring topic and source code through the language switch. Visitors can cancel the switch to keep typed text. See the [audit checklist](docs/portfolio-audit-checklist.md) for the original baseline and follow-up checks.

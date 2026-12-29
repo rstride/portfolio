@@ -9,9 +9,11 @@ import { getProjectCaseStudies } from '@/lib/projects';
 import { localizedPath, personJsonLd, type Locale } from '@/lib/seo';
 import { homeContent } from './home-content';
 import { Portrait } from './portrait';
+import { ProjectArt } from './project-art';
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = homeContent[locale];
+  const [first, last] = profile.name.split(' ');
   const path = (route: string) => localizedPath(locale, route);
   const projects = getProjectCaseStudies(locale);
   const posts = getBlogPosts(locale);
@@ -28,11 +30,13 @@ export function HomePage({ locale }: { locale: Locale }) {
       <StructuredData data={personJsonLd(locale)} />
       <section className="home-hero page-frame" aria-labelledby="home-title">
         <p className="work-status">{t.status}</p>
-        <h1 id="home-title">{profile.name}<span aria-hidden="true">.</span></h1>
+        <h1 id="home-title">
+          <span className="name-mask"><span>{first}</span></span>{' '}
+          <span className="name-mask"><span>{last}<span className="name-dot" aria-hidden="true">.</span></span></span>
+        </h1>
         <p className="home-role">{profile[locale].role}</p>
         <p className="home-intro">
           {t.intro}<Link href={path('/projects/prismasec')}>PrismaSec</Link>{t.product}
-          <Link href={path('/projects/kfs')}>{t.kernel}</Link>.
         </p>
         <div className="home-actions">
           <a href="#projects" className="cta-primary">
@@ -72,6 +76,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               <article key={slug}>
                 <Link href={path('/projects/' + slug)} className="work-link">
                   <div className={'work-cover work-cover--' + slug}>
+                    <ProjectArt slug={slug} />
                     <h3>{slug === 'kfs' ? <>KFS{' '}<span>Kernel From Scratch</span></> : title}</h3>
                     <span className="work-topic">{t.projectLabels[slug]}</span>
                     <ArrowUpRight size={22} aria-hidden />
