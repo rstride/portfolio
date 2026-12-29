@@ -13,8 +13,8 @@ export function ContactPage({ locale }: { locale: ContactLocale }) {
         <h1>Contact<span className="text-primary">.</span></h1>
         <p>
           {fr
-            ? 'Un poste en développement ou en cybersécurité, une question sur un projet ou un article ? Écrivez-moi.'
-            : 'Have a software or cybersecurity role in mind, or a question about a project or post? Get in touch.'}
+            ? 'Un poste en ingénierie logicielle ou en cybersécurité ? Une question sur un projet ou un article ? Écrivez-moi.'
+            : 'Hiring for a software engineering or cybersecurity role? Have a question about a project or article? Get in touch.'}
         </p>
         <div className="flex flex-wrap gap-x-6">
           <a className="cta-text" href={'mailto:' + profile.email}>

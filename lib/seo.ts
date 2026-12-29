@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { profile } from '@/lib/profile';
+import { profile, profileTitle } from '@/lib/profile';
 import { BlogContent, getBlogPosts, type BlogPostMeta } from '@/lib/markdown';
 import type { ProjectCaseStudyMeta } from '@/lib/projects';
 import { BlogAlternates } from '@/lib/blog-alternates';
@@ -10,10 +10,6 @@ export { absoluteUrl, locales, localizedPath, siteUrl, type Locale } from '@/lib
 export const siteName = profile.name;
 export function defaultOgImage(locale: Locale) {
   return absoluteUrl(locale, '/og-default.png');
-}
-
-function defaultOgImageAlt(locale: Locale) {
-  return `${siteName} — ${profile[locale].role}`;
 }
 
 export const localeLabels: Record<Locale, string> = {
@@ -29,28 +25,28 @@ const ogLocales: Record<Locale, string> = {
 export const pageSeo = {
   home: {
     fr: {
-      title: 'Romain Stride — Développeur full-stack et pentester',
+      title: profileTitle('fr'),
       description:
-        'Découvrez mon travail sur PrismaSec, mon noyau x86 en Rust et mes recherches en sécurité des API. Parlons d’un poste en développement ou en cybersécurité.',
+        'Découvrez mon travail sur PrismaSec, mon noyau x86 en Rust et mes recherches en sécurité des API. Parlons d’un poste en ingénierie logicielle ou en cybersécurité.',
       path: '/',
     },
     en: {
-      title: 'Romain Stride — Full-stack Developer and Pentester',
+      title: profileTitle('en'),
       description:
-        'Explore my work on PrismaSec, my x86 kernel in Rust and my API security research. Get in touch about a software or cybersecurity role.',
+        'Explore my work on PrismaSec, my x86 kernel in Rust and my API security research. Get in touch about a software engineering or cybersecurity role.',
       path: '/',
     },
   },
   projects: {
     fr: {
-      title: 'Projets développement & sécurité | Romain Stride',
+      title: 'Projets logiciels et cybersécurité | Romain Stride',
       description: 'Découvrez PrismaSec, les journées cybersécurité de 42 Perpignan et KFS, mon noyau x86 en Rust : développement, transmission et ingénierie sécurité.',
       path: '/projects',
       image: '/projects/prismasec-og.png',
       imageAlt: 'PrismaSec : développement et ingénierie sécurité',
     },
     en: {
-      title: 'Development & Security Projects | Romain Stride',
+      title: 'Software Engineering & Cybersecurity Projects | Romain Stride',
       description: 'Explore PrismaSec, the 42 Perpignan Cybersecurity Days, and KFS, my Rust x86 kernel: software development, knowledge sharing, and security engineering.',
       path: '/projects',
       image: '/projects/prismasec-og.png',
@@ -73,15 +69,15 @@ export const pageSeo = {
   },
   contact: {
     fr: {
-      title: 'Contact — Pentest & développement | Romain Stride',
+      title: 'Contact | Romain Stride',
       description:
-        'Contactez Romain Stride pour un poste en pentest ou en développement full-stack ou pour échanger sur un projet ou un article.',
+        'Écrivez à Romain Stride pour discuter d’un poste en ingénierie logicielle ou en cybersécurité, d’un projet ou d’un article.',
       path: '/contact',
     },
     en: {
-      title: 'Contact — Pentesting & Development | Romain Stride',
+      title: 'Contact | Romain Stride',
       description:
-        'Contact Romain Stride about a pentesting or full-stack development role, a project or a blog post.',
+        'Contact Romain Stride about a software engineering or cybersecurity role, a project or a blog post.',
       path: '/contact',
     },
   },
@@ -152,7 +148,7 @@ export function buildPageMetadata({
   title,
   description,
   image = defaultOgImage(locale),
-  imageAlt = defaultOgImageAlt(locale),
+  imageAlt = profileTitle(locale),
   noIndex = false,
 }: {
   locale: Locale;
@@ -202,7 +198,7 @@ export function getPostSeo(post: BlogPostMeta, locale: Locale) {
     title: post.seoTitle || post.title,
     description: post.seoDescription || post.excerpt,
     image: post.ogImage || defaultOgImage(locale),
-    imageAlt: post.ogImageAlt || (post.ogImage ? post.title : defaultOgImageAlt(locale)),
+    imageAlt: post.ogImageAlt || (post.ogImage ? post.title : profileTitle(locale)),
   };
 }
 
@@ -213,7 +209,7 @@ export function buildProjectMetadata(locale: Locale, project: ProjectCaseStudyMe
     title: project.seoTitle || `${project.title} | ${siteName}`,
     description: project.seoDescription || project.summary,
     image: project.ogImage || defaultOgImage(locale),
-    imageAlt: project.ogImage ? project.coverAlt : defaultOgImageAlt(locale),
+    imageAlt: project.ogImage ? project.coverAlt : profileTitle(locale),
   });
 }
 
@@ -267,7 +263,7 @@ export function buildArticleMetadata({
   };
 }
 
-export function websiteJsonLd() {
+export function websiteJsonLd(locale: Locale) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -275,29 +271,28 @@ export function websiteJsonLd() {
     name: siteName,
     url: siteUrl,
     inLanguage: ['fr-FR', 'en-US'],
-    description: pageSeo.home.fr.description,
+    description: pageSeo.home[locale].description,
     publisher: {
       '@id': `${siteUrl}/#person`,
     },
   };
 }
 
-export function personJsonLd() {
+export function personJsonLd(locale: Locale) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
     '@id': `${siteUrl}/#person`,
     name: siteName,
     url: siteUrl,
-    jobTitle: ['Software Developer', 'Pentester', 'PrismaSec Founder'],
+    jobTitle: profile[locale].role,
     sameAs: [profile.github, profile.linkedin, 'https://prismasec.fr'],
     knowsAbout: [
-      'Software development',
+      'Software engineering',
       'Security engineering',
       'Systems programming',
       'Web application penetration testing',
       'API security',
-      'Full-stack development',
       'TypeScript',
       'Next.js',
       'Rust',

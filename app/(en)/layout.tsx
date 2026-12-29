@@ -23,7 +23,7 @@ export default function EnglishRootLayout({ children }: { children: React.ReactN
   return (
     <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="bg-background text-on-surface font-body selection:bg-primary selection:text-on-primary antialiased min-h-screen flex flex-col">
-        <StructuredData data={websiteJsonLd()} />
+        <StructuredData data={websiteJsonLd('en')} />
         <a className="skip-link" href="#main">Skip to content</a>
         <Navigation publishedBlogSlugs={BlogAlternates.publishedSlugIndex(getBlogPosts)} />
         <main id="main" tabIndex={-1} className="flex-grow">{children}</main>

@@ -23,7 +23,7 @@ export default function FrenchRootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="fr" className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="bg-background text-on-surface font-body selection:bg-primary selection:text-on-primary antialiased min-h-screen flex flex-col">
-        <StructuredData data={websiteJsonLd()} />
+        <StructuredData data={websiteJsonLd('fr')} />
         <a className="skip-link" href="#main">Aller au contenu</a>
         <Navigation publishedBlogSlugs={BlogAlternates.publishedSlugIndex(getBlogPosts)} />
         <main id="main" tabIndex={-1} className="flex-grow">{children}</main>

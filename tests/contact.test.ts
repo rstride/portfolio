@@ -101,7 +101,7 @@ test("hiring links keep the topic and source through email formatting", () => {
       email: "recruiter@example.test",
       topic: contactTopic(params),
       source: params.get("source"),
-      message: "I would like to discuss a full-stack role with our team.",
+      message: "I would like to discuss a software engineering role with our team.",
     });
     const email = formatContactEmailText(payload);
     assert.match(email, /^Objet: Recrutement$/m);

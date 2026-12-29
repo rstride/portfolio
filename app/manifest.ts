@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next';
+import { profile, profileTitle } from '@/lib/profile';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Romain Stride — Full-stack Developer & Pentester',
-    short_name: 'Romain Stride',
+    name: profileTitle('en'),
+    short_name: profile.name,
     description: 'Software and cybersecurity projects, case studies and technical articles by Romain Stride.',
     start_url: '/',
     display: 'standalone',

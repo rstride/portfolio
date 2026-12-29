@@ -25,7 +25,7 @@ export function HomePage({ locale }: { locale: Locale }) {
 
   return (
     <div className="portfolio-home">
-      <StructuredData data={personJsonLd()} />
+      <StructuredData data={personJsonLd(locale)} />
       <section className="home-hero page-frame" aria-labelledby="home-title">
         <p className="work-status">{t.status}</p>
         <h1 id="home-title">{profile.name}<span aria-hidden="true">.</span></h1>
