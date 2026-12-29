@@ -15,7 +15,7 @@ export function formatContactEmailText(payload: ContactPayload) {
     `Email: ${payload.email}`,
     `Entreprise: ${formatOptional(payload.company)}`,
     `Telephone: ${formatOptional(payload.phone)}`,
-    `Service: ${payload.service}`,
+    payload.topic === 'recruitment' ? 'Objet: Recrutement' : 'Objet: Message',
     `Source: ${formatOptional(payload.source)}`,
     '',
     'Message:',
@@ -27,7 +27,7 @@ export async function sendContactEmail(payload: ContactPayload) {
   const config = getRstrideMailConfig();
   const transporter = nodemailer.createTransport(createTransportOptions(config));
 
-  const subject = `[Portfolio] ${payload.service} - ${payload.name}`;
+  const subject = `[Portfolio] ${payload.topic === 'recruitment' ? 'Recrutement' : 'Message'} - ${payload.name}`;
   const text = formatContactEmailText(payload);
 
   await transporter.sendMail({

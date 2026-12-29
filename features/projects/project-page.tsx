@@ -1,3 +1,4 @@
+import { profile } from '@/lib/profile';
 import { ArticleBody } from '@/components/article-body';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -24,7 +25,7 @@ export async function ProjectPage({ locale, slug }: { locale: Locale; slug: stri
     <Link href={localizedPath(locale, '/projects')} className="portfolio-evidence project-back"><ArrowLeft className="size-4" aria-hidden="true" />{t.back}</Link>
     <article>
       <header className="portfolio-page-header project-header">
-        <span className="home-kicker">{t.kicker}{' // '}{project.period}</span><h1>{project.title}</h1><p>{project.summary}</p>
+        <span className="home-kicker">{t.kicker}</span><h1>{project.title}</h1><p>{project.summary}</p>
         <dl className="project-facts"><div><dt>{t.role}</dt><dd>{project.role}</dd></div><div><dt>{t.period}</dt><dd>{project.period}</dd></div></dl>
         <ul className="project-tags" aria-label={t.technologies}>{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
         {project.externalUrl && <a href={project.externalUrl} target="_blank" rel="noopener noreferrer" className="cta-primary inline-flex mt-6">{project.externalLabel ?? t.product}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
@@ -36,6 +37,6 @@ export async function ProjectPage({ locale, slug }: { locale: Locale; slug: stri
         <ArticleBody className="project-prose" html={html} />
       </div>
     </article>
-    <section className="project-closing"><div><h2>{t.contactTitle}</h2><p>{t.contactText}</p></div><Link href={localizedPath(locale, '/contact')} className="cta-primary inline-flex">{t.contact}<ArrowUpRight className="size-4" aria-hidden="true" /></Link></section>
+    <section className="project-closing"><div><h2>{t.contactTitle}</h2><p>{t.contactText}</p></div><Link href={localizedPath(locale, '/contact?topic=recruitment&source=project')} className="cta-primary inline-flex">{profile[locale].hiring}<ArrowUpRight className="size-4" aria-hidden="true" /></Link></section>
   </div>;
 }

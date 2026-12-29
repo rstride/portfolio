@@ -8,6 +8,12 @@ async function checkPages(browser) {
   const routes = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname);
   assert(routes.includes('/en/blog'));
   routes.push('/privacy', '/en/privacy');
+  const feeds = new Set(['/feed.xml', '/en/feed.xml']);
+  for (const feed of feeds) {
+    const response = await fetch(origin + feed);
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /<rss\b/);
+  }
   const results = new Map();
   const errors = [];
   async function worker() {
@@ -42,6 +48,7 @@ async function checkPages(browser) {
   await Promise.all([worker(), worker(), worker()]);
   for (const [route, {links}] of results) {
     for (const [path, id] of links) {
+      if (feeds.has(path)) continue;
       if (!results.has(path) || (id && !results.get(path).ids.includes(id))) errors.push({route, path, id});
     }
   }
@@ -62,28 +69,22 @@ async function journeys(browser, prefix) {
   await page.locator('nav [aria-expanded]').click();
   await page.keyboard.press('Escape');
   assert(await page.locator('nav [aria-expanded]').evaluate(el => el === document.activeElement));
-  await page.locator('.home-actions a[href*="recruitment"]').click();
-  await page.locator('select').waitFor();
-  assert.equal(await page.locator('select').inputValue(), prefix ? 'Career opportunity' : 'Opportunité professionnelle');
-  await go('/contact');
+  assert.equal(await page.locator('a[href*="/services"], a[href$="/cv"]').count(), 0);
+  await page.locator('.home-actions a[href="#projects"]').click();
+  await page.waitForURL(url => url.hash === '#projects');
+  await page.locator('.work-link[href$="/projects/kfs"]').click();
+  await page.locator('.project-prose').waitFor();
+  await page.locator('.project-closing a').click();
+  await page.locator('form').waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('topic'), 'recruitment');
+  assert.equal(await page.locator('select').count(), 0);
   const name = page.locator('input[required]').first();
   const field = (await name.boundingBox()).y;
   assert(field < 450);
   await page.locator('button[type=submit]').click();
   await page.locator('[aria-invalid=true]').first().waitFor();
-  assert.equal(await page.locator('[aria-invalid=true]').count(), 4);
-  await go('/services');
-  const links = await page.locator('.services-simple-cta').evaluateAll(nodes => nodes.map(n => n.href));
-  assert.equal(links.length, 7);
-  const selected = new Set();
-  for (const url of links) {
-    await page.goto(url);
-    await page.locator('select').waitFor();
-    selected.add(await page.locator('select').inputValue());
-    assert.equal(await page.locator('[name=source]').inputValue(), new URL(url).searchParams.get('source'));
-  }
-  assert.equal(selected.size, 7);
-  assert(!selected.has(''));
+  assert.equal(await page.locator('[aria-invalid=true]').count(), 3);
+  assert(await name.evaluate(el => document.activeElement === el));
   await name.fill('Example');
   page.once('dialog', dialog => dialog.dismiss());
   await page.locator('nav button[title]').click();
@@ -91,9 +92,15 @@ async function journeys(browser, prefix) {
   page.once('dialog', dialog => dialog.accept());
   await page.locator('nav button[title]').click();
   await page.waitForURL(origin + (prefix ? '' : '/en') + '/contact?**');
-  assert.equal(await page.locator('select').inputValue(), prefix ? 'Challenges et simulations de sécurité' : 'Security challenges & simulations');
-  assert.equal(await page.locator('[name=source]').inputValue(), 'services_training');
-  await go('/blog');
+  const contactURL = new URL(page.url());
+  assert.equal(contactURL.searchParams.get('topic'), 'recruitment');
+  assert.equal(contactURL.searchParams.get('source'), 'project');
+  assert(!contactURL.search.includes('Example'));
+  await go('/services');
+  assert.equal(new URL(page.url()).pathname, prefix + '/projects');
+  await go('');
+  await page.locator('.home-actions a[href$="/blog"]').click();
+  await page.locator('.archive').waitFor();
   const first = (await page.locator('article').first().boundingBox()).y;
   console.log(prefix || 'fr', {field, first});
   assert(first < 500);

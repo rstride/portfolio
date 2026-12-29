@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="500" viewBox="0 0 1080 500">
+  <defs>
+    <radialGradient id="board" cx="73%" cy="48%" r="65%">
+      <stop stop-color="#7e3e1f"/>
+      <stop offset=".48" stop-color="#34241f"/>
+      <stop offset="1" stop-color="#131419"/>
+    </radialGradient>
+    <linearGradient id="copper" x2="1" y2=".6">
+      <stop stop-color="#e66722"/><stop offset=".33" stop-color="#ffd59b"/>
+      <stop offset=".52" stop-color="#fd7821"/><stop offset=".8" stop-color="#a44d29"/>
+      <stop offset="1" stop-color="#ffbe72"/>
+    </linearGradient>
+    <linearGradient id="silicon" x2="1" y2="1">
+      <stop stop-color="#454952"/><stop offset=".44" stop-color="#23252d"/>
+      <stop offset=".8" stop-color="#131419"/><stop offset="1" stop-color="#37353b"/>
+    </linearGradient>
+    <linearGradient id="mask"><stop stop-color="white" stop-opacity="0"/><stop offset=".55" stop-color="white"/></linearGradient>
+    <mask id="crop"><path d="M0 0h1080v500H0z" fill="url(#mask)"/></mask>
+    <pattern id="pads" width="55" height="55" patternUnits="userSpaceOnUse">
+      <circle r="2" cx="25" cy="25" fill="#ffc48c" fill-opacity=".29"/>
+    </pattern>
+    <g id="traces" fill="none" stroke="#cf7940" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+      <path d="M-132-157v-43l-51-51v-91l-100-100M-108-152v-52l-47-47v-182M-83-142v-116l-37-37v-50M-58-150v-143l-19-19v-98M-33-150v-183l25-25v-98M-8-134v-135l26-26v-82M17-152v-105l38-38v-80l82-82M42-144v-102l39-39v-46M67-150v-49l85-85v-126M92-150v-42l146-146v-67M117-150v-31l100-100" opacity=".6"/>
+      <path d="M-83-142v-116l-37-37v-50M17-152v-105l38-38v-80l82-82M117-150v-31l100-100" stroke="#ffa758" stroke-width="3"/>
+      <g fill="#ffb766" stroke="#66311f" stroke-width="3">
+        <circle cx="-120" cy="-345" r="7"/><circle cx="81" cy="-331" r="6"/>
+        <circle cx="217" cy="-281" r="7"/><circle cx="-8" cy="-245" r="6"/>
+      </g>
+    </g>
+    <g id="contacts">
+      <path d="M-153-171h306" stroke="url(#copper)" stroke-width="28" stroke-dasharray="8 8"/>
+      <path d="M-153-170h306" stroke="#ffe0ba" stroke-width="8" stroke-dasharray="8 8"/>
+    </g>
+    <filter id="halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <path d="M0 0h1080v500H0z" fill="url(#board)"/>
+  <g mask="url(#crop)">
+    <g transform="translate(780 272) scale(1 .78) rotate(-35)">
+      <path d="M-600-700h1200v1400H-600z" fill="url(#pads)"/>
+      <use href="#traces"/><use href="#traces" transform="rotate(90)"/>
+      <use href="#traces" transform="rotate(180)"/><use href="#traces" transform="rotate(270)"/>
+      <rect x="-177" y="-177" width="354" height="354" rx="14" fill="#ee6b17" opacity=".6" filter="url(#halo)"/>
+      <use href="#contacts"/><use href="#contacts" transform="rotate(90)"/>
+      <use href="#contacts" transform="rotate(180)"/><use href="#contacts" transform="rotate(270)"/>
+      <rect x="-163" y="-163" width="326" height="326" rx="11" fill="#121013" stroke="#fcba6b" stroke-width="3"/>
+      <rect x="-149" y="-176" width="326" height="326" rx="11" fill="url(#silicon)" stroke="url(#copper)" stroke-width="4"/>
+      <rect x="-138" y="-165" width="304" height="304" rx="6" fill="none" stroke="#8a8e9a" stroke-width="2"/>
+      <rect x="-117" y="-144" width="262" height="262" rx="9" fill="#0b090f" stroke="#6f6562" stroke-width="2"/>
+      <rect x="-110" y="-152" width="262" height="262" rx="9" fill="url(#silicon)" stroke="url(#copper)" stroke-width="2"/>
+      <path d="M-86-111v-16h16M111 85h16V69M-86 69v16h16M111-127h16v16" fill="none" stroke="#ffac59" stroke-width="4"/>
+      <g fill="none" stroke="#ffb774" stroke-width="9" stroke-linecap="square" stroke-linejoin="round">
+        <path d="m-54-48 38 47m0-47-38 47M10-61h28l6 6v16l-7 7H11l-7-7v-16zm0 29-8 7v17l8 7h28l8-7v-17l-8-7M109-60H79l-9 10v40l9 9h23l8-8v-15l-8-8H71"/>
+      </g>
+      <path d="M-44 34H98" stroke="#a9abb6" stroke-dasharray="3 5 2 3 7 6 2 4" stroke-width="19"/>
+      <circle cx="-131" cy="121" r="5" fill="#ff9d42"/>
+    </g>
+  </g>
+</svg>

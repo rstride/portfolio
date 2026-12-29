@@ -6,11 +6,9 @@ import { useSearchParams } from 'next/navigation';
 import { Send, ShieldCheck, AlertTriangle } from 'lucide-react';
 
 import {
-  contactServiceOptions,
+  contactTopic,
   normalizeContactSource,
-  serviceSlugFor,
   getContactFieldErrors,
-  getContactServiceOption,
   hasContactFieldErrors,
   type ContactFieldErrors,
 } from '@/features/contact/schema';
@@ -19,12 +17,10 @@ type Locale = 'fr' | 'en';
 type ContactField =
   | 'name'
   | 'email'
-  | 'service'
   | 'message'
   | 'company'
   | 'phone'
-  | 'referrer'
-  | 'source';
+  | 'referrer';
 type RequiredContactField = keyof ContactFieldErrors;
 
 type FormState = Record<ContactField, string>;
@@ -32,16 +28,14 @@ type FormState = Record<ContactField, string>;
 const initialState: FormState = {
   name: '',
   email: '',
-  service: '',
   message: '',
   company: '',
   phone: '',
   referrer: '',
-  source: '',
 };
 
 function isRequiredContactField(field: ContactField): field is RequiredContactField {
-  return field === 'name' || field === 'email' || field === 'service' || field === 'message';
+  return field === 'name' || field === 'email' || field === 'message';
 }
 
 const copy = {
@@ -50,7 +44,6 @@ const copy = {
     labels: {
       name: 'Nom ou équipe',
       email: 'Adresse e-mail',
-      service: 'Type de demande',
       company: 'Organisation',
       phone: 'Téléphone',
       message: 'Message',
@@ -58,13 +51,9 @@ const copy = {
     placeholders: {
       name: 'Nom ou équipe',
       email: 'vous@entreprise.com',
-      message: 'Poste et équipe, enjeux techniques, ou objectif d’un audit ou d’une formation…',
+      message: 'Votre question, une idée ou un retour sur un article…',
+      recruitment: 'Le poste, l’équipe, les défis techniques et les modalités de travail…',
     },
-    options: {
-      emptyService: 'Choisir un motif',
-    },
-    preselectedService: (service: string) =>
-      `Demande présélectionnée : ${service}. Vous pouvez modifier ce choix.`,
     submit: 'Envoyer le message',
     pending: 'Envoi en cours…',
     pendingLabel: 'Envoi du message en cours',
@@ -81,7 +70,6 @@ const copy = {
     labels: {
       name: 'Name or team',
       email: 'Email address',
-      service: 'Request type',
       company: 'Organization',
       phone: 'Phone',
       message: 'Message',
@@ -89,13 +77,9 @@ const copy = {
     placeholders: {
       name: 'Name or team',
       email: 'you@company.com',
-      message: 'Role and team, technical challenges, or the goal of an audit or training session…',
+      message: 'A question, an idea or feedback on a post…',
+      recruitment: 'The role, your team, the technical challenges and working arrangements…',
     },
-    options: {
-      emptyService: 'Select a request type',
-    },
-    preselectedService: (service: string) =>
-      `Preselected request: ${service}. You can change this.`,
     submit: 'Send message',
     pending: 'Sending…',
     pendingLabel: 'Sending message',
@@ -109,16 +93,13 @@ const copy = {
   },
 } satisfies Record<Locale, {
   panelTitle: string;
-  labels: Record<Exclude<ContactField, 'referrer' | 'source'>, string>;
+  labels: Record<Exclude<ContactField, 'referrer'>, string>;
   placeholders: {
     name: string;
     email: string;
     message: string;
+    recruitment: string;
   };
-  options: {
-    emptyService: string;
-  };
-  preselectedService: (service: string) => string;
   submit: string;
   pending: string;
   pendingLabel: string;
@@ -133,15 +114,10 @@ const copy = {
 export function ContactForm({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const searchParams = useSearchParams();
-  const requestedService = getContactServiceOption(searchParams.get('service'), locale);
-  const requestedSource = normalizeContactSource(searchParams.get('source')) ?? '';
+  const topic = contactTopic(searchParams);
+  const source = normalizeContactSource(searchParams.get('source'));
   const formId = useId();
-  const [preselectedService] = useState(requestedService);
-  const [values, setValues] = useState<FormState>(() => ({
-    ...initialState,
-    service: requestedService ?? '',
-    source: requestedSource,
-  }));
+  const [values, setValues] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formMessage, setFormMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
@@ -159,13 +135,6 @@ export function ContactForm({ locale }: { locale: Locale }) {
   }, [values, locale, isSubmitting]);
 
   function updateField(field: ContactField, value: string) {
-    if (field === 'service') {
-      const url = new URL(location.href);
-      const slug = serviceSlugFor(value, locale);
-      if (slug) url.searchParams.set('service', slug);
-      else url.searchParams.delete('service');
-      history.replaceState(null, '', url);
-    }
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => {
       if (!isRequiredContactField(field) || !current[field]) {
@@ -178,7 +147,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
   }
 
   function focusFirstError(fieldErrors: ContactFieldErrors) {
-    const firstField = (['name', 'email', 'service', 'message'] satisfies RequiredContactField[])
+    const firstField = (['name', 'email', 'message'] satisfies RequiredContactField[])
       .find((field) => fieldErrors[field]);
 
     if (firstField) {
@@ -217,7 +186,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ ...values, locale }),
+        body: JSON.stringify({ ...values, locale, topic, source }),
       });
 
       const result = await parseResponse(response);
@@ -235,10 +204,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
         return;
       }
 
-      setValues({ ...initialState, source: requestedSource });
-      const url = new URL(location.href);
-      url.searchParams.delete('service');
-      history.replaceState(null, '', url);
+      setValues(initialState);
       setErrors({});
       setFormMessage({
         tone: 'success',
@@ -260,12 +226,13 @@ export function ContactForm({ locale }: { locale: Locale }) {
       : 'border-error/30 bg-error/10 text-error';
 
   return (
-    <div className="contact-panel bg-surface-container-low p-5 md:p-8 border border-outline-variant/20 relative tech-border">
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary"></div>
-
-      <h2 className="sr-only">{t.panelTitle}</h2>
+    <div className="contact-panel bg-surface-container-low p-5 md:p-8">
+      <h2 className="mb-5 text-xl font-headline font-semibold">
+        {topic === 'recruitment'
+          ? (locale === 'fr' ? 'Proposer un poste' : 'Discuss a role')
+          : t.panelTitle}
+      </h2>
       <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-        <input type="hidden" name="source" value={values.source} />
         <input
           type="text"
           tabIndex={-1}
@@ -307,33 +274,12 @@ export function ContactForm({ locale }: { locale: Locale }) {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
-          {preselectedService && values.service === preselectedService && (
-            <div className="border border-secondary/30 bg-secondary/10 px-4 py-3 text-xs font-mono text-secondary">
-              {t.preselectedService(preselectedService)}
-            </div>
-          )}
-          <SelectField
-            id={`${formId}-service`}
-            label={t.labels.service}
-            value={values.service}
-            error={errors.service}
-            emptyOption={t.options.emptyService}
-            options={contactServiceOptions[locale]}
-            required
-            selectRef={(node) => {
-              fieldRefs.current.service = node;
-            }}
-            onChange={(value) => updateField('service', value)}
-          />
-        </div>
-
         <TextAreaField
           id={`${formId}-message`}
           label={t.labels.message}
           value={values.message}
           error={errors.message}
-          placeholder={t.placeholders.message}
+          placeholder={topic === 'recruitment' ? t.placeholders.recruitment : t.placeholders.message}
           required
           textAreaRef={(node) => {
             fieldRefs.current.message = node;
@@ -440,58 +386,8 @@ function Field({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className={`w-full bg-surface-container border px-4 py-3 font-mono text-sm text-on-surface focus:outline-none transition-colors ${error ? 'border-error/40 focus:border-error' : 'border-outline-variant/30 focus:border-primary'}`}
+        className={`w-full bg-surface border px-4 py-3 text-sm text-on-surface focus:outline-none transition-colors ${error ? 'border-error/40 focus:border-error' : 'border-outline-variant/30 focus:border-primary'}`}
       />
-      {error && <p id={errorId} className="text-xs text-error font-mono">{error}</p>}
-    </div>
-  );
-}
-
-function SelectField({
-  id,
-  label,
-  value,
-  error,
-  emptyOption,
-  options,
-  onChange,
-  selectRef,
-  required = false,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  error?: string;
-  emptyOption: string;
-  options: string[];
-  onChange: (value: string) => void;
-  selectRef?: (node: HTMLSelectElement | null) => void;
-  required?: boolean;
-}) {
-  const errorId = `${id}-error`;
-
-  return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="block">
-        <span className="block text-sm text-on-surface">{label} {required && <span className="text-primary">*</span>}</span>
-      </label>
-      <select
-        id={id}
-        ref={selectRef}
-        value={value}
-        required={required}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? errorId : undefined}
-        onChange={(event) => onChange(event.target.value)}
-        className={`w-full bg-surface-container border px-4 py-3 font-mono text-sm text-on-surface focus:outline-none transition-colors appearance-auto ${error ? 'border-error/40 focus:border-error' : 'border-outline-variant/30 focus:border-primary'}`}
-      >
-        <option value="">{emptyOption}</option>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
       {error && <p id={errorId} className="text-xs text-error font-mono">{error}</p>}
     </div>
   );
@@ -533,7 +429,7 @@ function TextAreaField({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className={`w-full bg-surface-container border px-4 py-3 font-mono text-sm text-on-surface focus:outline-none transition-colors resize-none ${error ? 'border-error/40 focus:border-error' : 'border-outline-variant/30 focus:border-primary'}`}
+        className={`w-full bg-surface border px-4 py-3 text-sm text-on-surface focus:outline-none transition-colors resize-none ${error ? 'border-error/40 focus:border-error' : 'border-outline-variant/30 focus:border-primary'}`}
       />
       {error && <p id={errorId} className="text-xs text-error font-mono">{error}</p>}
     </div>

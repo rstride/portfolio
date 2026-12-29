@@ -1,27 +1,20 @@
-'use client';
-
-import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { profile } from '@/lib/profile';
+import { localizedPath, type Locale } from '@/lib/site-url';
 
-export function Footer() {
-  const pathname = usePathname();
-  const isEnglish = pathname?.startsWith('/en');
-  const privacyLink = isEnglish ? '/en/privacy' : '/privacy';
-
+export function Footer({ locale }: { locale: Locale }) {
+  const fr = locale === 'fr';
   return (
-    <footer className="bg-[#0c0e12] w-full py-6 border-t border-outline-variant/20 relative z-10 mt-auto">
-      <div className="chrome-frame flex flex-col md:flex-row justify-between items-center gap-4">
-        <div className="font-mono text-xs tracking-widest text-on-surface-variant uppercase">
-          © 2026 Romain Stride. {isEnglish ? 'All rights reserved.' : 'Tous droits réservés.'}
-        </div>
-        <div className="flex flex-wrap justify-center gap-5 md:gap-6 text-xs items-center text-on-surface-variant [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
-          <a href="https://github.com/rstride" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">GitHub</a>
-          <a href="https://linkedin.com/in/romainstride" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">LinkedIn</a>
-          <Link href={isEnglish ? '/en/services' : '/services'} className="hover:text-primary transition-colors">Services</Link>
-          <Link href={privacyLink} className="hover:text-primary transition-colors">
-            {isEnglish ? 'PRIVACY POLICY' : 'POLITIQUE DE CONFIDENTIALITÉ'}
-          </Link>
-          <a href="https://prismasec.fr" target="_blank" rel="noopener noreferrer" className="text-secondary hover:text-primary transition-colors">PRISMASEC</a>
+    <footer className="site-footer">
+      <div className="chrome-frame">
+        <span>© {new Date().getFullYear()} {profile.name}</span>
+        <div>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="https://prismasec.fr" target="_blank" rel="noopener noreferrer">PrismaSec</a>
+          <a href={localizedPath(locale, '/feed.xml')}>RSS</a>
+          <Link href={localizedPath(locale, '/contact')}>Contact</Link>
+          <Link href={localizedPath(locale, '/privacy')}>{fr ? 'Confidentialité' : 'Privacy'}</Link>
         </div>
       </div>
     </footer>

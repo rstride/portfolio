@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true,
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: '/services', destination: '/projects', permanent: true },
+      { source: '/en/services', destination: '/en/projects', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

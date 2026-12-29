@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { profile } from '@/lib/profile';
 import { BlogContent, getBlogPosts, type BlogPostMeta } from '@/lib/markdown';
 import type { ProjectCaseStudyMeta } from '@/lib/projects';
 import { BlogAlternates } from '@/lib/blog-alternates';
@@ -6,7 +7,7 @@ import { absoluteUrl, locales, siteUrl, type Locale } from '@/lib/site-url';
 
 export { absoluteUrl, locales, localizedPath, siteUrl, type Locale } from '@/lib/site-url';
 
-export const siteName = 'Romain Stride';
+export const siteName = profile.name;
 export const defaultOgImage = `${siteUrl}/og-default.png`;
 export const defaultOgImageAlt = 'Romain Stride development and cybersecurity portfolio';
 
@@ -23,15 +24,15 @@ const ogLocales: Record<Locale, string> = {
 export const pageSeo = {
   home: {
     fr: {
-      title: 'Romain Stride — Développement & cybersécurité',
+      title: 'Romain Stride — Développeur full-stack et pentester',
       description:
-        'Développement logiciel, sécurité offensive et ingénierie des systèmes. Découvrez PrismaSec, mon parcours à l’École 42 et mes recherches web/API.',
+        'Découvrez mon travail sur PrismaSec, mon noyau x86 en Rust et mes recherches en sécurité des API. Parlons d’un poste en développement ou en cybersécurité.',
       path: '/',
     },
     en: {
-      title: 'Romain Stride — Development & Cybersecurity',
+      title: 'Romain Stride — Full-stack Developer and Pentester',
       description:
-        'Software development, offensive security, and systems engineering. Explore PrismaSec, my École 42 background, and my web/API research.',
+        'Explore my work on PrismaSec, my x86 kernel in Rust and my API security research. Get in touch about a software or cybersecurity role.',
       path: '/',
     },
   },
@@ -49,20 +50,6 @@ export const pageSeo = {
       path: '/projects',
       image: '/projects/prismasec-og.png',
       imageAlt: 'PrismaSec: development and security engineering',
-    },
-  },
-  services: {
-    fr: {
-      title: 'Services de pentest et formation cybersécurité | Romain Stride',
-      description:
-        'Audits de sécurité des applications, API, cloud et réseaux. Sensibilisation, formations techniques et ateliers pratiques adaptés à vos équipes.',
-      path: '/services',
-    },
-    en: {
-      title: 'Pentest and Cybersecurity Training Services | Romain Stride',
-      description:
-        'Application, API, cloud, and network security audits. Security awareness, technical training, and hands-on workshops suited to your teams.',
-      path: '/services',
     },
   },
   blog: {
@@ -83,13 +70,13 @@ export const pageSeo = {
     fr: {
       title: 'Contact — Pentest & développement | Romain Stride',
       description:
-        'Contactez Romain Stride pour un poste en pentest ou en développement full-stack, une collaboration technique, un audit de sécurité ou une formation.',
+        'Contactez Romain Stride pour un poste en pentest ou en développement full-stack ou pour échanger sur un projet ou un article.',
       path: '/contact',
     },
     en: {
       title: 'Contact — Pentesting & Development | Romain Stride',
       description:
-        'Contact Romain Stride about a pentesting or full-stack development role, technical collaboration, security audit, or training.',
+        'Contact Romain Stride about a pentesting or full-stack development role, a project or a blog post.',
       path: '/contact',
     },
   },
@@ -297,8 +284,8 @@ export function personJsonLd() {
     '@id': `${siteUrl}/#person`,
     name: siteName,
     url: siteUrl,
-    jobTitle: ['Software Developer', 'Cybersecurity Consultant', 'Pentester', 'PrismaSec Founder'],
-    sameAs: ['https://github.com/rstride', 'https://linkedin.com/in/romainstride', 'https://prismasec.fr'],
+    jobTitle: ['Software Developer', 'Pentester', 'PrismaSec Founder'],
+    sameAs: [profile.github, profile.linkedin, 'https://prismasec.fr'],
     knowsAbout: [
       'Software development',
       'Security engineering',
@@ -311,33 +298,7 @@ export function personJsonLd() {
       'Rust',
       'Cloud security',
       'Offensive security',
-      'Security training',
     ],
-  };
-}
-
-export function professionalServiceJsonLd(locale: Locale) {
-  const isFrench = locale === 'fr';
-
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
-    '@id': `${siteUrl}/#professional-service`,
-    name: isFrench ? 'Romain Stride - Consultant cybersécurité' : 'Romain Stride - Cybersecurity Consultant',
-    url: absoluteUrl(locale, '/services'),
-    image: assetUrl(defaultOgImage),
-    provider: {
-      '@id': `${siteUrl}/#person`,
-    },
-    areaServed: isFrench ? 'France and remote engagements' : 'France and international remote engagements',
-    serviceType: [
-      'Web application penetration testing',
-      'API security audit',
-      'Cloud security audit',
-      'Internal infrastructure audit',
-      'Security training',
-    ],
-    availableLanguage: ['French', 'English'],
   };
 }
 

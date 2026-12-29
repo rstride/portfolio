@@ -22,15 +22,15 @@ test("sitemap excludes low-value privacy pages", () => {
 
 test("sitemap entries include bilingual hreflang alternates", () => {
   const entries = sitemap();
-  const frServices = entries.find((entry) => entry.url === "https://rstride.fr/services");
-  const enServices = entries.find((entry) => entry.url === "https://rstride.fr/en/services");
+  const frProjects = entries.find((entry) => entry.url === "https://rstride.fr/projects");
+  const enProjects = entries.find((entry) => entry.url === "https://rstride.fr/en/projects");
   const frPost = entries.find((entry) => entry.url === "https://rstride.fr/blog/expressway");
 
-  assert.equal(frServices?.alternates?.languages?.fr, "https://rstride.fr/services");
-  assert.equal(frServices?.alternates?.languages?.en, "https://rstride.fr/en/services");
-  assert.equal(frServices?.alternates?.languages?.["x-default"], "https://rstride.fr/services");
-  assert.equal(enServices?.alternates?.languages?.fr, "https://rstride.fr/services");
-  assert.equal(enServices?.alternates?.languages?.en, "https://rstride.fr/en/services");
+  assert.equal(frProjects?.alternates?.languages?.fr, "https://rstride.fr/projects");
+  assert.equal(frProjects?.alternates?.languages?.en, "https://rstride.fr/en/projects");
+  assert.equal(frProjects?.alternates?.languages?.["x-default"], "https://rstride.fr/projects");
+  assert.equal(enProjects?.alternates?.languages?.fr, "https://rstride.fr/projects");
+  assert.equal(enProjects?.alternates?.languages?.en, "https://rstride.fr/en/projects");
   assert.equal(frPost?.alternates?.languages?.en, "https://rstride.fr/en/blog/expressway");
 });
 
@@ -146,10 +146,10 @@ test("blog hreflang alternates follow published translations", () => {
       });
       assert.deepEqual(bilingualMeta.openGraph?.alternateLocale, ["en_US"]);
 
-      const services = alternatesFor("/services", "en");
-      assert.equal(services.languages?.fr, "https://rstride.fr/services");
-      assert.equal(services.languages?.en, "https://rstride.fr/en/services");
-      assert.equal(services.languages?.["x-default"], "https://rstride.fr/services");
+      const projects = alternatesFor("/projects", "en");
+      assert.equal(projects.languages?.fr, "https://rstride.fr/projects");
+      assert.equal(projects.languages?.en, "https://rstride.fr/en/projects");
+      assert.equal(projects.languages?.["x-default"], "https://rstride.fr/projects");
     });
 
     assert.equal(BlogAlternates.languageSwitchPath("/blog/bilingual", index), "/en/blog/bilingual");
@@ -157,8 +157,8 @@ test("blog hreflang alternates follow published translations", () => {
     assert.equal(BlogAlternates.languageSwitchPath("/blog/french-only", index), "/en/blog");
     assert.equal(BlogAlternates.languageSwitchPath("/en/blog/english-only", index), "/blog");
     assert.equal(BlogAlternates.languageSwitchPath("/blog/drafted", index), "/en/blog");
-    assert.equal(BlogAlternates.languageSwitchPath("/services", index), "/en/services");
-    assert.equal(BlogAlternates.languageSwitchPath("/en/services", index), "/services");
+    assert.equal(BlogAlternates.languageSwitchPath("/projects", index), "/en/projects");
+    assert.equal(BlogAlternates.languageSwitchPath("/en/projects", index), "/projects");
     assert.equal(BlogAlternates.languageSwitchPath("/", index), "/en");
     assert.equal(BlogAlternates.languageSwitchPath("/en", index), "/");
   } finally {

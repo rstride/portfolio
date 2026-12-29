@@ -9,12 +9,10 @@ export function ProjectCard({ project, locale, headingLevel = 'h3' }: { project:
   const t = projectsContent[locale];
   const href = localizedPath(locale, `/projects/${project.slug}`);
   const Heading = headingLevel;
-  const imageLabel = [project.title, project.tags[0]].filter(Boolean).join(' // ');
   return (
     <article className="project-card">
-      <Link href={href} className="project-card-image" aria-label={`${imageLabel} — ${t.caseStudy}`}>
+      <Link href={href} className="project-card-image" aria-label={`${project.title} — ${t.caseStudy}`}>
         <Image src={project.coverImage} alt={project.coverAlt} fill sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1439px) 50vw, 680px" className={project.coverFit === 'contain' ? 'object-contain' : 'object-cover'} />
-        <span className="project-image-label">{imageLabel}</span>
       </Link>
       <div className="project-card-body">
         <span className="home-kicker">{project.period}</span>
