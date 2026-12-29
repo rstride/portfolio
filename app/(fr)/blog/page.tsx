@@ -13,8 +13,8 @@ export default function BlogArchive() {
   return (
     <div className="page-frame py-6 lg:py-14">
       <header className="portfolio-page-header archive-header">
-        <span className="home-kicker">Guides et recherches</span>
-        <h1>Articles</h1>
+        <span className="home-kicker">Guides, recherche et write-ups</span>
+        <h1>Blog<span className="text-primary">.</span></h1>
       </header>
       <BlogList posts={posts} locale="fr" />
     </div>

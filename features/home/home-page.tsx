@@ -1,98 +1,110 @@
-import { typeName } from '@/lib/article-types';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Code2, ExternalLink, ShieldCheck, Workflow } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Mail } from 'lucide-react';
 
 import { StructuredData } from '@/components/structured-data';
-import { homeContent } from '@/features/home/home-content';
-import { ServiceCategories } from '@/features/services/service-categories';
+import { profile } from '@/lib/profile';
+import { typeName } from '@/lib/article-types';
 import { getBlogPosts } from '@/lib/markdown';
+import { getProjectCaseStudies } from '@/lib/projects';
 import { localizedPath, personJsonLd, type Locale } from '@/lib/seo';
-
-const skillIcons = [Code2, ShieldCheck, Workflow];
+import { homeContent } from './home-content';
+import { Portrait } from './portrait';
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = homeContent[locale];
+  const path = (route: string) => localizedPath(locale, route);
+  const projects = getProjectCaseStudies(locale);
   const posts = getBlogPosts(locale);
-  const selectedPosts = [...posts.filter((post) => post.featured), ...posts.filter((post) => !post.featured)].slice(0, 3);
+  const selectedPosts = [
+    ...posts.filter((post) => post.featured),
+    ...posts.filter((post) => !post.featured),
+  ].slice(0, 3);
+  const date = new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  });
 
   return (
     <div className="portfolio-home">
       <StructuredData data={personJsonLd()} />
-      <section className="home-hero hero-frame" aria-labelledby="home-title">
-        <div className="home-hero-copy">
-          <span className="home-kicker">{t.kicker}</span>
-          <h1 id="home-title">{t.title}<span>{t.specialty}</span></h1>
-          <p className="home-intro">{t.intro}</p>
-          <div className="home-actions">
-            <Link href={localizedPath(locale, '/projects')} className="cta-primary inline-flex">{t.primaryCta}<ArrowRight className="size-4" aria-hidden="true" /></Link>
-            <Link href={`${localizedPath(locale, '/contact')}?service=recruitment&source=home_hero`} className="portfolio-evidence">{t.hiring}<ArrowUpRight size={16} aria-hidden /></Link>
-          </div>
-          <div className="home-work">
-            <Link href={localizedPath(locale, '/projects/prismasec')}>PrismaSec <span>{t.product} ↗</span></Link>
-            <Link href={localizedPath(locale, '/projects/kfs')}>KFS <span>{t.kernel} ↗</span></Link>
-          </div>
-          <div className="home-socials">
-            <a href="https://github.com/rstride" target="_blank" rel="noopener noreferrer"><Code2 className="size-4" aria-hidden="true" />GitHub<ArrowUpRight className="size-3" aria-hidden="true" /></a>
-            <a href="https://linkedin.com/in/romainstride" target="_blank" rel="noopener noreferrer"><ExternalLink className="size-4" aria-hidden="true" />LinkedIn<ArrowUpRight className="size-3" aria-hidden="true" /></a>
-          </div>
+      <section className="home-hero page-frame" aria-labelledby="home-title">
+        <p className="work-status">{t.status}</p>
+        <h1 id="home-title">{profile.name}<span aria-hidden="true">.</span></h1>
+        <p className="home-role">{profile[locale].role}</p>
+        <p className="home-intro">
+          {t.intro}<Link href={path('/projects/prismasec')}>PrismaSec</Link>{t.product}
+          <Link href={path('/projects/kfs')}>{t.kernel}</Link>.
+        </p>
+        <div className="home-actions">
+          <a href="#projects" className="cta-primary">
+            {t.viewProjects}<ArrowDown size={18} aria-hidden />
+          </a>
+          <Link href={path('/blog')} className="cta-secondary">
+            <BookOpen size={17} aria-hidden />{t.readBlog}
+          </Link>
         </div>
-        <div className="home-hero-visual">
-          <div className="home-portrait">
-            <Image src="/rstride.webp" alt={t.portraitAlt} fill sizes="(max-width: 767px) 100px, (max-width: 1023px) 280px, 400px" loading="eager" className="object-cover" />
-            <span className="home-portrait-caption" aria-hidden="true">ROMAIN_STRIDE // 42</span>
-          </div>
+        <div className="home-socials">
+          <a href={profile.github} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true">
+              <path d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.26 3.4.96.1-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.2-3.11-.12-.3-.52-1.48.11-3.07 0 0 .98-.31 3.19 1.19a11.1 11.1 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.59.24 2.77.12 3.07.74.81 1.19 1.84 1.19 3.11 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z" />
+            </svg>
+            GitHub<ArrowUpRight size={14} aria-hidden />
+          </a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true">
+              <path fillRule="evenodd" d="M3 1h18q2 0 2 2v18q0 2-2 2H3q-2 0-2-2V3q0-2 2-2Zm3.2 3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8ZM4.6 9.3h3.2v10.3H4.6zm5.4 0h3.1v1.4c.5-.9 1.5-1.7 3.2-1.7 3.4 0 3.9 2.2 3.9 5v5.6H17v-5c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8v5.1H10Z" />
+            </svg>
+            LinkedIn<ArrowUpRight size={14} aria-hidden />
+          </a>
+          <a href={'mailto:' + profile.email}><Mail size={17} aria-hidden />{profile.email}</a>
+        </div>
+        <Portrait alt={t.portraitAlt} />
+      </section>
+
+      <section className="page-frame home-section" id="projects" aria-labelledby="projects-title">
+        <div className="section-heading">
+          <h2 id="projects-title">{t.projects}</h2>
+          <Link href={path('/projects')} className="cta-text">{t.allProjects}<ArrowRight size={17} aria-hidden /></Link>
+        </div>
+        <div className="selected-work">
+          {projects.map(({ slug, title, summary, tags }) => {
+            if (slug !== 'prismasec' && slug !== 'kfs') return null;
+            return (
+              <article key={slug}>
+                <Link href={path('/projects/' + slug)} className="work-link">
+                  <div className={'work-cover work-cover--' + slug}>
+                    <h3>{slug === 'kfs' ? <>KFS{' '}<span>Kernel From Scratch</span></> : title}</h3>
+                    <span className="work-topic">{t.projectLabels[slug]}</span>
+                    <ArrowUpRight size={22} aria-hidden />
+                  </div>
+                  <p>{summary}</p>
+                  <ul className="project-tags">
+                    {tags.slice(0, 4).map((tag) => <li key={tag}>{tag}</li>)}
+                  </ul>
+                </Link>
+              </article>
+            );
+          })}
         </div>
       </section>
 
-      <section id="services" className="home-section home-services-section" aria-labelledby="services-title">
-        <div className="page-frame">
-          <SectionIntro id="services-title" kicker={t.servicesKicker} title={t.servicesTitle} text={t.servicesText} />
-          <ServiceCategories locale={locale} hrefPrefix={localizedPath(locale, '/services')} headingLevel="h3" />
-          <Link href={localizedPath(locale, '/services')} className="cta-text inline-flex mt-6">{t.allServices}<ArrowRight className="size-4" aria-hidden="true" /></Link>
+      <section className="page-frame home-section" id="articles" aria-labelledby="articles-title">
+        <div className="section-heading">
+          <h2 id="articles-title">Blog</h2>
+          <Link href={path('/blog')} className="cta-text">{t.allArticles}<ArrowRight size={17} aria-hidden /></Link>
         </div>
-      </section>
-
-      <section id="skills" className="home-section home-skills-section" aria-labelledby="skills-title">
-        <div className="page-frame">
-          <SectionIntro id="skills-title" kicker={t.skillsKicker} title={t.skillsTitle} />
-          <div className="home-skills-grid">{t.skills.map((skill, index) => {
-            const Icon = skillIcons[index];
-            return <article key={skill.title} className="home-skill-card">
-              <div className="home-skill-marker"><Icon className="size-6" aria-hidden="true" /><span>0{index + 1}</span></div>
-              <h3>{skill.title}</h3><p>{skill.description}</p>
-              <ul className="project-tags" aria-label={locale === 'fr' ? 'Compétences' : 'Skills'}>{skill.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-              <Link href={localizedPath(locale, skill.path)} className="portfolio-evidence">{skill.evidence}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>
-            </article>;
-          })}</div>
+        <div className="writing-list">
+          {selectedPosts.map((post) => (
+            <article key={post.slug}>
+              <Link href={path('/blog/' + post.slug)}>
+                <span>{typeName(post.category, locale)}</span>
+                <h3>{post.title}</h3>
+                <time dateTime={post.date}>{date.format(new Date(post.date))}</time>
+                <ArrowUpRight size={20} aria-hidden />
+              </Link>
+            </article>
+          ))}
         </div>
-      </section>
-
-      <section id="background" className="home-section home-background-section" aria-labelledby="background-title">
-        <div className="page-frame home-background-grid">
-          <SectionIntro id="background-title" kicker={t.aboutKicker} title={t.aboutTitle} />
-          <ol className="home-journey">{t.journey.map((step) => <li key={step.title}><span className="home-kicker">{step.label}</span><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
-        </div>
-      </section>
-
-      <section className="home-section home-articles-section" aria-labelledby="articles-title">
-        <div className="page-frame">
-          <SectionIntro id="articles-title" kicker={t.articlesKicker} title={t.articlesTitle} text={t.articlesText} />
-          <div className="home-article-grid">{selectedPosts.map((post) => <article key={post.slug}>
-            <span>{typeName(post.category, locale)} / <time dateTime={post.date}>{new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(post.date))}</time></span>
-            <h3>{post.title}</h3><p>{post.excerpt}</p><Link href={localizedPath(locale, `/blog/${post.slug}`)} className="portfolio-evidence">{t.readArticle}<ArrowRight className="size-4" aria-hidden="true" /></Link>
-          </article>)}</div>
-          <Link href={localizedPath(locale, '/blog')} className="cta-text inline-flex mt-6">{t.allArticles}<ArrowRight className="size-4" aria-hidden="true" /></Link>
-        </div>
-      </section>
-
-      <section className="home-final-cta">
-        <div className="page-frame"><div><span className="home-kicker">{t.finalKicker}</span><h2>{t.finalTitle}</h2><p>{t.finalText}</p></div><Link href={`${localizedPath(locale, '/contact')}?source=home_final_cta`} className="cta-primary inline-flex">{t.finalCta}<ArrowUpRight className="size-4" aria-hidden="true" /></Link></div>
       </section>
     </div>
   );
-}
-
-function SectionIntro({ id, kicker, title, text }: { id: string; kicker: string; title: string; text?: string }) {
-  return <div className="home-section-intro"><span className="home-kicker">{kicker}</span><h2 id={id}>{title}</h2>{text && <p>{text}</p>}</div>;
 }

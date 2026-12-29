@@ -1,4 +1,5 @@
 import { typeName } from '@/lib/article-types';
+import { ArticleFooter } from '@/components/article-footer';
 import { ArticleBody } from '@/components/article-body';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -81,7 +82,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           </div>
           
           <h1 className="text-4xl md:text-6xl font-headline font-bold text-on-surface tracking-tighter leading-tight mb-8">
-            {post.meta.title.toUpperCase()}
+            {post.meta.title}
           </h1>
           
           <div className="flex flex-wrap gap-3">
@@ -99,44 +100,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         </details>}
         <ArticleBody html={html} />
 
-        <footer className="mt-24 pt-12 border-t border-outline-variant/20">
-          <div className="bg-surface-container-low p-8 border-l-4 border-primary flex flex-col md:flex-row items-center gap-8">
-            <div className="w-16 h-16 bg-surface-container-highest border border-primary/30 flex items-center justify-center shrink-0">
-              <span className="font-headline font-bold text-xl text-primary">0x</span>
-            </div>
-            <div>
-              <h2 className="font-headline font-bold text-lg text-on-surface mb-2">À PROPOS DE L&apos;AUTEUR</h2>
-              <p className="text-sm text-on-surface-variant font-light leading-relaxed">
-                Romain Stride est consultant cybersécurité, pentester et fondateur de PrismaSec. Il travaille sur la sécurité des applications web et API, l&apos;ingénierie bas niveau et la conception de systèmes sécurisés.
-              </p>
-            </div>
-          </div>
-          <div className="mt-8 bg-surface-container p-8 border border-outline-variant/20">
-            <span className="font-mono text-xs uppercase tracking-[0.28em] text-secondary">
-              Prochaine étape
-            </span>
-            <h2 className="mt-4 font-headline text-3xl font-bold uppercase text-on-surface">
-              Besoin d&apos;évaluer une surface similaire ?
-            </h2>
-            <p className="mt-4 text-sm text-on-surface-variant font-light leading-relaxed max-w-2xl">
-              Décrivez le périmètre et les contraintes pour cadrer un audit applicatif, API ou cloud.
-            </p>
-            <div className="mt-6 flex flex-col sm:flex-row gap-3">
-              <Link
-                href={`/contact?source=blog_article&topic=${post.slug}`}
-                className="bg-primary text-on-primary font-mono text-xs font-bold uppercase px-6 py-3 transition-all terminal-glow active:scale-95 text-center"
-              >
-                Demander un cadrage
-              </Link>
-              <Link
-                href="/services"
-                className="border border-outline-variant/30 text-primary font-mono text-xs font-bold uppercase px-6 py-3 hover:bg-surface-container-highest transition-all active:scale-95 text-center"
-              >
-                Voir les services
-              </Link>
-            </div>
-          </div>
-        </footer>
+        <ArticleFooter locale="fr" />
         </article>
       </div>
     </div>

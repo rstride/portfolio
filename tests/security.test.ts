@@ -31,6 +31,7 @@ test('security.txt declares contact, canonical URL, languages, and a future expi
 test('web manifest exposes branded standalone icons', () => {
   const value = manifest();
   assert.equal(value.display, 'standalone');
-  assert.equal(value.theme_color, '#0c0e12');
+  assert.equal(value.theme_color, '#f9fafc');
+  assert.equal(value.background_color, value.theme_color);
   assert.deepEqual(value.icons?.map(({ src }) => src), ['/icon-192.png', '/icon-512.png']);
 });

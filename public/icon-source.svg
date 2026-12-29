@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 32 32" role="img" aria-labelledby="title">
-  <title id="title">Romain Stride monogram</title>
-  <path d="M4 0h24l4 4v24l-4 4H4l-4-4V4z" fill="#0c0e12"/>
-  <path fill="#9cff93" fill-rule="evenodd" d="M5 7h6l4 4v5l-3 3 4 6h-4l-4-6v6H5zm3 3v6h2.5l1.5-1.5v-3L10.5 10z"/>
-  <path fill="#00cffc" d="M20 7h7v3h-6l-1 1v2l1 1h3l3 3v5l-3 3h-7v-3h6l1-1v-2l-1-1h-3l-3-3v-5z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Romain Stride</title>
+  <rect width="64" height="64" rx="15" fill="#214ee4"/>
+  <path fill="#fff" d="M12 12H36C45 12 51 17 51 26C51 32.2 47.5 36.5 41.5 38.5L52 52H39L20 30H35C38.5 30 40.5 28.5 40.5 25.5C40.5 22.5 38.5 21 35 21H12Z M12 28L24 42V52H12Z"/>
 </svg>

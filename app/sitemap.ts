@@ -40,12 +40,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticRouteEntries: Array<{ locale: Locale; path: string; priority: number }> = [
     { locale: 'fr', path: '/', priority: 1 },
-    { locale: 'fr', path: '/services', priority: 0.8 },
     { locale: 'fr', path: '/contact', priority: 0.8 },
     { locale: 'fr', path: '/blog', priority: 0.8 },
     { locale: 'fr', path: '/projects', priority: 0.9 },
     { locale: 'en', path: '/', priority: 1 },
-    { locale: 'en', path: '/services', priority: 0.8 },
     { locale: 'en', path: '/contact', priority: 0.8 },
     { locale: 'en', path: '/blog', priority: 0.8 },
     { locale: 'en', path: '/projects', priority: 0.9 },

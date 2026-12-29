@@ -1,22 +1,31 @@
 import { Suspense } from 'react';
+import { ArrowUpRight, Mail } from 'lucide-react';
+import { profile } from '@/lib/profile';
 import { ContactForm } from './contact-form';
 import type { ContactLocale } from './schema';
 
 export function ContactPage({ locale }: { locale: ContactLocale }) {
   const fr = locale === 'fr';
+
   return (
     <div className="page-frame contact-layout">
       <header>
-        <span className="home-kicker">{fr ? 'Recrutement & missions' : 'Careers & freelance work'}</span>
-        <h1>{fr ? 'Prenons ' : 'Let’s get in '}<span className="text-primary">{fr ? 'contact.' : 'touch.'}</span></h1>
-        <p>{fr ? 'Poste, audit ou formation ? Indiquez votre objectif et vos délais.' : 'A role, an audit or a workshop? Tell me your goal and timeline.'}</p>
-        <a className="text-secondary underline underline-offset-4" href="mailto:contact@rstride.fr">contact@rstride.fr</a>
+        <h1>Contact<span className="text-primary">.</span></h1>
+        <p>
+          {fr
+            ? 'Un poste en développement ou en cybersécurité, une question sur un projet ou un article ? Écrivez-moi.'
+            : 'Have a software or cybersecurity role in mind, or a question about a project or post? Get in touch.'}
+        </p>
+        <div className="flex flex-wrap gap-x-6">
+          <a className="cta-text" href={'mailto:' + profile.email}>
+            <Mail size={17} aria-hidden />{profile.email}
+          </a>
+          <a className="cta-text" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn<ArrowUpRight size={17} aria-hidden />
+          </a>
+        </div>
       </header>
       <Suspense fallback={null}><ContactForm locale={locale} /></Suspense>
-      <details>
-        <summary>{fr ? 'Que préciser dans votre message ?' : 'What should I include?'}</summary>
-        <p>{fr ? 'Présentez votre équipe, le poste ou la mission, les contraintes techniques et les modalités de travail souhaitées.' : 'Describe your team, the role or engagement, technical constraints and preferred working arrangements.'}</p>
-      </details>
     </div>
   );
 }

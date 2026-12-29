@@ -8,9 +8,9 @@ import { getBlogPosts } from '@/lib/markdown';
 import { BlogAlternates } from '@/lib/blog-alternates';
 import { pageSeo, siteName, siteUrl, websiteJsonLd } from '@/lib/seo';
 
-const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-headline' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--space-grotesk' });
+const inter = Inter({ subsets: ['latin'], variable: '--inter' });
+const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--jetbrains' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -21,18 +21,13 @@ export const metadata: Metadata = {
 
 export default function FrenchRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}>
+    <html lang="fr" className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="bg-background text-on-surface font-body selection:bg-primary selection:text-on-primary antialiased min-h-screen flex flex-col">
         <StructuredData data={websiteJsonLd()} />
-        <div className="fixed inset-0 dot-grid pointer-events-none z-0"></div>
-        <div className="site-ambient">
-          <div className="site-ambient-glow site-ambient-glow--left"></div>
-          <div className="site-ambient-glow site-ambient-glow--right"></div>
-        </div>
         <a className="skip-link" href="#main">Aller au contenu</a>
         <Navigation publishedBlogSlugs={BlogAlternates.publishedSlugIndex(getBlogPosts)} />
-        <main id="main" tabIndex={-1} className="relative z-10 flex-grow pt-24">{children}</main>
-        <Footer />
+        <main id="main" tabIndex={-1} className="flex-grow">{children}</main>
+        <Footer locale="fr" />
       </body>
     </html>
   );

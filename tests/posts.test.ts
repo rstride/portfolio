@@ -209,3 +209,10 @@ test("archive filters combine type, topic and metadata search", async () => {
     assert.ok(!matchesPost(guide, "", "missing-topic", ""));
   }
 });
+
+test("archive search accepts unaccented French and still applies the category", async () => {
+  const { matchesPost } = await import("@/components/blog-list");
+  const post = { ...getBlogPosts("fr")[0], title: "Sécurité applicative", category: "GUIDE" };
+  assert.ok(matchesPost(post, "GUIDE", "", "  SECURITE applicative "));
+  assert.ok(!matchesPost(post, "RESEARCH", "", "securite applicative"));
+});

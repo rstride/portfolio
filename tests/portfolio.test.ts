@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import sharp from 'sharp';
+
+import { GET as frenchCard } from '@/app/og-default.png/route';
+import { GET as englishCard } from '@/app/(en)/en/og-default.png/route';
+import sitemap from '@/app/sitemap';
+import { HomePage } from '@/features/home/home-page';
+import { getBlogPosts } from '@/lib/markdown';
+import { buildPageMetadata, pageSeo } from '@/lib/seo';
+import { getProjectCaseStudies } from '@/lib/projects';
+import { absoluteUrl, locales, localizedPath } from '@/lib/site-url';
+import nextConfig from '../next.config';
+
+test('the sitemap lists the portfolio, projects, blog and contact in both languages', () => {
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  for (const locale of locales) {
+    for (const path of ['/', '/projects', '/blog', '/contact']) {
+      assert.ok(urls.has(absoluteUrl(locale, path)));
+    }
+    for (const path of ['/about', '/services', '/cv']) {
+      assert.ok(!urls.has(absoluteUrl(locale, path)));
+    }
+  }
+});
+
+test('old services URLs lead to the corresponding project index', async () => {
+  const redirects = await nextConfig.redirects?.();
+  for (const locale of locales) {
+    const source = localizedPath(locale, '/services');
+    const destination = localizedPath(locale, '/projects');
+    assert.ok(redirects?.some((rule) => rule.source === source && rule.destination === destination));
+  }
+});
+
+test('favicon frames and install icons have native sizes and a legible mark', async () => {
+  const ico = await readFile('app/favicon.ico');
+  assert.equal(ico.readUInt16LE(2), 1);
+  const sizes = [16, 32, 48, 256];
+  assert.equal(ico.readUInt16LE(4), sizes.length);
+  for (const [i, size] of sizes.entries()) {
+    const entry = 6 + 16 * i;
+    const offset = ico.readUInt32LE(entry + 12);
+    const length = ico.readUInt32LE(entry + 8);
+    assert.equal(ico[entry] || 256, size);
+    assert.equal(ico[entry + 1] || 256, size);
+    const icon = sharp(ico.subarray(offset, offset + length));
+    const { width, height } = await icon.metadata();
+    assert.deepEqual([width, height], [size, size]);
+    const pixels = await icon.greyscale().removeAlpha().raw().toBuffer();
+    assert.ok(pixels.filter((value) => value > 230).length > size * size / 10);
+  }
+
+  for (const [file, size] of [
+    ['app/icon.png', 512], ['app/apple-icon.png', 180],
+    ['public/icon-192.png', 192], ['public/icon-512.png', 512],
+  ] as const) {
+    const icon = sharp(file);
+    const { width, height } = await icon.metadata();
+    assert.deepEqual([width, height], [size, size]);
+    if (file === 'app/apple-icon.png') assert.ok((await icon.stats()).isOpaque);
+  }
+});
+
+test('project illustrations render at the expected aspect ratio', async () => {
+  for (const project of ['prismasec', 'kfs']) {
+    const { info } = await sharp(`public/projects/${project}-cover.svg`)
+      .resize(540).png().toBuffer({ resolveWithObject: true });
+    assert.equal(info.height, 250);
+  }
+});
+
+test('both homepages share a localized, renderable PNG', async () => {
+  const cards = { fr: frenchCard, en: englishCard };
+  const labels: Buffer[] = [];
+  for (const locale of locales) {
+    const metadata = buildPageMetadata({ locale, ...pageSeo.home[locale] });
+    const images = metadata.openGraph?.images;
+    assert.ok(Array.isArray(images));
+    const card = images[0];
+    assert.ok(typeof card === 'object' && 'url' in card);
+    assert.equal(card.url, absoluteUrl(locale, '/og-default.png'));
+
+    const response = await cards[locale]();
+    assert.match(response.headers.get('content-type') ?? '', /^image\/png/);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    const { width, height, format } = await sharp(bytes).metadata();
+    assert.deepEqual({ width, height, format }, { width: 1200, height: 630, format: 'png' });
+    const label = await sharp(bytes).extract({ left: 80, top: 96, width: 600, height: 420 })
+      .greyscale().raw().toBuffer();
+    assert.ok(label.some((value) => value < 60), 'the share card contains visible text');
+    labels.push(label);
+  }
+  assert.ok(!labels[0].equals(labels[1]), 'the French and English captions differ');
+});
+
+for (const locale of locales) {
+  test(`${locale} homepage features published projects and links to the blog`, () => {
+    const html = renderToStaticMarkup(createElement(HomePage, { locale }));
+    const projects = getProjectCaseStudies(locale);
+    const posts = getBlogPosts(locale);
+    const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+    const linksTo = (path: string) => hrefs.includes(localizedPath(locale, path));
+
+    assert.equal(html.match(/<h1\b/g)?.length, 1);
+    assert.ok(html.includes('Romain Stride'));
+    assert.ok(hrefs.includes('#projects'));
+    assert.ok(linksTo('/projects'));
+    assert.ok(linksTo('/blog'));
+    for (const slug of ['prismasec', 'kfs']) {
+      assert.ok(projects.some((project) => project.slug === slug));
+      assert.ok(linksTo('/projects/' + slug));
+    }
+    const featuredPosts = posts.filter((post) => linksTo('/blog/' + post.slug));
+    assert.equal(featuredPosts.length, Math.min(3, posts.length));
+    assert.ok(!hrefs.some((href) => /\/(services|cv)\b/.test(href)));
+  });
+}

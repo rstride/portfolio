@@ -7,6 +7,7 @@ import test from 'node:test';
 import nextConfig from '../next.config';
 import sitemap from '@/app/sitemap';
 import { getProjectCaseStudies, getProjectCaseStudyBySlug, projectsDirectory } from '@/lib/projects';
+import { profile } from '@/lib/profile';
 import { buildProjectMetadata, defaultOgImage } from '@/lib/seo';
 import { generateMetadata as frenchMetadata, generateStaticParams as frenchParams } from '@/app/(fr)/projects/[slug]/page';
 import { generateMetadata as englishMetadata, generateStaticParams as englishParams } from '@/app/(en)/en/projects/[slug]/page';
@@ -86,7 +87,7 @@ test('project metadata uses localized canonical URLs and the project share image
       assert.ok(Array.isArray(meta.openGraph?.images));
       const image = meta.openGraph.images[0];
       assert.ok(typeof image === 'object' && 'url' in image);
-      assert.equal(image.url, project.ogImage ?? defaultOgImage);
+      assert.equal(image.url, project.ogImage ?? defaultOgImage(locale));
       assert.equal(meta.title, project.seoTitle);
     }
   }
@@ -98,5 +99,7 @@ test('project metadata falls back to the available title, summary, and default i
   assert.equal(meta.title, 'PrismaSec | Romain Stride');
   assert.equal(meta.description, project.summary);
   assert.ok(Array.isArray(meta.openGraph?.images));
-  assert.deepEqual(meta.openGraph.images[0], { url: defaultOgImage, width: 1200, height: 630, alt: project.coverAlt });
+  assert.deepEqual(meta.openGraph.images[0], {
+    url: defaultOgImage('en'), width: 1200, height: 630, alt: `${profile.name} — ${profile.en.role}`,
+  });
 });
