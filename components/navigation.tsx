@@ -12,7 +12,7 @@ function Wordmark({ english, onClick }: { english: boolean; onClick?: () => void
   return (
     <Link
       href={english ? '/en' : '/'}
-      aria-label={english ? 'Romain Stride · Home' : 'Romain Stride · Accueil'}
+      aria-label={english ? 'RS. Home of Romain Stride' : 'RS. Accueil de Romain Stride'}
       className="wordmark"
       onClick={onClick}
     >

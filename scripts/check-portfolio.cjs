@@ -120,10 +120,13 @@ async function journeys(browser, prefix) {
     await page.waitForLoadState('networkidle');
   };
   await go('');
+  const homeName = prefix ? 'RS. Home of Romain Stride' : 'RS. Accueil de Romain Stride';
+  assert(await page.getByRole('link', {name:homeName, exact:true}).isVisible());
   const contact = page.locator('.nav-actions a[href*="/contact"]');
   assert(await contact.isVisible());
   assert.equal(await contact.getAttribute('href'), prefix + '/contact?source=nav_cta');
   await page.locator('nav [aria-expanded]').click();
+  await page.getByRole('dialog').getByRole('link', {name:homeName, exact:true}).waitFor();
   await page.keyboard.press('Escape');
   assert(await page.locator('nav [aria-expanded]').evaluate(el => el === document.activeElement));
   assert.equal(await page.locator('a[href*="/services"], a[href$="/cv"]').count(), 0);
