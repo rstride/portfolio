@@ -7,20 +7,50 @@ const player = $(".machine");
 const statusText = $("#state");
 const startup = $("#startup");
 const tabs = [...document.querySelectorAll("[data-tty]")];
+// Translate the embedded controls only. The guest keeps its own console text.
+const params = new URLSearchParams(location.search);
+const embedded = params.has("embed");
+const french = embedded && params.get("lang") === "fr";
+const t = (en, fr) => french ? fr : en;
+document.documentElement.classList.toggle("embed", embedded);
+if (french) {
+  document.documentElement.lang = "fr";
+  document.title = "Terminal interactif de KFS X";
+  player.setAttribute("aria-label", "Machine virtuelle KFS X");
+  $(".terminals").setAttribute("aria-label", "Terminaux virtuels");
+  tabs[1].lastChild.textContent = " Noyau";
+  for (const [id, label] of [["restart", "Réinitialiser la machine"], ["fullscreen", "Agrandir le terminal"]]) {
+    const button = $("#" + id);
+    button.title = label;
+    button.setAttribute("aria-label", label);
+  }
+  input.setAttribute("aria-label", "Saisir une commande dans KFS");
+  screen.setAttribute("aria-label", "Sortie du terminal");
+  $("#startup span").textContent = "Démarrage de KFS X";
+  statusText.textContent = "Démarrage";
+  $("#interrupt").title = "Interrompre la commande en cours";
+  $("#eof").title = "Envoyer une fin de fichier";
+  $("#layout").title = "Changer la disposition du clavier (F4)";
+  $("aside h2").textContent = "Tester une commande";
+  $("aside p").textContent = "Choisissez un exemple ou tapez une commande dans le terminal.";
+  $("#reset-heading").textContent = "Réinitialiser la machine ?";
+  $("#confirm p").textContent = "Les programmes en cours seront arrêtés et les fichiers de la session seront effacés.";
+  $("#confirm [value=cancel]").textContent = "Annuler";
+  $("#confirm [value=reset]").textContent = "Réinitialiser KFS";
+}
+
 const examples = [
-  ["Inspect a live process", "cat /proc/self/status", 0],
-  ["Count installed programs", "ls /bin | wc -l", 0],
-  ["Write and read a file", "echo hello >> note && cat note", 0],
-  ["Check disk space", "df", 0],
-  ["Inspect kernel memory", "mem", 1],
-  ["List kernel modules", "lsmod", 1],
+  [t("Inspect a live process", "Voir un processus en cours"), "cat /proc/self/status", 0],
+  [t("Count installed programs", "Compter les programmes installés"), "ls /bin | wc -l", 0],
+  [t("Write and read a file", "Écrire et lire un fichier"), "echo hello >> note && cat note", 0],
+  [t("Check disk space", "Voir l’espace disque"), "df", 0],
+  [t("Inspect kernel memory", "Examiner la mémoire du noyau"), "mem", 1],
+  [t("List kernel modules", "Lister les modules du noyau"), "lsmod", 1],
 ];
 const palette = [
   "#16191b", "#50659c", "#639d7d", "#55a8a6", "#cd543a", "#b685c9", "#ce995e", "#b4babd",
   "#889295", "#9aaef9", "#92e8b3", "#9cdfed", "#ff8365", "#e7adde", "#f7de8d", "#eff0e9"
 ];
-const embedded = new URLSearchParams(location.search).has("embed");
-document.documentElement.classList.toggle("embed", embedded);
 
 let frame, commandLine = "", booted = false, runningExample = false;
 let timer, messageTimer, bootDeadline;
@@ -71,17 +101,25 @@ function draw(next) {
     player.classList.remove("running");
     document.querySelectorAll("[data-tty],.status button,.example").forEach(el => { el.disabled = true; });
     input.disabled = true;
-    statusText.textContent = "Halted";
-    notify("The CPU has halted. Reset the machine to boot again.");
+    statusText.textContent = t("Halted", "Arrêté");
+    notify(t("The CPU has halted. Reset the machine to boot again.", "Le processeur est arrêté. Réinitialisez la machine pour redémarrer."));
     machine.setRunning(false);
     return;
   }
   if (!booted && tty === 0 && commandLine === "kfs$ ") {
     booted = true;
+    // Leave the guest in memory but suspend emulation while reading the article.
+    if (embedded && "IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        if (inView === entry.isIntersecting) return;
+        inView = entry.isIntersecting;
+        onVisibility();
+      }).observe(document.documentElement);
+    }
     clearTimeout(bootDeadline);
     startup.hidden = true;
     player.classList.add("running");
-    statusText.textContent = "Running";
+    statusText.textContent = t("Running", "En marche");
     document.querySelectorAll("button:disabled").forEach(el => { el.disabled = false; });
     input.disabled = false;
     if (!embedded && matchMedia("(pointer:fine)").matches && document.activeElement === document.body) focusInput();
@@ -137,14 +175,14 @@ async function example(button, text, tty) {
   try {
     if (frame.tty !== tty) {
       await changeTerminal(tty);
-      if (!await waitFor(() => frame.tty === tty)) return notify("Switch terminals after the current command finishes.");
+      if (!await waitFor(() => frame.tty === tty)) return notify(t("Switch terminals after the current command finishes.", "Attendez la fin de la commande avant de changer de terminal."));
     }
     if (tty === 0 && commandLine === "> ") {
       await machine.text("sh\n");
       await waitFor(() => commandLine === "kfs$ ");
     }
     if (tty === 0 ? !["kfs$ ", "# ", "$ "].includes(commandLine) : commandLine !== "> ") {
-      return notify("Finish your current command or press Ctrl C first.");
+      return notify(t("Finish your current command or press Ctrl C first.", "Terminez la commande en cours ou appuyez sur Ctrl C."));
     }
     focusDesktop();
     if (matchMedia("(max-width:930px)").matches) {
@@ -154,7 +192,7 @@ async function example(button, text, tty) {
     const prompt = commandLine;
     await machine.text(text + "\n");
     if (!await waitFor(() => frame.sequence !== previous && commandLine === prompt, 7000)) {
-      notify("Check the terminal for the current command.");
+      notify(t("Check the terminal for the current command.", "Consultez le terminal pour suivre la commande en cours."));
     }
   } finally {
     button.classList.remove("active");
@@ -166,7 +204,7 @@ for (const [title, text, tty] of examples) {
   const button = document.createElement("button");
   button.className = "example";
   button.disabled = true;
-  button.title = "Run on " + (tty ? "the kernel console" : "the guest shell");
+  button.title = tty ? t("Run on the kernel console", "Exécuter dans la console du noyau") : t("Run on the guest shell", "Exécuter dans le shell");
   button.innerHTML = '<span class="title"></span><code></code><span class="run"><svg aria-hidden="true"><use href="#play"/></svg></span>';
   button.querySelector(".title").textContent = title;
   button.querySelector("code").textContent = text;
@@ -229,7 +267,7 @@ $("#confirm").addEventListener("close", () => {
 function expand(on) {
   document.body.classList.toggle("expanded", on);
   const control = $("#fullscreen");
-  control.title = on ? "Restore terminal" : "Expand terminal";
+  control.title = on ? t("Restore terminal", "Réduire le terminal") : t("Expand terminal", "Agrandir le terminal");
   control.setAttribute("aria-label", control.title);
   control.querySelector("use").setAttribute("href", on ? "#shrink" : "#expand");
   for (const other of document.querySelectorAll("header,.intro,aside,footer")) other.inert = on;
@@ -240,11 +278,13 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && document.body.classList.contains("expanded") && !document.querySelector("dialog[open]")) expand(false);
 });
 
+let inView = true;
 function onVisibility() {
   clearInterval(timer);
   if (frame?.halted) return;
-  machine.setRunning(!document.hidden).catch(failed);
-  if (!document.hidden) {
+  const active = !document.hidden && inView;
+  machine.setRunning(active).catch(failed);
+  if (active) {
     timer = setInterval(refresh, 40);
     refresh();
   }
@@ -257,8 +297,8 @@ function failed(error) {
   startup.querySelector("i").hidden = true;
   startup.querySelector("span").textContent = location.protocol === "file:"
     ? "Serve this folder over HTTP. Run make -C kfs_x web."
-    : "Boot failed. Reset the machine or try a current browser with WebAssembly.";
-  statusText.textContent = "Offline";
+    : t("Boot failed. Reset the machine or try a current browser with WebAssembly.", "Échec du démarrage. Réinitialisez la machine ou utilisez un navigateur récent compatible avec WebAssembly.");
+  statusText.textContent = t("Offline", "Hors ligne");
 }
 bootDeadline = setTimeout(() => { if (!booted && !document.hidden) failed(new Error("Boot timeout")); }, 30000);
 machine.boot().then(() => {

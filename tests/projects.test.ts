@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 
 import nextConfig from '../next.config';
@@ -11,6 +13,7 @@ import { profile } from '@/lib/profile';
 import { buildProjectMetadata, defaultOgImage } from '@/lib/seo';
 import { generateMetadata as frenchMetadata, generateStaticParams as frenchParams } from '@/app/(fr)/projects/[slug]/page';
 import { generateMetadata as englishMetadata, generateStaticParams as englishParams } from '@/app/(en)/en/projects/[slug]/page';
+import { ProjectsPage } from '@/features/projects/projects-page';
 import { ProjectPage } from '@/features/projects/project-page';
 import { projectsContent } from '@/features/projects/projects-content';
 
@@ -64,12 +67,54 @@ test('PrismaHunt credits the solo project in both languages and keeps its source
   }
 });
 
-test('KFS still describes the filesystem and reboot test on the full projects page', () => {
+test('KFS covers the interactive system, ten milestones and the QEMU storage tests', () => {
   for (const locale of ['en', 'fr'] as const) {
     const kernel = getProjectCaseStudyBySlug(locale, 'kfs');
     assert.ok(kernel);
     assert.match(kernel.summary, /ext2/);
-    assert.match(kernel.summary, /QEMU/);
+    assert.match(kernel.summary, /KFS X/);
+    assert.match(kernel.content, locale === 'fr' ? /dix étapes/ : /ten milestones/);
+    assert.match(kernel.content, /WebAssembly/);
+    assert.match(kernel.content, /QEMU/);
+  }
+});
+
+test('gallery and list share one set of local project links and a KFS demo entry', () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const prefix = locale === 'en' ? '/en' : '';
+    const html = renderToStaticMarkup(ProjectsPage({ locale }));
+    assert.match(html, /type="radio"[^>]+value="gallery"/);
+    assert.match(html, /type="radio"[^>]+value="list"/);
+    assert.equal(html.match(/<article /g)?.length, publishedSlugs.length);
+    for (const slug of publishedSlugs) {
+      assert.equal(html.split('href="' + prefix + '/projects/' + slug + '"').length - 1, 1);
+    }
+    assert.ok(html.includes('href="' + prefix + '/projects/kfs#demo"'));
+    assert.doesNotMatch(html, /<iframe|libv86|machine\/disk/);
+  }
+});
+
+test('the KFS article has a preview and loads no emulator until requested', async () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const html = renderToStaticMarkup(await ProjectPage({ locale, slug: 'kfs' }));
+    assert.match(html, /id="demo"/);
+    assert.match(html, /preview\.png/);
+    assert.match(html, locale === 'en' ? /Run demo/ : /Lancer la démo/);
+    assert.match(html, /github\.com\/rstride\/kfs/);
+    assert.doesNotMatch(html, /<iframe|libv86|machine\/disk/);
+  }
+});
+
+test('packaged KFS disk and kernel match their boot manifest', () => {
+  const root = path.join('public', 'demos', 'kfs');
+  const boot = JSON.parse(fs.readFileSync(path.join(root, 'machine/boot.json'), 'utf8'));
+  for (const name of ['kernel', 'disk']) {
+    const data = gunzipSync(fs.readFileSync(path.join(root, 'machine', name + '.gz')));
+    assert.equal(data.byteLength, boot[name].size);
+    assert.equal(createHash('sha256').update(data).digest('hex'), boot[name].sha256);
+  }
+  for (const file of ['libv86.js', 'v86.wasm.gz', 'v86-fallback.wasm.gz']) {
+    assert.ok(fs.statSync(path.join(root, 'vendor', file)).size > 0);
   }
 });
 

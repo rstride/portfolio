@@ -1,0 +1,79 @@
+.kfs-demo { min-width: 0; }
+.kfs-demo h2 {
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  font: 650 clamp(1.4rem, 2.45vw, 2rem)/1.2 var(--font-headline);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.kfs-demo h2 svg { flex: none; }
+.kfs-demo p { max-width: 40ch; line-height: 1.65; margin-top: .75rem; text-wrap: pretty; }
+.kfs-demo > .portfolio-evidence { font-size: .82rem; color: var(--color-on-surface-variant); }
+.kfs-launcher {
+  display: grid;
+  justify-items: start;
+  align-items: center;
+  gap: 1.4rem 6%;
+  overflow: hidden;
+  border-radius: .95rem;
+  padding: clamp(1.3rem, 4vw, 3.5rem);
+  background:
+    radial-gradient(ellipse at 87% 90%, #3151a8, transparent 60%),
+    linear-gradient(112deg, #0d162a, #192e5a);
+  color: white;
+}
+.kfs-launcher p { color: #d7e3fc; }
+.kfs-launcher button { background: white; color: #102151; }
+.kfs-launcher button:is(:hover, :focus-visible) { background: #dbe6ff; color: #143bb4; }
+.kfs-launcher button:focus-visible { outline-color: #b6d6ff; }
+
+/* Frame only the terminal in the upstream 1360 × 983 demo screenshot. */
+.kfs-preview {
+  width: 100%;
+  aspect-ratio: 808 / 618;
+  position: relative;
+  overflow: hidden;
+  border-radius: .75rem;
+  box-shadow: 0 0 0 1px #ffffff38, 0 18px 48px -10px #02091baa;
+}
+.kfs-preview img {
+  position: absolute;
+  width: calc(1360 / 808 * 100%);
+  max-width: none;
+  left: calc(-74 / 808 * 100%);
+  top: calc(-265 / 618 * 100%);
+}
+@media (min-width: 48rem) {
+  .kfs-launcher { grid-template-columns: 44% 50%; }
+  .kfs-launcher > div:first-child { align-self: end; }
+  .kfs-launcher button { align-self: start; }
+  .kfs-preview { grid-area: 1 / 2 / span 2; }
+}
+.kfs-demo[data-running="true"] {
+  .kfs-launcher {
+    padding: 0 0 1rem;
+    color: var(--color-on-surface);
+    background: none;
+    border-radius: 0;
+    overflow: visible;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .65rem;
+  }
+  .kfs-launcher h2 { font-size: 1.45rem; }
+  .kfs-launcher p { max-width: none; font-size: .9rem; color: var(--color-on-surface-variant); margin-top: .25rem; }
+  .kfs-launcher button { align-self: center; border-color: var(--color-outline-variant); min-height: 2.75rem; }
+  .kfs-launcher button:focus-visible { outline-color: var(--color-primary); }
+}
+.kfs-demo iframe { display: block; width: 100%; height: 665px; border: 0; }
+@media (scripting: none) {
+  .kfs-launcher button { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :root:not([data-motion="off"]) {
+    .kfs-preview, .kfs-demo iframe { animation: introduce .52s var(--ease-out-quint) backwards; }
+    .kfs-launcher button:is(:hover, :focus-visible) .lucide-play { transform: translateX(3px); }
+  }
+}

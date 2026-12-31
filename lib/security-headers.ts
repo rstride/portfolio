@@ -22,3 +22,19 @@ export const securityHeaders = [
 ] satisfies Array<{ key: string; value: string }>;
 
 export { contentSecurityPolicy };
+
+// Only the two KFS articles embed content. The local emulator needs WebAssembly
+// and may be framed by this origin. Other documents keep the site-wide defaults.
+export const kfsArticlePolicy = contentSecurityPolicy.replace("frame-src 'none'", "frame-src 'self'");
+export const kfsDemoPolicy = [
+  "default-src 'none'",
+  "base-uri 'none'",
+  "connect-src 'self'",
+  "font-src 'self'",
+  "form-action 'none'",
+  "frame-ancestors 'self'",
+  "img-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self'",
+  "worker-src blob:", // v86 schedules the guest CPU with a dedicated worker.
+].join('; ');

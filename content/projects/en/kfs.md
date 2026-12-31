@@ -1,27 +1,32 @@
 ---
 title: "KFS — Kernel From Scratch"
 order: 3
-summary: "A 32-bit x86 kernel in Rust with an interactive shell, isolated processes and a writable ext2 filesystem. Tests in QEMU check that files survive a reboot."
+summary: "A 32-bit x86 kernel in Rust and assembly. KFS X runs a Unix shell, supports pipes and stores files on a writable ext2 disk."
 role: "Kernel development and integration testing"
-period: "École 42 · KFS 1–6"
+period: "École 42 · KFS 1–X"
 tags: ["X86", "RUST", "ASSEMBLY", "MEMORY MANAGEMENT", "EXT2", "QEMU"]
 externalUrl: "https://github.com/rstride/kfs"
 externalLabel: "View source on GitHub"
-coverImage: "/projects/kfs-kernel.webp"
-coverFit: "contain"
-coverAlt: "KFS boot sequence, Rust kernel, isolated user processes and ext2 storage"
+coverImage: "/demos/kfs/preview.png"
+coverAlt: "The KFS X terminal and example commands running in a browser"
 ogImage: "/projects/kfs-og.png"
 seoTitle: "KFS — A Rust Kernel for 32-bit x86 | Romain Stride"
-seoDescription: "KFS is a 32-bit x86 kernel written in Rust and assembly. It supports process isolation, preemptive scheduling and persistent storage on ext2."
+seoDescription: "Boot KFS X in your browser. This x86 kernel in Rust and assembly runs a Unix shell with pipes, isolated processes and an ext2 filesystem."
 updated: "2026-12-31"
 published: true
 ---
 
 ## From boot to shell
 
-KFS is a Unix-like teaching kernel from the **Kernel From Scratch** curriculum at École 42. Its six milestones can be built independently. The kernel runs without a host operating system or a standard library.
+KFS is a Unix-like teaching kernel from the **Kernel From Scratch** curriculum at École 42. Each of its ten milestones can be built independently. The kernel runs without a host operating system or a standard library.
 
 GRUB loads the kernel through Multiboot. Assembly handles the initial startup and CPU transitions. Once the **Rust** kernel takes over, it can display text on a VGA screen, respond to keyboard interrupts and run an interactive shell.
+
+## The KFS X demo
+
+The browser demo boots the final kernel on a virtual PC with **32 MiB of RAM**. The emulator, v86, runs locally using WebAssembly. The shell, commands and filesystem all run inside KFS.
+
+The first terminal runs **dash**, a Unix shell linked with musl. The other two open kernel consoles. All three share the same virtual machine, so files stay available when switching terminals. A reset starts a new session with a clean copy of the disk.
 
 ## Memory and processes
 
@@ -39,4 +44,4 @@ The filesystem checks block pointers and directory entries before use. It writes
 
 The storage test boots KFS in **QEMU**, writes files to a disk image and reboots the kernel to read them back. The host also checks the image with `e2fsck` and `debugfs`.
 
-Other integration tests cover memory exhaustion, hardware faults, scheduling, privilege checks and signals. The [milestone documentation](https://github.com/rstride/kfs/blob/main/kfs_6/README.md) lists the build commands and tests.
+Other integration tests cover memory exhaustion, hardware faults, scheduling, privilege checks and signals. The [KFS X documentation](https://github.com/rstride/kfs/blob/main/kfs_x/README.md#verification) lists the build commands and tests.

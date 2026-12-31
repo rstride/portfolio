@@ -258,3 +258,33 @@ body.expanded { overflow: hidden }
 .credits main p { max-width: 68ch; margin-top: 16px; color: var(--muted); line-height: 1.7 }
 .credits main a { color: #a53418; font-weight: 600; text-decoration: underline; text-underline-offset: .18em }
 .credits h2 { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); letter-spacing: -.04em }
+
+/* Portfolio embed */
+:root.embed {
+  --ink: #111827;
+  --muted: #475368;
+  --line: #d7dce6;
+  --paper: #f9fafc;
+  --hot: #214ee4;
+}
+.embed .example:hover:enabled code, .embed .example.active .title { color: #163dbd }
+.embed .example .run { border-color: var(--line) }
+.embed .example:hover:enabled .run { border-color: var(--hot) }
+.embed .machine button:focus-visible { outline-color: #b1ceff }
+.embed .example:focus-visible { outline-offset: -2px }
+.embed .primary { background: var(--hot) }
+.embed .terminals button { white-space: nowrap }
+@container (max-width: 625px) {
+  .embed body:not(.expanded) .viewport { height: 300px }
+  .embed .expanded .viewport { height: calc(100dvh - 100px) }
+}
+@media (max-width: 340px) {
+  .embed .terminals button { padding-inline: 5px }
+  .embed .status { padding-inline: 6px }
+  .embed .status button { padding-inline: 4px }
+}
+
+.embed[data-static] *, .embed[data-static] .viewport:focus-within #cursor, .embed[data-static] #startup i {
+  animation: none;
+  transition: none;
+}

@@ -11,16 +11,16 @@
 <body>
   <div class="page credits">
     <header>
-      <a class="identity" href="./"><img width="34" height="34" src="mark.svg" alt="">rstride <span>/</span> <b>KFS X</b></a>
-      <nav><a href="./">Boot KFS X</a></nav>
+      <a class="identity" href="index.html"><img width="34" height="34" src="mark.svg" alt="">rstride <span>/</span> <b>KFS X</b></a>
+      <nav><a href="index.html">Boot KFS X</a></nav>
     </header>
     <main>
       <h1>Credits and licenses<span>.</span></h1>
       <p>KFS X is the last of ten Kernel From Scratch milestones at 42. The kernel manages the page tables, interrupts, scheduler, executable loader, disk and filesystem inside this virtual PC.</p>
-      <p><a href="https://github.com/rstride/kfs">Project source</a> · <a href="vendor/KFS.LICENSE.txt">Project license</a></p>
+      <p><a href="https://github.com/rstride/kfs/tree/c0d29e7cddc3b59e1a0447d8ae07e8649911845e">Project source</a> · <a href="vendor/KFS.LICENSE.txt">Project license</a></p>
       <h2>Guest software</h2>
       <p>The shell is dash 0.5.13.5, built with a small change to handle Ctrl-C during terminal input. Static programs use either musl 1.2.6 or the project's native KFS library. The disk carries the upstream notices in <code>/usr/share/licenses</code>.</p>
-      <p><a href="https://github.com/rstride/kfs/tree/main/kfs_x/userland">Sources and build files</a> · <a href="vendor/dash.COPYING.txt">dash notices</a> · <a href="vendor/GPL-2.0.txt">GPL 2.0</a> · <a href="vendor/musl.COPYRIGHT.txt">musl notices</a></p>
+      <p><a href="https://github.com/rstride/kfs/tree/c0d29e7cddc3b59e1a0447d8ae07e8649911845e/kfs_x/userland">Sources and build files</a> · <a href="vendor/dash.COPYING.txt">dash notices</a> · <a href="vendor/GPL-2.0.txt">GPL 2.0</a> · <a href="vendor/musl.COPYRIGHT.txt">musl notices</a></p>
       <h2>Browser emulation</h2>
       <p><a href="https://www.npmjs.com/package/v86/v/0.5.553">v86 0.5.553</a> runs the Multiboot kernel in WebAssembly. The page reads the guest's own text buffer and sends PS/2 scan codes to the emulated keyboard.</p>
       <p><a href="vendor/v86.LICENSE.txt">v86 license</a></p>

@@ -14,6 +14,10 @@ async function checkPages(browser) {
     assert.equal(response.status, 200);
     assert.match(await response.text(), /<rss\b/);
   }
+  const credits = '/demos/kfs/credits.html';
+  const creditsPage = await fetch(origin + credits);
+  assert.equal(creditsPage.status, 200);
+  assert.match(await creditsPage.text(), /Credits and licenses/);
   const results = new Map();
   const errors = [];
   async function worker() {
@@ -48,7 +52,7 @@ async function checkPages(browser) {
   await Promise.all([worker(), worker(), worker()]);
   for (const [route, {links}] of results) {
     for (const [path, id] of links) {
-      if (feeds.has(path)) continue;
+      if (feeds.has(path) || path === credits) continue;
       if (!results.has(path) || (id && !results.get(path).ids.includes(id))) errors.push({route, path, id});
     }
   }
@@ -110,6 +114,46 @@ async function checkMotion(browser) {
   console.log('Project layers, pointer, scroll, keyboard, stored preference and reduced motion passed');
 }
 
+async function checkProjectViews(browser) {
+  for (const [prefix, width] of [['', 390], ['/en', 1440]]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    const demoFiles = [];
+    page.on('request', request => {
+      const path = new URL(request.url()).pathname;
+      if (path.startsWith('/demos/kfs/') && !path.endsWith('/preview.png')) demoFiles.push(path);
+    });
+    await page.goto(origin + prefix + '/projects');
+    const radio = page.getByRole('radio');
+    assert(await radio.first().isChecked());
+    await radio.first().focus();
+    await page.keyboard.press('ArrowRight');
+    assert(await radio.last().isChecked());
+    assert.equal(await page.locator('.project-card h2 a').count(), 4);
+    assert.equal(await page.locator('.work-cover').first().isVisible(), width >= 640);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    await page.keyboard.press('ArrowLeft');
+    assert(await radio.first().isChecked());
+    assert(await page.locator('.work-cover').first().isVisible());
+    assert.deepEqual(demoFiles, []);
+
+    const demo = origin + prefix + '/projects/kfs';
+    await page.locator('a[href$="/projects/kfs#demo"]').click();
+    await page.waitForURL(demo + '#demo');
+    const frame = page.frameLocator('#kfs-machine iframe');
+    await frame.locator('.machine.running').waitFor();
+    assert.equal(await frame.locator('html').getAttribute('lang'), prefix ? 'en' : 'fr');
+    assert.equal(await frame.locator('.example').count(), 6);
+    await frame.locator('.example').nth(2).click();
+    await frame.locator('#terminal').filter({ hasText: /hello\s*kfs\$/ }).waitFor();
+    assert(demoFiles.includes('/demos/kfs/machine/disk.gz'));
+    await page.locator('#demo button').click();
+    assert.equal(await page.locator('iframe').count(), 0);
+    assert.equal(page.url(), demo);
+    await page.close();
+  }
+  console.log('Both layouts, keyboard navigation, demo links and guest file I/O passed');
+}
+
 async function journeys(browser, prefix) {
   const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   page.setDefaultTimeout(15000);
@@ -145,6 +189,7 @@ async function journeys(browser, prefix) {
   await page.locator('.project-card h2 a[href$="/projects/kfs"]').click();
   await page.waitForURL(origin + prefix + '/projects/kfs');
   await page.locator('.project-prose').waitFor();
+  assert.equal(await page.locator('iframe').count(), 0);
   await page.locator('.reading-progress').waitFor({state:'attached'});
   await page.locator('.project-closing a').click();
   await page.locator('form').waitFor();
@@ -197,6 +242,7 @@ async function journeys(browser, prefix) {
     : {channel:'chrome'});
   try {
     await checkMotion(browser);
+    await checkProjectViews(browser);
     await checkPages(browser);
     for (const prefix of ['', '/en']) await journeys(browser, prefix);
   } finally { await browser.close(); }

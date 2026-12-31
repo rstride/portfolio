@@ -8,6 +8,7 @@ import { StructuredData } from '@/components/structured-data';
 import { markdownToHtml, sectionHeadings } from '@/lib/markdown';
 import { getProjectCaseStudyBySlug } from '@/lib/projects';
 import { breadcrumbJsonLd, localizedPath, type Locale } from '@/lib/seo';
+import { KfsDemo } from './kfs-demo';
 import { projectsContent } from './projects-content';
 
 export async function ProjectPage({ locale, slug }: { locale: Locale; slug: string }) {
@@ -31,9 +32,20 @@ export async function ProjectPage({ locale, slug }: { locale: Locale; slug: stri
           {project.period && <div><dt>{t.period}</dt><dd>{project.period}</dd></div>}
         </dl>
         <ul className="project-tags" aria-label={t.technologies}>{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-        {project.externalUrl && <a href={project.externalUrl} target="_blank" rel="noopener noreferrer" className="cta-primary inline-flex mt-6">{project.externalLabel ?? t.product}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
+        {project.externalUrl && <a href={project.externalUrl} target="_blank" rel="noopener noreferrer" className={slug === 'kfs' ? 'portfolio-evidence mt-3' : 'cta-primary inline-flex mt-6'}>{project.externalLabel ?? t.product}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
       </header>
-      <div className="project-cover"><Image src={project.coverImage} alt={project.coverAlt} fill sizes="(max-width: 1439px) calc(100vw - 48px), 1280px" loading="eager" className={project.coverFit === 'contain' ? 'object-contain' : 'object-cover'} /></div>
+      {slug === 'kfs' ? <KfsDemo locale={locale} preview={project.coverImage} /> : (
+        <div className="project-cover">
+          <Image
+            src={project.coverImage}
+            alt={project.coverAlt}
+            fill
+            sizes="(max-width: 1439px) calc(100vw - 48px), 1280px"
+            loading="eager"
+            className={project.coverFit === 'contain' ? 'object-contain' : 'object-cover'}
+          />
+        </div>
+      )}
       {slug === 'journees-cybersecurite-42-perpignan' && <p className="mt-3 text-sm text-on-surface-variant">{project.coverAlt}</p>}
       <div className="project-reading-grid">
         <nav className="project-contents" aria-label={t.contents}><span className="home-kicker">{t.contents}</span><ol>{headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ol></nav>
