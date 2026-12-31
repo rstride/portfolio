@@ -1,0 +1,12 @@
+{
+  "display": 2966044,
+  "ticks": 3399688,
+  "kernel": {
+    "size": 1192524,
+    "sha256": "a63dbe74697165bfac8de5fe8ae150f4752e3f401ab9dc88b013e0b37a42c38e"
+  },
+  "disk": {
+    "size": 16777216,
+    "sha256": "fd80cfa2d52126c329a88423d2538b56f224db952d573018c4b1ad6e892df235"
+  }
+}
