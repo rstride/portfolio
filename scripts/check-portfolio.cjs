@@ -152,8 +152,21 @@ async function checkProjectViews(browser) {
     await frame.locator('.machine.running').waitFor();
     assert.equal(await frame.locator('html').getAttribute('lang'), prefix ? 'en' : 'fr');
     assert.equal(await frame.locator('.example').count(), 6);
-    await frame.locator('.example').nth(2).click();
-    await frame.locator('#terminal').filter({ hasText: /hello\s*kfs\$/ }).waitFor();
+    // Follow the two examples by the names used in the translated article.
+    const instructions = page.locator('.project-prose ol li');
+    const example = async index => {
+      const label = await instructions.nth(index).locator('strong').first().textContent();
+      return frame.locator('.example').filter({ hasText: label });
+    };
+    const terminal = frame.locator('#terminal');
+    const count = await example(0);
+    await count.click();
+    await terminal.filter({ hasText: /-l\s*28\s*kfs\$/ }).waitFor();
+    const write = await example(1);
+    await write.click();
+    await terminal.filter({ hasText: /hello\s*kfs\$/ }).waitFor();
+    await write.click();
+    await terminal.filter({ hasText: /hello\s*hello\s*kfs\$/ }).waitFor();
     assert(demoFiles.includes('/demos/kfs/machine/disk.gz'));
     await page.locator('#demo button').click();
     assert.equal(await page.locator('iframe').count(), 0);

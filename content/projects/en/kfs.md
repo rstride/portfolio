@@ -2,6 +2,9 @@
 title: "KFS — Kernel From Scratch"
 order: 3
 summary: "A 32-bit x86 kernel in Rust and assembly. KFS X runs a Unix shell, supports pipes and stores files on a writable ext2 disk."
+category: "Operating systems"
+intro: "KFS X is a 32-bit x86 kernel written in Rust and assembly. Type a command in the demo and KFS handles each keystroke, starts the program and displays its output on a virtual screen."
+periodLabel: "Curriculum"
 role: "Kernel development and integration testing"
 period: "École 42 · KFS 1–X"
 tags: ["X86", "RUST", "ASSEMBLY", "MEMORY MANAGEMENT", "EXT2", "QEMU"]
@@ -11,37 +14,40 @@ coverImage: "/demos/kfs/preview.png"
 coverAlt: "The KFS X terminal and example commands running in a browser"
 ogImage: "/projects/kfs-og.png"
 seoTitle: "KFS — A Rust Kernel for 32-bit x86 | Romain Stride"
-seoDescription: "Boot KFS X in your browser. This x86 kernel in Rust and assembly runs a Unix shell with pipes, isolated processes and an ext2 filesystem."
+seoDescription: "Run KFS X in your browser and follow a shell pipeline through a 32-bit Rust kernel. See how the ext2 filesystem is tested across reboots in QEMU."
 updated: "2026-12-31"
 published: true
 ---
 
-## From boot to shell
+## Two shell examples
 
-KFS is a Unix-like teaching kernel from the **Kernel From Scratch** curriculum at École 42. Each of its ten milestones can be built independently. The kernel runs without a host operating system or a standard library.
+[Start the demo](#demo) and wait for the `kfs$` prompt. Each example sends a command to the shell running inside the virtual machine.
 
-GRUB loads the kernel through Multiboot. Assembly handles the initial startup and CPU transitions. Once the **Rust** kernel takes over, it can display text on a VGA screen, respond to keyboard interrupts and run an interactive shell.
+1. Choose **Count installed programs**. The command `ls /bin | wc -l` lists the contents of the program directory and counts the lines. The bundled disk has **28 entries**.
+2. Choose **Write and read a file** twice. The first run creates a file called `note` and prints `hello`. The second appends another line, so the shell prints `hello` twice.
 
-## The KFS X demo
+The first terminal runs the Unix shell **dash**. The other two open kernel consoles. All three share the same disk, so switching terminals keeps your file. Closing or resetting the demo restores the original disk.
 
-The browser demo boots the final kernel on a virtual PC with **32 MiB of RAM**. The emulator, v86, runs locally using WebAssembly. The shell, commands and filesystem all run inside KFS.
+## How a pipeline runs
 
-The first terminal runs **dash**, a Unix shell linked with musl. The other two open kernel consoles. All three share the same virtual machine, so files stay available when switching terminals. A reset starts a new session with a clean copy of the disk.
+The vertical bar in `ls /bin | wc -l` connects two programs. The shell asks the kernel to create a pipe, then connects the output of `ls` to one end and the input of `wc` to the other.
 
-## Memory and processes
+Each program runs in its own address space. The kernel schedules both processes on a single virtual CPU and passes data through a **4 KiB pipe buffer**. Once `ls` closes its end of the pipe, `wc` reads any remaining data and prints the count. The shell waits for both programs before displaying the next prompt.
 
-KFS manages memory in 4 KiB pages. Each process has its own address space and kernel stack. User programs run with restricted privileges, and the kernel checks the full range of each buffer before accessing it.
+## From boot to user space
 
-A timer lets the scheduler switch between processes. Programs can create child processes with `fork`, wait for them to exit, exchange signals and communicate through local socket pairs.
+The **Kernel From Scratch** curriculum at École 42 spans ten milestones that can be built separately. At boot, assembly code prepares the processor for the Rust kernel. The kernel manages memory in 4 KiB pages, responds to keyboard interrupts and displays text on a VGA screen.
 
-## Files that survive a reboot
+To start `ls`, dash creates a child process. The [program loader](https://github.com/rstride/kfs/blob/c0d29e7cddc3b59e1a0447d8ae07e8649911845e/kfs_x/src/process/image.rs) prepares a new address space and stack before replacing the child’s copy of dash with `ls`. If loading fails, the child can still report the error.
 
-A PCI IDE driver connects the kernel to a writable **ext2** filesystem. The shell can work with files, directories, hard links, symbolic links and permissions. Each process has its own working directory.
+KFS X runs static ELF32 executables up to 4 MiB. The shell and utilities link against **musl** and use a subset of the Linux i386 system calls. In the browser, the v86 emulator uses **WebAssembly** to run KFS locally with 32 MiB of RAM and a 16 MiB ext2 disk.
 
-The filesystem checks block pointers and directory entries before use. It writes changes synchronously and flushes the disk cache. Because ext2 has no journal, a power loss during a write to several blocks can leave the metadata inconsistent.
+## Testing disk persistence
 
-## Testing in QEMU
+Will a file still be there after the kernel restarts? The browser restores a clean image on reset, so that question needs a separate test.
 
-The storage test boots KFS in **QEMU**, writes files to a disk image and reboots the kernel to read them back. The host also checks the image with `e2fsck` and `debugfs`.
+The [QEMU storage test](https://github.com/rstride/kfs/blob/c0d29e7cddc3b59e1a0447d8ae07e8649911845e/kfs_x/tests/fs_test.py) writes files, reboots the kernel with the same disk image and reads them again. The host checks the filesystem independently with `e2fsck` and `debugfs`.
 
-Other integration tests cover memory exhaustion, hardware faults, scheduling, privilege checks and signals. The [KFS X documentation](https://github.com/rstride/kfs/blob/main/kfs_x/README.md#verification) lists the build commands and tests.
+The ext2 driver writes changes synchronously and flushes the disk cache. Without a journal, an interruption halfway through a multi-block update can still leave the filesystem inconsistent.
+
+The [KFS X test guide](https://github.com/rstride/kfs/blob/main/kfs_x/README.md#verification) also covers process isolation, terminal switching and the browser controls.
