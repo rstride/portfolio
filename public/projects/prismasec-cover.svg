@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="500" viewBox="0 0 1080 500">
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="500" viewBox="0 0 1560 500">
   <!-- Named fragments show individual layers. The default view is the complete cover. -->
   <style>
     #background:target ~ g:not(#backdrop),
@@ -8,7 +8,7 @@
   </style>
   <g id="background"/><g id="bottom"/><g id="center"/><g id="top"/>
   <defs>
-    <radialGradient id="sky" cx="76%" cy="36%" r="74%">
+    <radialGradient id="sky" cx="50%" cy="36%" r="74%">
       <stop stop-color="#285adc"/>
       <stop offset=".46" stop-color="#132f83"/>
       <stop offset="1" stop-color="#081637"/>
@@ -29,7 +29,7 @@
       <stop stop-color="#78f2ff" stop-opacity="0"/>
       <stop offset="1" stop-color="#66d8ff" stop-opacity=".48"/>
     </linearGradient>
-    <linearGradient id="fade">
+    <linearGradient id="fade" gradientUnits="userSpaceOnUse" x2="1080">
       <stop stop-color="white" stop-opacity="0"/>
       <stop offset=".55" stop-color="white"/>
     </linearGradient>
@@ -37,7 +37,7 @@
       <path d="M0 0l112 60M112 0 0 60" fill="none" stroke="#80baff" stroke-width="1" opacity=".34"/>
       <circle cx="56" cy="30" r="2" fill="#b9ddff"/>
     </pattern>
-    <mask id="crop"><path d="M0 0h1080v500H0z" fill="url(#fade)"/></mask>
+    <mask id="crop"><path d="M0 0h1560v500H0z" fill="url(#fade)"/></mask>
     <filter id="light" filterUnits="userSpaceOnUse" x="-280" y="-180" width="560" height="360">
       <feGaussianBlur stdDeviation="11"/>
     </filter>
@@ -55,13 +55,14 @@
     </g>
   </defs>
   <g id="backdrop">
-    <path fill="url(#sky)" d="M0 0h1080v500H0z"/>
-    <path d="M0 0h1080v500H0z" fill="url(#grid)" mask="url(#crop)" opacity=".55"/>
+    <path fill="url(#sky)" d="M0 0h1560v500H0z"/>
+    <path d="M0 0h1560v500H0z" fill="url(#grid)" mask="url(#crop)" opacity=".55"/>
     <g fill="none" stroke="#81d8ff" stroke-width="1.7" opacity=".68">
-      <path d="M412 499 638 378v-81l-113-61V99L339-1M870 279l148-80v-66l87-47M738-1v87l-65 35M927 411l107-57 95 51"/>
-      <path stroke-dasharray="6 7" d="M385 96 698 264l-130 70v103M986 530V322l119-64M940 0v134l-279 150"/>
+      <path d="M412 499 638 378v-81l-113-61V99L339-1M870 279l148-80v-66l178-96M738-1v87l-65 35M927 411l107-57 247 133"/>
+      <path stroke-dasharray="6 7" d="M385 96 698 264l-130 70v103M986 530V322l225-121V94l132-71M940 0v134l-279 150"/>
     </g>
     <use href="#node" x="525" y="99"/><use href="#node" x="1018" y="199"/>
+    <use href="#node" x="1211" y="201"/>
     <use href="#node" x="1034" y="354"/><use href="#node" x="568" y="437"/>
   </g>
   <g id="lower" transform="translate(785 332)">

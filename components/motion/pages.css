@@ -26,14 +26,13 @@
     }
     .project-header .project-tags { animation-delay: .26s; }
 
-    .project-cover:not([data-waiting]), .project-card:not([data-waiting]) .project-card-image {
+    .project-cover:not([data-waiting]), .project-card:not([data-waiting]) .work-cover {
       animation: reveal-cover .78s .12s var(--ease-out-quint) backwards;
     }
-    .project-card-image img { transition: transform .6s var(--ease-out-quint); }
-    .project-card-image:is(:hover, :focus-visible) .object-cover {
+    .project-card .work-cover img { transition: transform .6s var(--ease-out-quint); }
+    .project-card .work-link:is(:hover, :focus-within) .object-cover {
       transform: scale(1.055) translate(calc(-2% * var(--pointer-x, 0)), calc(-2% * var(--pointer-y, 0)));
     }
-    .project-card-image:is(:hover, :focus-visible) .object-contain { transform: none; }
     .project-tags li { transition: translate .4s var(--ease-spring), color .24s, border-color .24s; }
     :is(.project-card, .work-link):is(:hover, :focus-within) .project-tags li {
       translate: 0 -3px;

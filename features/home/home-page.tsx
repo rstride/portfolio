@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Mail } from 'lucide-react';
 
+import { ProjectCover } from '@/features/projects/project-cover';
 import { StructuredData } from '@/components/structured-data';
 import { profile } from '@/lib/profile';
 import { typeName } from '@/lib/article-types';
@@ -9,7 +10,6 @@ import { getProjectCaseStudies } from '@/lib/projects';
 import { localizedPath, personJsonLd, type Locale } from '@/lib/seo';
 import { homeContent } from './home-content';
 import { Portrait } from './portrait';
-import { ProjectArt } from './project-art';
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = homeContent[locale];
@@ -36,10 +36,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           <span className="name-mask"><span>{last}<span className="name-dot" aria-hidden="true">.</span></span></span>
         </h1>
         <p className="home-role">{profile[locale].role}</p>
-        <p className="home-intro">
-          <Link href={path('/projects/prismasec')}>PrismaSec</Link> {t.prismaSecIntro}{' '}
-          <Link href={path('/projects/prismahunt')}>PrismaHunt</Link> {t.prismaHuntIntro}
-        </p>
+        <p className="home-intro">{t.intro}</p>
         <div className="home-actions">
           <a href="#projects" className="cta-primary">
             {t.viewProjects}<ArrowDown size={18} aria-hidden />
@@ -72,18 +69,17 @@ export function HomePage({ locale }: { locale: Locale }) {
           <Link href={path('/projects')} className="cta-text">{t.allProjects}<ArrowRight size={17} aria-hidden /></Link>
         </div>
         <div className="selected-work">
-          {projects.map(({ slug, title, summary, tags }) => (
-            <article key={slug}>
-              <Link href={path('/projects/' + slug)} className="work-link">
-                <div className={'work-cover work-cover--' + slug}>
-                  <ProjectArt slug={slug} />
-                  <h3>{slug === 'kfs' ? <>KFS{' '}<span>Kernel From Scratch</span></> : title}</h3>
-                  <span className="work-topic">{projectLabels[slug] ?? tags[0]}</span>
+          {projects.map((project) => (
+            <article key={project.slug}>
+              <Link href={path('/projects/' + project.slug)} className="work-link">
+                <ProjectCover project={project}>
+                  <h3>{project.slug === 'kfs' ? <>KFS{' '}<span>Kernel From Scratch</span></> : project.title}</h3>
+                  <span className="work-topic">{projectLabels[project.slug] ?? project.tags[0]}</span>
                   <ArrowUpRight size={22} aria-hidden />
-                </div>
-                <p>{summary}</p>
+                </ProjectCover>
+                <p>{project.summary}</p>
                 <ul className="project-tags">
-                  {tags.slice(0, 4).map((tag) => <li key={tag}>{tag}</li>)}
+                  {project.tags.slice(0, 4).map((tag) => <li key={tag}>{tag}</li>)}
                 </ul>
               </Link>
             </article>

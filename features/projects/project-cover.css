@@ -1,0 +1,56 @@
+.work-link { display: block; border-radius: .875rem; }
+.work-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  aspect-ratio: 2.15;
+  padding-inline: 7%;
+  border-radius: .875rem;
+  background: #0e1e4b;
+  color: white;
+  container-type: inline-size;
+}
+
+.work-art, .work-art :is(div, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: center / cover no-repeat;
+  pointer-events: none;
+}
+
+/* The same 1560 × 500 scene has a centred crop in the gallery and
+   opens up space for a title on the left of the homepage covers. */
+.work-art {
+  z-index: -1;
+  left: 50%;
+  right: auto;
+  width: auto;
+  aspect-ratio: 1560 / 500;
+  transform: translateX(-50%);
+}
+.selected-work .work-art { transform: translateX(calc(-540 / 1560 * 100%)); }
+.work-cover > img { z-index: -1; }
+.work-art > * { display: none; }
+.work-cover--prismasec .work-art {
+  background-image: url('/projects/prismasec-cover.svg');
+}
+.work-cover--prismahunt .work-art {
+  background-image: url('/projects/prismahunt-cover.svg');
+}
+.work-cover--prismahunt .art-top {
+  display: block;
+  inset: 10% auto auto calc(572 / 1560 * 100%);
+  width: calc(400 / 1560 * 100%);
+  height: 80%;
+  background: url('/projects/prismahunt.webp') center / contain no-repeat;
+}
+.work-cover--kfs .work-art {
+  background-image: url('/projects/kfs-cover.svg');
+}
+
+.work-cover--kfs { background: #191b21; }
+.art-flow, .art-glint { fill: none; }

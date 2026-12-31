@@ -6,11 +6,14 @@ const entries = [
   '.article-body > figure', 'article > footer',
 ].join(',');
 
+// These surfaces have looping animations to pause when they leave the viewport.
+const animated = '.home-hero, .selected-work article, .project-card';
+
 function observeEntries(main: HTMLElement) {
   if (!('IntersectionObserver' in window)) return;
   const observer = new IntersectionObserver((changes) => {
     for (const { target, isIntersecting } of changes) {
-      if (target.matches('.home-hero, .selected-work article')) {
+      if (target.matches(animated)) {
         target.toggleAttribute('data-outside', !isIntersecting);
       }
       if (!isIntersecting) continue;
@@ -18,7 +21,7 @@ function observeEntries(main: HTMLElement) {
         target.removeAttribute('data-waiting');
         target.setAttribute('data-entered', '');
       }
-      if (!target.matches('.home-hero, .selected-work article')) observer.unobserve(target);
+      if (!target.matches(animated)) observer.unobserve(target);
     }
   });
 
@@ -55,7 +58,7 @@ function trackPointer(main: HTMLElement) {
 
   function move({ pointerType, target, clientX, clientY }: PointerEvent) {
     if (pointerType === 'touch' || !(target instanceof Element)) return;
-    const surface = target.closest<HTMLElement>('.home-hero, .work-link, .project-card-image');
+    const surface = target.closest<HTMLElement>('.home-hero, .work-link');
     if (surface !== active) reset();
     if (!surface) return;
     active = surface;

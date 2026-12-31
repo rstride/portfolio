@@ -51,8 +51,6 @@
     .home-socials a { animation: introduce .55s .42s var(--ease-out-quint) backwards; }
     .home-socials a:nth-child(2) { animation-delay: .47s; }
     .home-socials a:nth-child(3) { animation-delay: .52s; }
-    .home-intro a { transition: color .18s, text-underline-offset .25s; }
-    .home-intro a:hover { text-underline-offset: .32em; }
     .home-socials a svg:first-child { transition: transform .35s var(--ease-spring); }
     .home-socials a:is(:hover, :focus-visible) svg:first-child { transform: translateY(-3px) rotate(-9deg); }
     .portrait-guides, .portrait-grid {

@@ -1,10 +1,12 @@
+import Image from 'next/image';
 import type { ReactNode } from 'react';
+import type { ProjectCaseStudyMeta } from '@/lib/projects';
 
 // Each static plate is a fragment of the original cover. Only the light
 // travelling along its edges needs to be drawn on each frame.
 function Light({ children }: { children: ReactNode }) {
   return (
-    <svg viewBox="0 0 1080 500" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <svg viewBox="0 0 1560 500" preserveAspectRatio="xMidYMid slice" focusable="false">
       {children}
     </svg>
   );
@@ -16,7 +18,7 @@ function PrismaSec() {
       <Light>
         <g className="art-flow" stroke="#affaff">
           <path d="M339-1 525 99v137l113 61v81L412 499" />
-          <path d="M870 279l148-80v-66l87-47M927 411l107-57 95 51" />
+          <path d="M870 279l148-80v-66l178-96M927 411l107-57 247 133" />
         </g>
       </Light>
       <div className="art-bottom" />
@@ -71,12 +73,24 @@ const illustrations: Partial<Record<string, () => ReactNode>> = {
   kfs: Kernel,
 };
 
-export function ProjectArt({ slug }: { slug: string }) {
-  const Illustration = illustrations[slug];
-  if (!Illustration) return null;
+export function ProjectCover({ project, children }: { project: ProjectCaseStudyMeta; children?: ReactNode }) {
+  const Illustration = illustrations[project.slug];
   return (
-    <div className="work-art" aria-hidden="true">
-      <Illustration />
+    <div className={'work-cover work-cover--' + project.slug}>
+      {Illustration ? (
+        <div className="work-art" aria-hidden="true">
+          <Illustration />
+        </div>
+      ) : (
+        <Image
+          src={project.coverImage}
+          alt={project.coverAlt}
+          fill
+          sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1363px) 44vw, 584px"
+          className={project.coverFit === 'contain' ? 'object-contain' : 'object-cover'}
+        />
+      )}
+      {children}
     </div>
   );
 }

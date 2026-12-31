@@ -85,7 +85,7 @@ test('favicon frames and install icons have native sizes and a legible mark', as
 test('project illustrations render at the expected aspect ratio', async () => {
   for (const project of ['prismasec', 'prismahunt', 'kfs']) {
     const { info } = await sharp(`public/projects/${project}-cover.svg`)
-      .resize(540).png().toBuffer({ resolveWithObject: true });
+      .resize(780).png().toBuffer({ resolveWithObject: true });
     assert.equal(info.height, 250);
   }
 });
@@ -131,18 +131,21 @@ test('both homepages share a localized, renderable PNG', async () => {
 });
 
 for (const locale of locales) {
-  test(`${locale} introduction links to both featured projects and describes their purpose`, () => {
+  test(`${locale} homepage introduces the engineer and keeps featured projects in their section`, () => {
     const home = renderToStaticMarkup(createElement(HomePage, { locale }));
-    const intro = home.match(/<p class="home-intro">(.+?)<\/p>/)?.[1];
+    const hero = home.match(/<section class="home-hero [\s\S]*?<\/section>/)?.[0];
+    assert.ok(hero);
+    const intro = hero.match(/<p class="home-intro">(.+?)<\/p>/)?.[1];
     assert.ok(intro);
-    for (const slug of ['prismasec', 'prismahunt']) {
-      assert.ok(intro.includes(localizedPath(locale, '/projects/' + slug)));
-    }
-    assert.match(intro, locale === 'fr' ? /failles/ : /vulnerabilities/);
-    assert.match(intro, /bug bounty/);
+    assert.match(intro, locale === 'fr' ? /Je .+sécurité/ : /I .+security/);
+    assert.doesNotMatch(hero, /PrismaSec|PrismaHunt/i);
     assert.doesNotMatch(intro, /kernel|noyau|KFS|\b42\b|full[ -]?stack/i);
+    assert.doesNotMatch(pageSeo.home[locale].description, /PrismaSec|PrismaHunt/i);
     const section = home.match(/<section [^>]*id="projects"[\s\S]*?<\/section>/)?.[0];
     assert.ok(section);
+    for (const slug of ['prismasec', 'prismahunt']) {
+      assert.ok(section.includes(localizedPath(locale, '/projects/' + slug)));
+    }
     const cards = [...section.matchAll(/<h3>([^<]+)<\/h3>/g)].map((match) => match[1]);
     assert.deepEqual(cards, ['PrismaSec', 'PrismaHunt']);
     assert.doesNotMatch(home, /\/projects\/kfs|Kernel From Scratch|\bKFS\b/);
