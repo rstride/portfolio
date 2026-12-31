@@ -9,6 +9,8 @@ externalUrl: "https://fr.linkedin.com/posts/42perpignan_ctf-cybers%C3%A9curit%C3
 externalLabel: "View the LinkedIn recap"
 coverImage: "/projects/journees-cyber-42-conference.jpg"
 coverAlt: "Cloé F. giving a talk on learning cybersecurity at 42 Perpignan"
+ogImage: "/projects/journees-cyber-42-og.jpg"
+ogImageAlt: "A teal flag bearing the 42 Perpignan logo above a stylised contour map"
 seoTitle: "Cybersecurity Days at 42 Perpignan | Romain Stride"
 seoDescription: "The first Cybersecurity Days at 42 Perpignan took place on 21 and 22 January 2026, with talks and a capture the flag competition for 60 participants."
 updated: "2026-12-31"

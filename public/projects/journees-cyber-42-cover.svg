@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="500" viewBox="0 0 1560 500">
+  <title>42 Perpignan · Cyber Days</title>
+  <!-- The gallery animates the flag separately. Without a fragment the whole scene is visible. -->
+  <style>
+    #background:target ~ g:not(#map),
+    #top:target ~ g:not(#flag) { display: none; }
+  </style>
+  <g id="background"/><g id="top"/>
+  <defs>
+    <radialGradient id="sky" gradientUnits="userSpaceOnUse" cx="810" cy="212" r="586">
+      <stop stop-color="#007e6d"/><stop offset=".36" stop-color="#044547"/>
+      <stop offset=".75" stop-color="#032632"/><stop offset="1" stop-color="#041624"/>
+    </radialGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#a7fff5"/><stop offset=".18" stop-color="#13ffc1" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#06cfad" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="terrain" gradientUnits="userSpaceOnUse" cx="774" cy="289" r="555">
+      <stop stop-color="#57eab7" stop-opacity="0"/>
+      <stop offset=".58" stop-color="#43faba" stop-opacity=".29"/>
+      <stop offset="1" stop-color="#00b893" stop-opacity=".17"/>
+    </radialGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#28aa98"/><stop offset=".24" stop-color="#c1fff4"/><stop offset=".4" stop-color="white"/>
+      <stop offset=".55" stop-color="#3cdabf"/><stop offset="1" stop-color="#096762"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" x2="1" y1=".6" y2=".38">
+      <stop stop-color="#004654"/><stop offset=".16" stop-color="#029781"/>
+      <stop offset=".44" stop-color="#00b983"/><stop offset=".67" stop-color="#008770"/>
+      <stop offset="1" stop-color="#002937"/>
+    </linearGradient>
+    <linearGradient id="sheen" x2=".28" y2="1">
+      <stop stop-color="#82ffcc" stop-opacity=".8"/><stop offset=".3" stop-color="#28fbb0" stop-opacity=".04"/>
+      <stop offset=".84" stop-color="#033342" stop-opacity=".32"/><stop offset="1" stop-color="#07d49e" stop-opacity=".42"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1=".85" x2="1" y2=".64">
+      <stop stop-color="#023339" stop-opacity=".6"/><stop offset=".24" stop-color="#008a66" stop-opacity="0"/>
+      <stop offset=".74" stop-color="#62ffce" stop-opacity=".25"/><stop offset="1" stop-color="#0aff89" stop-opacity=".05"/>
+    </linearGradient>
+    <linearGradient id="tail" x1=".26" y1=".4" x2="1" y2=".24">
+      <stop stop-color="#023636"/><stop offset=".46" stop-color="#008370"/><stop offset="1" stop-color="#3afbbb"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="1" y2=".5">
+      <stop stop-color="#2fdeb0"/><stop offset=".27" stop-color="#e1fff1"/>
+      <stop offset=".72" stop-color="#4ef1b5"/><stop offset="1" stop-color="#1bce9c"/>
+    </linearGradient>
+    <pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse">
+      <path d="M27 24v6m-3-3h6" stroke="#96fed9" stroke-width="1.5"/>
+    </pattern>
+    <path id="contour" d="M-50 256C195 338 245 75 366 164S460 367 580 340 712 478 760 526 865 407 1035 396 1138 199 1328 143 1455 236 1593 76"/>
+    <g id="ridge">
+      <use href="#contour"/><use href="#contour" x="2" y="15"/>
+      <use href="#contour" x="2" y="32"/><use href="#contour" x="4" y="54"/>
+      <use href="#contour" x="8" y="80"/>
+    </g>
+    <g id="beacon">
+      <circle r="30" fill="url(#aura)" opacity=".8"/>
+      <circle r="11" stroke="#75ffd2" fill="#087368" stroke-width="1.5"/>
+      <circle r="4.8" fill="#eefffa"/>
+    </g>
+    <radialGradient id="flash">
+      <stop stop-color="#f8ffff"/><stop offset=".16" stop-color="#6cffe2" stop-opacity=".84"/>
+      <stop offset="1" stop-color="#0edab2" stop-opacity="0"/>
+    </radialGradient>
+    <g id="shine">
+      <circle r="30" fill="url(#flash)"/>
+      <path d="M-24 0-2-2 0-14 2-2 24 0 2 2 0 14-2 2Z" fill="white"/>
+    </g>
+    <path id="cloth" d="M650 111C740 95 776 21 909 70L947 275C817 226 780 301 695 309Z"/>
+    <radialGradient id="cap" cx=".34" cy=".21" r=".7">
+      <stop stop-color="white"/><stop offset=".26" stop-color="#b3fff3"/>
+      <stop offset=".69" stop-color="#2ab99e"/><stop offset="1" stop-color="#004953"/>
+    </radialGradient>
+    <!-- The angular 42 mark follows the campus logo in /42perpi.png. -->
+    <path id="mark" d="M0 89 89 0H134L45 89H134V170H89V126H0ZM152 0H242V45L198 89V134H152V89L197 44V0L152 45ZM198 134 242 89V134Z"/>
+  </defs>
+  <g id="map">
+    <path fill="url(#sky)" d="M0 0H1560V500H0Z"/>
+    <path fill="url(#grid)" opacity=".22" d="M0 0H1560V500H0Z"/>
+    <g fill="none" stroke="url(#terrain)" stroke-width="1.45">
+      <use href="#ridge" x="11" y="-215"/><use href="#ridge" x="9" y="-98"/>
+      <use href="#ridge" x="0" y="24"/><use href="#ridge" x="5" y="146"/>
+    </g>
+    <g fill="none" stroke="#79f7cd" stroke-width="2.5" stroke-dasharray="6 10" opacity=".72">
+      <path d="M193 488C319 474 388 394 435 311S478 158 556 115Q670 58 832 204"/>
+      <path d="M714 395C885 476 1062 453 1104 311S1155 176 1220 122Q1280 72 1393 85"/>
+    </g>
+    <use href="#beacon" x="435" y="311"/><use href="#beacon" x="556" y="115"/>
+    <use href="#beacon" x="1104" y="311"/><use href="#beacon" x="1220" y="122"/>
+    <g transform="translate(714 395)">
+      <ellipse rx="255" ry="97" fill="url(#aura)" opacity=".34"/>
+      <ellipse rx="196" ry="70" fill="url(#aura)" opacity=".72"/>
+      <g fill="none" stroke="#52f7c5">
+        <ellipse rx="186" ry="56" opacity=".35" stroke-width="1.5"/>
+        <ellipse rx="157" ry="48" stroke-dasharray="2 8" stroke-width="3"/>
+        <ellipse rx="126" ry="36" stroke-opacity=".85" stroke-width="2"/>
+        <ellipse rx="84" ry="24" stroke-width="4"/>
+        <ellipse rx="49" ry="13" stroke="#d7ffec" stroke-width="3"/>
+      </g>
+    </g>
+  </g>
+  <g id="flag" stroke-linejoin="round">
+    <g transform="translate(714 395) rotate(-13)">
+      <rect x="-8" y="-327" width="16" height="330" rx="8" fill="url(#metal)" stroke="#5cdbbf"/>
+      <circle cy="-328" r="28" fill="url(#aura)"/>
+      <circle cy="-328" r="13" fill="url(#cap)" stroke="#c1ffed" stroke-width="2"/>
+      <path d="M-11-292H13M-11-119H13" stroke="#93ffdf" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <path d="M867 95Q945 118 1010 67L986 174 1052 253Q998 292 908 291Z" fill="url(#tail)" stroke="url(#rim)" stroke-width="2"/>
+    <path d="M921 112Q965 110 996 86M930 280Q987 277 1035 249" stroke="#a2ffe5" stroke-dasharray="6 4" stroke-width="1.6" opacity=".54" fill="none"/>
+    <path d="M908 291 947 275 909 70 879 93Z" fill="#022d38" stroke="#31d099" stroke-width="2"/>
+    <use href="#cloth" fill="url(#silk)"/>
+    <use href="#cloth" fill="url(#sheen)" stroke="url(#rim)" stroke-width="3.5"/>
+    <path d="M651 112C739 99 777 22 908 72L920 137Q857 56 668 189Z" fill="url(#fold)"/>
+    <path d="M680 237Q783 287 933 195L946 274C815 222 778 303 696 307Z" fill="url(#fold)"/>
+    <path d="M986 174 1051 252Q998 292 908 291L947 275Z" fill="#02ba7d" opacity=".25"/>
+    <path d="M659 122C744 104 780 36 901 78M701 297C782 286 819 217 934 259" fill="none" stroke="#a1ffda" stroke-opacity=".55" stroke-width="1.7" stroke-dasharray="6 4"/>
+    <g transform="matrix(.748 -.16 .162 .748 693 133)">
+      <use href="#mark" y="6" fill="#003b40" opacity=".47"/>
+      <use href="#mark" fill="#f2fff8"/>
+    </g>
+    <use href="#shine" x="642" y="114"/>
+    <use href="#shine" transform="translate(857 56) scale(.7)"/>
+  </g>
+</svg>

@@ -51,6 +51,9 @@
 .work-cover--kfs .work-art {
   background-image: url('/projects/kfs-cover.svg');
 }
+.work-cover--journees-cybersecurite-42-perpignan .work-art {
+  background-image: url('/projects/journees-cyber-42-cover.svg');
+}
 
 .work-cover--kfs { background: #191b21; }
 .art-flow, .art-glint { fill: none; }

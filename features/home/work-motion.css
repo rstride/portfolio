@@ -17,6 +17,10 @@
   0%, 100% { opacity: 0; scale: .35; }
   36% { opacity: .9; scale: 1; }
 }
+@keyframes signal-ring {
+  from { opacity: .9; transform: scale(.38); }
+  to { opacity: 0; transform: scale(1.6); }
+}
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   :root:not([data-motion="off"]) {
@@ -50,6 +54,20 @@
     .work-cover--kfs {
       .work-art { background-image: url('/projects/kfs-cover.svg#background'); }
       .art-top { background-image: url('/projects/kfs-cover.svg#top'); }
+    }
+    .work-cover--journees-cybersecurite-42-perpignan {
+      .work-art { background-image: url('/projects/journees-cyber-42-cover.svg#background'); }
+      .art-top {
+        background-image: url('/projects/journees-cyber-42-cover.svg#top');
+        /* Pivot around the foot of the flagpole, fixed at (714, 395). */
+        transform-origin: calc(714 / 1560 * 100%) 79%;
+        animation-name: assemble-part;
+      }
+      .art-signal {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: signal-ring 3s ease-out infinite;
+      }
     }
     article:not([data-outside]) .work-art svg { will-change: transform; }
     .art-flow { opacity: .9; stroke-width: 4; stroke-linecap: round; }
@@ -96,6 +114,9 @@
       }
     }
     .work-link:is(:hover, :focus-within) .work-cover--kfs .art-top { transform: translate(1%, -3%); }
+    .work-link:is(:hover, :focus-within) .work-cover--journees-cybersecurite-42-perpignan .art-top {
+      transform: rotate(-5deg);
+    }
     .writing-list a {
       position: relative;
       isolation: isolate;

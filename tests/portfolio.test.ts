@@ -83,18 +83,26 @@ test('favicon frames and install icons have native sizes and a legible mark', as
 });
 
 test('project illustrations render at the expected aspect ratio', async () => {
-  for (const project of ['prismasec', 'prismahunt', 'kfs']) {
+  for (const project of ['prismasec', 'prismahunt', 'kfs', 'journees-cyber-42']) {
     const { info } = await sharp(`public/projects/${project}-cover.svg`)
       .resize(780).png().toBuffer({ resolveWithObject: true });
     assert.equal(info.height, 250);
   }
 });
 
-test('PrismaHunt has a transparent logo and a full-size project share image', async () => {
+test('custom project share images have the advertised dimensions', async () => {
+  for (const locale of locales) {
+    for (const project of getProjectCaseStudies(locale)) {
+      if (!project.ogImage) continue;
+      const { width, height } = await sharp('public' + project.ogImage).metadata();
+      assert.deepEqual([width, height], [1200, 630], project.ogImage);
+    }
+  }
+});
+
+test('PrismaHunt has a transparent logo and a custom share image', async () => {
   const project = getProjectCaseStudies('en').find(({ slug }) => slug === 'prismahunt');
   assert.ok(project?.ogImage);
-  const { width, height } = await sharp('public' + project.ogImage).metadata();
-  assert.deepEqual([width, height], [1200, 630]);
   const logo = await sharp('public/projects/prismahunt.webp').stats();
   assert.ok(!logo.isOpaque);
   assert.equal(logo.channels[3].max, 255);

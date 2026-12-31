@@ -86,11 +86,28 @@ test('gallery and list share one set of local project links and a KFS demo entry
     assert.match(html, /type="radio"[^>]+value="gallery"/);
     assert.match(html, /type="radio"[^>]+value="list"/);
     assert.equal(html.match(/<article /g)?.length, publishedSlugs.length);
+    assert.equal(html.match(/class="work-art"/g)?.length, publishedSlugs.length);
     for (const slug of publishedSlugs) {
       assert.equal(html.split('href="' + prefix + '/projects/' + slug + '"').length - 1, 1);
     }
     assert.ok(html.includes('href="' + prefix + '/projects/kfs#demo"'));
     assert.doesNotMatch(html, /<iframe|libv86|machine\/disk/);
+  }
+});
+
+test('Cyber Days uses the flag when shared and keeps the credited photo in the article', async () => {
+  const slug = 'journees-cybersecurite-42-perpignan';
+  for (const locale of ['en', 'fr'] as const) {
+    const project = getProjectCaseStudyBySlug(locale, slug)!;
+    const images = buildProjectMetadata(locale, project).openGraph?.images;
+    assert.ok(Array.isArray(images));
+    const image = images[0];
+    assert.ok(typeof image === 'object' && 'url' in image);
+    assert.equal(image.url, '/projects/journees-cyber-42-og.jpg');
+    assert.match(image.alt ?? '', locale === 'en' ? /flag.*42 Perpignan/ : /Drapeau.*42 Perpignan/);
+    const html = renderToStaticMarkup(await ProjectPage({ locale, slug }));
+    assert.match(html, /journees-cyber-42-conference\.jpg/);
+    assert.ok(html.includes(project.coverAlt));
   }
 });
 

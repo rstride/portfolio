@@ -19,6 +19,7 @@ export interface ProjectCaseStudyMeta {
   coverAlt: string;
   coverFit?: 'cover' | 'contain';
   ogImage?: string;
+  ogImageAlt?: string;
   seoTitle?: string;
   seoDescription?: string;
   updated: string;

@@ -9,6 +9,8 @@ externalUrl: "https://fr.linkedin.com/posts/42perpignan_ctf-cybers%C3%A9curit%C3
 externalLabel: "Voir le bilan sur LinkedIn"
 coverImage: "/projects/journees-cyber-42-conference.jpg"
 coverAlt: "Conférence de Cloé F. sur l’apprentissage de la cybersécurité à 42 Perpignan"
+ogImage: "/projects/journees-cyber-42-og.jpg"
+ogImageAlt: "Drapeau turquoise au logo de 42 Perpignan sur une carte topographique stylisée"
 seoTitle: "Journées cybersécurité à 42 Perpignan | Romain Stride"
 seoDescription: "Les 21 et 22 janvier 2026, les premières journées cybersécurité de 42 Perpignan ont réuni des conférenciers et 60 participants à un CTF par équipes."
 updated: "2026-12-31"

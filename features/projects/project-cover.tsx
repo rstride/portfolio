@@ -67,10 +67,31 @@ function Kernel() {
   );
 }
 
+function CyberDays() {
+  return (
+    <>
+      <Light>
+        <g className="art-flow" stroke="#dcfff2">
+          <path pathLength="540" d="M193 488C319 474 388 394 435 311S478 158 556 115Q670 58 832 204" />
+          <path pathLength="540" d="M714 395C885 476 1062 453 1104 311S1155 176 1220 122Q1280 72 1393 85" />
+        </g>
+        <ellipse className="art-signal" cx="714" cy="395" rx="126" ry="36" fill="none" stroke="#acffdd" strokeWidth="3" />
+      </Light>
+      <div className="art-top">
+        <Light>
+          <path className="art-glint" stroke="#f1fffa" pathLength="1100"
+            d="M650 111C740 95 776 21 909 70L947 275C817 226 780 301 695 309Z" />
+        </Light>
+      </div>
+    </>
+  );
+}
+
 const illustrations: Partial<Record<string, () => ReactNode>> = {
   prismasec: PrismaSec,
   prismahunt: PrismaHunt,
   kfs: Kernel,
+  'journees-cybersecurite-42-perpignan': CyberDays,
 };
 
 export function ProjectCover({ project, children }: { project: ProjectCaseStudyMeta; children?: ReactNode }) {

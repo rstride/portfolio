@@ -60,6 +60,23 @@ async function checkPages(browser) {
   assert.equal(errors.length, 0);
 }
 
+async function checkCoverLayers(page, expectedCount) {
+  // The covers must work both as standalone images and as transparent layers.
+  const layers = await page.locator('.work-art, .work-art > div:visible').evaluateAll(nodes => Promise.all(nodes.map(async el => {
+    const image = new Image();
+    image.src = getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)[1];
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0, 108, 50);
+    const pixels = ctx.getImageData(0, 0, 108, 50).data;
+    const painted = pixels.filter((value, i) => i % 4 === 3 && value > 0).length;
+    return el.classList.contains('work-art') ? painted === 5400 : painted > 0 && painted < 5400;
+  })));
+  assert.equal(layers.length, expectedCount);
+  assert(layers.every(Boolean), 'all project layers render with the expected transparency');
+}
+
 async function checkMotion(browser) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
   const errors = [];
@@ -72,20 +89,7 @@ async function checkMotion(browser) {
   await page.locator('.writing-list [data-waiting]').first().waitFor({state:'attached'});
   assert.equal(await toggle.getAttribute('aria-label'), 'Pause animations');
   assert.equal(await orbit.evaluate(el => getComputedStyle(el).animationName), 'orbit');
-  // The covers must work both as standalone images and as transparent layers.
-  const layers = await page.locator('.work-art, .work-art > div').evaluateAll(nodes => Promise.all(nodes.map(async el => {
-    const image = new Image();
-    image.src = getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)[1];
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(image, 0, 0, 108, 50);
-    const pixels = ctx.getImageData(0, 0, 108, 50).data;
-    const painted = pixels.filter((value, i) => i % 4 === 3 && value > 0).length;
-    return el.classList.contains('work-art') ? painted === 5400 : painted > 0 && painted < 5400;
-  })));
-  assert.equal(layers.length, 6);
-  assert(layers.every(Boolean), 'all project layers render with the expected transparency');
+  await checkCoverLayers(page, 6);
   await page.locator('.home-hero').hover({position: {x: 100, y: 100}});
   await page.waitForFunction(() => Number(document.querySelector('.home-hero').style.getPropertyValue('--pointer-x')) < 0);
   await page.evaluate(() => window.scrollTo({top: document.body.scrollHeight, behavior:'instant'}));
@@ -109,6 +113,11 @@ async function checkMotion(browser) {
   assert.equal(await orbit.evaluate(el => getComputedStyle(el).animationName), 'none');
   assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).scrollBehavior), 'auto');
   assert.equal(await page.locator('.home-intro').evaluate(el => getComputedStyle(el).opacity), '1');
+  await page.goto(origin + '/en/projects');
+  // With motion off each card is a single scene except the separate PrismaHunt logo.
+  await checkCoverLayers(page, 5);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await checkCoverLayers(page, 10);
   assert.deepEqual(errors, []);
   await page.close();
   console.log('Project layers, pointer, scroll, keyboard, stored preference and reduced motion passed');

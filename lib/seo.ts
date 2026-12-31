@@ -209,7 +209,7 @@ export function buildProjectMetadata(locale: Locale, project: ProjectCaseStudyMe
     title: project.seoTitle || `${project.title} | ${siteName}`,
     description: project.seoDescription || project.summary,
     image: project.ogImage || defaultOgImage(locale),
-    imageAlt: project.ogImage ? project.coverAlt : profileTitle(locale),
+    imageAlt: project.ogImage ? project.ogImageAlt || project.coverAlt : profileTitle(locale),
   });
 }
 
