@@ -1,0 +1,79 @@
+@keyframes rise-type {
+  from { transform: translateY(110%) rotate(3deg); }
+}
+@keyframes land-dot {
+  0% { opacity: 0; transform: translateY(-.8em) scale(.5); }
+  52% { opacity: 1; transform: scale(1.3, .7); }
+  73% { transform: translateY(-.14em) scale(.92, 1.08); }
+}
+@keyframes status-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px #15955721, 0 0 0 3px #15955700; }
+  22% { box-shadow: 0 0 0 4px #15955721, 0 0 0 4px #15955738; }
+  70% { box-shadow: 0 0 0 3px #15955721, 0 0 0 11px #15955700; }
+}
+@keyframes dial-in {
+  from { transform: scale(.2) rotate(-35deg); }
+}
+@keyframes outline-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes orbit {
+  from { transform: rotate(var(--start)); }
+  to { transform: rotate(calc(var(--start) + 360deg)); }
+}
+@keyframes field-sweep {
+  0%, 68% { transform: translateX(-150%) skewX(-12deg); opacity: 0; }
+  72%, 92% { opacity: .8; }
+  100% { transform: translateX(500%) skewX(-12deg); opacity: 0; }
+}
+@keyframes introduce {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+.portrait-orbit {
+  --start: -35deg;
+  transform-origin: 50% calc(657 / 1210 * 100%);
+  transform: rotate(var(--start));
+}
+.portrait-orbit--outer { --start: 157deg; }
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :root:not([data-motion="off"]) {
+    .work-status::before { animation: status-pulse 2.8s ease-out infinite; }
+    .name-mask > span { animation: rise-type .68s var(--ease-out-quint) backwards; }
+    .name-mask + .name-mask > span { animation-delay: .08s; }
+    .name-dot { transform-origin: 50% 88%; animation: land-dot .56s .36s var(--ease-out-quint) backwards; }
+    .home-role { animation: introduce .52s .17s var(--ease-out-quint) backwards; }
+    .home-intro { animation: introduce .54s .23s var(--ease-out-quint) backwards; }
+    .home-actions a { animation: introduce .55s .3s var(--ease-out-quint) backwards; }
+    .home-actions a + a { animation-delay: .36s; }
+    .home-socials a { animation: introduce .55s .42s var(--ease-out-quint) backwards; }
+    .home-socials a:nth-child(2) { animation-delay: .47s; }
+    .home-socials a:nth-child(3) { animation-delay: .52s; }
+    .home-socials a svg:first-child { transition: transform .35s var(--ease-spring); }
+    .home-socials a:is(:hover, :focus-visible) svg:first-child { transform: translateY(-3px) rotate(-9deg); }
+    .portrait-guides, .portrait-grid {
+      transition: transform .65s var(--ease-out-quint);
+      transform: translate(calc(var(--pointer-x, 0) * 1%), calc(var(--pointer-y, 0) * .75%));
+    }
+    .portrait-grid {
+      transform: translate(calc(var(--pointer-x, 0) * -5%), calc(var(--pointer-y, 0) * -4%));
+    }
+    .portrait-field { animation: dial-in .84s var(--ease-out-quint) backwards; }
+    .portrait-photo { animation: introduce .8s .13s var(--ease-out-quint) backwards; }
+    .portrait-outline {
+      stroke-dasharray: 1;
+      animation: outline-draw 1.2s .18s var(--ease-out-quint) backwards;
+    }
+    .portrait-ticks {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: dial-in 1.25s var(--ease-out-quint) backwards;
+    }
+    .portrait-axis { transform-box: fill-box; transform-origin: center; animation: draw-rule .9s var(--ease-out-quint); }
+    .portrait-orbit { animation: orbit 19s linear infinite; }
+    .portrait-orbit--outer { animation: orbit 32s linear infinite reverse; }
+    .portrait-signal { animation: field-sweep 7s -4.5s ease-in-out infinite; }
+  }
+}

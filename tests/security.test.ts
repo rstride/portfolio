@@ -35,3 +35,23 @@ test('web manifest exposes branded standalone icons', () => {
   assert.equal(value.background_color, value.theme_color);
   assert.deepEqual(value.icons?.map(({ src }) => src), ['/icon-192.png', '/icon-512.png']);
 });
+
+test('only the KFS document can be embedded and use the local WebAssembly emulator', async () => {
+  const { default: config } = await import('../next.config');
+  const rules = await config.headers?.() ?? [];
+  const overrides = (path: string) => new Map(
+    rules.filter(({ source }) => source === path).flatMap(({ headers }) => headers.map(({ key, value }) => [key, value] as const)),
+  );
+  for (const slug of ['/projects/kfs', '/en/projects/kfs']) {
+    assert.match(overrides(slug).get('Content-Security-Policy-Report-Only') ?? '', /frame-src 'self'/);
+  }
+  const demo = overrides('/demos/kfs/index.html');
+  assert.equal(demo.get('X-Frame-Options'), 'SAMEORIGIN');
+  const policy = demo.get('Content-Security-Policy') ?? '';
+  assert.match(policy, /frame-ancestors 'self'/);
+  assert.match(policy, /script-src 'self' 'wasm-unsafe-eval'/);
+  assert.match(policy, /worker-src blob:/);
+  assert.doesNotMatch(policy, /'unsafe-eval'/);
+  assert.match(contentSecurityPolicy, /frame-src 'none'/);
+  assert.doesNotMatch(contentSecurityPolicy, /wasm-unsafe-eval|blob:/);
+});

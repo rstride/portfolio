@@ -1,5 +1,5 @@
 import type {NextConfig} from 'next';
-import { securityHeaders } from './lib/security-headers';
+import { kfsArticlePolicy, kfsDemoPolicy, securityHeaders } from './lib/security-headers';
 
 const nextConfig: NextConfig = {
   experimental: { useTypeScriptCli: true },
@@ -17,6 +17,19 @@ const nextConfig: NextConfig = {
       {
         source: '/(.*)',
         headers: securityHeaders,
+      },
+      ...['/projects/kfs', '/en/projects/kfs'].map((source) => ({
+        source,
+        headers: [{ key: 'Content-Security-Policy-Report-Only', value: kfsArticlePolicy }],
+      })),
+      {
+        source: '/demos/kfs/index.html',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Content-Security-Policy-Report-Only', value: kfsDemoPolicy },
+          { key: 'Content-Security-Policy', value: kfsDemoPolicy },
+          { key: 'X-Robots-Tag', value: 'noindex' },
+        ],
       },
     ];
   },

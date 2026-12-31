@@ -1,64 +1,47 @@
 ---
 title: "KFS — Kernel From Scratch"
-order: 2
-summary: "J’ai construit un noyau x86 en Rust et assembleur en six étapes. Des tests sous QEMU vérifient que les fichiers persistent après redémarrage."
-role: "Développeur noyau · École 42"
-period: "École 42 · KFS 1–6"
+order: 3
+summary: "KFS X est un noyau x86 32 bits en Rust et en assembleur. Son shell Unix permet d’enchaîner des commandes et de manipuler des fichiers sur un disque ext2."
+role: "Développement du noyau et tests d’intégration"
+period: "École 42 · KFS 1–X"
 tags: ["X86", "RUST", "ASSEMBLY", "MEMORY MANAGEMENT", "EXT2", "QEMU"]
 externalUrl: "https://github.com/rstride/kfs"
 externalLabel: "Voir le code sur GitHub"
-coverImage: "/projects/kfs-kernel.webp"
-coverFit: "contain"
-coverAlt: "Illustration de l’architecture KFS : démarrage, noyau Rust, processus utilisateurs isolés et stockage ext2"
-ogImage: "/projects/kfs-og.png"
-seoTitle: "KFS : un noyau x86 en Rust à l’École 42 | Romain Stride"
-seoDescription: "J’ai construit un noyau x86 en Rust et assembleur en six étapes. Des tests sous QEMU vérifient que les fichiers persistent après redémarrage."
-updated: "2026-12-23"
+coverImage: "/demos/kfs/preview.png"
+coverAlt: "Terminal de KFS X et exemples de commandes dans le navigateur"
+ogImage: "/projects/kfs-og-fr.png"
+seoTitle: "KFS — Un noyau x86 32 bits en Rust | Romain Stride"
+seoDescription: "Lancez KFS X dans votre navigateur. Ce noyau x86 en Rust et en assembleur propose un shell Unix, des processus isolés et un système de fichiers ext2."
+updated: "2026-12-31"
 published: true
 ---
 
-## Le défi
+## Du démarrage au shell
 
-De quoi une application dépend-elle avant d’exécuter sa première instruction ? KFS explore cette question en construisant les fondations du système : démarrage, gestion mémoire, interruptions, isolation des processus et accès au disque.
+KFS est un noyau pédagogique de type Unix issu du cursus **Kernel From Scratch** de l’École 42. Chacune des dix étapes du projet peut être compilée séparément. Le noyau fonctionne sans système d’exploitation hôte ni bibliothèque standard.
 
-Réalisé dans le cadre du cursus **Kernel From Scratch** de l’École 42, ce noyau pédagogique de type Unix cible l’architecture x86 32 bits. Rust porte la logique du noyau, tandis que l’assembleur gère l’amorçage et les transitions du processeur. L’ensemble fonctionne sans environnement d’exécution hôte ni bibliothèque standard.
+GRUB charge le noyau via Multiboot. L’assembleur prend en charge le démarrage et les changements de mode du processeur. Le noyau en **Rust** assure ensuite l’affichage du texte à l’écran, la gestion des interruptions du clavier et l’exécution du shell interactif.
 
-## Mon travail
+## La démo de KFS X
 
-Mon travail couvre six étapes compilables indépendamment, qui relient les mécanismes matériels à des services noyau progressivement plus complets :
+La démo démarre la dernière version du noyau sur un PC virtuel doté de **32 Mio de mémoire vive**. L’émulateur v86 fonctionne en local dans le navigateur grâce à WebAssembly. Le shell, les commandes et le système de fichiers s’exécutent dans KFS.
 
-1. **Démarrage et affichage :** point d’entrée Multiboot, script de liaison, chargement par GRUB et sortie texte VGA.
-2. **Segmentation et interaction :** Global Descriptor Table, saisie clavier et shell interactif.
-3. **Mémoire :** pagination de 4 Kio, allocateurs physiques et virtuels, tas Rust et diagnostic des fautes.
-4. **Interruptions :** Interrupt Descriptor Table, configuration PIC/PIT, IRQ clavier et callbacks noyau différés.
-5. **Processus :** exécution en ring 3, espaces d’adressage privés, préemption par timer, fork/wait/exit, signaux et paires de sockets locales.
-6. **Persistance :** accès disque PCI IDE, ext2 en lecture et écriture, commandes de fichiers et répertoires de travail propres aux processus.
+Le premier terminal lance **dash**, un shell Unix lié à la bibliothèque musl. Les deux autres donnent accès aux consoles du noyau. Les fichiers restent disponibles quand on change de terminal, car tous les trois partagent la même machine virtuelle. Une réinitialisation remet le disque dans son état initial.
 
-## Mémoire et frontières de privilèges
+## Mémoire et processus
 
-La pagination sépare les pages utilisateurs de la mémoire noyau réservée au superviseur. Chaque processus utilisateur possède son espace d’adressage et sa pile noyau. Le changement de processus restaure un contexte processeur sauvegardé et sélectionne le répertoire de pages correspondant.
+KFS gère la mémoire par pages de 4 Kio. Chaque processus dispose de son propre espace d’adressage et de sa propre pile noyau. Les programmes s’exécutent en mode utilisateur. Le noyau vérifie toute la plage d’adresses d’un tampon avant d’y accéder.
 
-L’interface des processus vérifie les pointeurs utilisateurs et les plages complètes des buffers avant d’y accéder. Fork copie les pages utilisateurs ; la terminaison et la récupération des processus libèrent leurs ressources. Un échec d’allocation doit être annulé sans fuite de pages ni processus partiellement construit.
+Une interruption périodique permet à l’ordonnanceur de passer d’un processus à l’autre. Les programmes peuvent créer des processus fils avec `fork`, attendre leur fin, échanger des signaux et communiquer par des paires de sockets locales.
 
-Rust aide à structurer ces règles de propriété. Les accès mémoire bruts, les entrées-sorties sur les ports et les transitions du processeur demandent toujours un raisonnement explicite au niveau matériel.
+## Stockage persistant
 
-## De la mémoire aux fichiers persistants
+Un pilote PCI IDE donne accès à un système de fichiers **ext2** en lecture et en écriture. Le shell permet de manipuler des fichiers et des répertoires, de créer des liens physiques ou symboliques et de gérer les permissions. Chaque processus dispose de son propre répertoire de travail.
 
-La sixième étape relie un pilote PCI IDE à une implémentation d’ext2. Fichiers, répertoires, liens physiques, liens symboliques et permissions deviennent accessibles depuis le shell, avec conservation des données entre les démarrages.
+Le système vérifie les pointeurs de blocs et les entrées de répertoire avant de les utiliser. Les écritures sont synchrones et suivies d’un vidage du cache disque. Comme ext2 ne dispose pas de journal, une coupure pendant l’écriture de plusieurs blocs peut laisser les métadonnées dans un état incohérent.
 
-Les mutations préparent les blocs modifiés avant leur écriture synchrone et la vidange du cache disque. L’implémentation contrôle la géométrie du volume, les entrées de répertoire et les pointeurs de blocs avant utilisation. Ext2 n’est pas journalisé ici : une interruption pendant une écriture de plusieurs blocs peut encore laisser des métadonnées incohérentes.
+## Tests sous QEMU
 
-## Tester le noyau en exécution
+Le test de persistance démarre KFS sous **QEMU**, écrit des fichiers sur une image disque, puis redémarre le noyau pour les relire. Le système hôte vérifie aussi l’image avec `e2fsck` et `debugfs`.
 
-Le dépôt contient des tests d’intégration qui démarrent le véritable noyau sous **QEMU**. Ils exercent l’épuisement mémoire et l’annulation des allocations, les fautes matérielles, la préemption, les contrôles de privilèges, les signaux et les opérations sur les fichiers.
-
-Les vérifications du système de fichiers inspectent aussi les images écrites par le noyau avec `e2fsck` et `debugfs`, puis redémarrent pour vérifier la persistance. La [documentation de cette étape](https://github.com/rstride/kfs/blob/main/kfs_6/README.md) décrit les contrôles et les commandes de compilation.
-
-## Ce que ce projet démontre
-
-- Comprendre les mécanismes qui permettent l’exécution et l’isolation des applications.
-- Relier les abstractions Rust aux contraintes matérielles et aux interfaces assembleur.
-- Raisonner sur la propriété des ressources, leur libération et les chemins d’échec entre sous-systèmes.
-- Rendre le comportement bas niveau observable grâce aux diagnostics et aux tests d’intégration exécutables.
-
-KFS est un noyau pédagogique au périmètre volontairement limité. Le [dépôt source](https://github.com/rstride/kfs) documente chaque étape, ses interfaces et ses limites actuelles.
+D’autres tests d’intégration couvrent l’épuisement de la mémoire, les fautes matérielles, l’ordonnancement, les privilèges et les signaux. La [documentation de KFS X](https://github.com/rstride/kfs/blob/main/kfs_x/README.md#verification) détaille les commandes de compilation et les tests.

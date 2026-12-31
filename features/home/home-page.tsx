@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Mail } from 'lucide-react';
 
+import { ProjectCover } from '@/features/projects/project-cover';
 import { StructuredData } from '@/components/structured-data';
 import { profile } from '@/lib/profile';
 import { typeName } from '@/lib/article-types';
@@ -12,8 +13,10 @@ import { Portrait } from './portrait';
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = homeContent[locale];
+  const [first, last] = profile.name.split(' ');
   const path = (route: string) => localizedPath(locale, route);
-  const projects = getProjectCaseStudies(locale);
+  const projects = getProjectCaseStudies(locale).filter((project) => project.featured);
+  const projectLabels: Partial<Record<string, string>> = t.projectLabels;
   const posts = getBlogPosts(locale);
   const selectedPosts = [
     ...posts.filter((post) => post.featured),
@@ -28,12 +31,12 @@ export function HomePage({ locale }: { locale: Locale }) {
       <StructuredData data={personJsonLd(locale)} />
       <section className="home-hero page-frame" aria-labelledby="home-title">
         <p className="work-status">{t.status}</p>
-        <h1 id="home-title">{profile.name}<span aria-hidden="true">.</span></h1>
+        <h1 id="home-title">
+          <span className="name-mask"><span>{first}</span></span>{' '}
+          <span className="name-mask"><span>{last}<span className="name-dot" aria-hidden="true">.</span></span></span>
+        </h1>
         <p className="home-role">{profile[locale].role}</p>
-        <p className="home-intro">
-          {t.intro}<Link href={path('/projects/prismasec')}>PrismaSec</Link>{t.product}
-          <Link href={path('/projects/kfs')}>{t.kernel}</Link>.
-        </p>
+        <p className="home-intro">{t.intro}</p>
         <div className="home-actions">
           <a href="#projects" className="cta-primary">
             {t.viewProjects}<ArrowDown size={18} aria-hidden />
@@ -66,24 +69,21 @@ export function HomePage({ locale }: { locale: Locale }) {
           <Link href={path('/projects')} className="cta-text">{t.allProjects}<ArrowRight size={17} aria-hidden /></Link>
         </div>
         <div className="selected-work">
-          {projects.map(({ slug, title, summary, tags }) => {
-            if (slug !== 'prismasec' && slug !== 'kfs') return null;
-            return (
-              <article key={slug}>
-                <Link href={path('/projects/' + slug)} className="work-link">
-                  <div className={'work-cover work-cover--' + slug}>
-                    <h3>{slug === 'kfs' ? <>KFS{' '}<span>Kernel From Scratch</span></> : title}</h3>
-                    <span className="work-topic">{t.projectLabels[slug]}</span>
-                    <ArrowUpRight size={22} aria-hidden />
-                  </div>
-                  <p>{summary}</p>
-                  <ul className="project-tags">
-                    {tags.slice(0, 4).map((tag) => <li key={tag}>{tag}</li>)}
-                  </ul>
-                </Link>
-              </article>
-            );
-          })}
+          {projects.map((project) => (
+            <article key={project.slug}>
+              <Link href={path('/projects/' + project.slug)} className="work-link">
+                <ProjectCover project={project}>
+                  <h3>{project.slug === 'kfs' ? <>KFS{' '}<span>Kernel From Scratch</span></> : project.title}</h3>
+                  <span className="work-topic">{projectLabels[project.slug] ?? project.tags[0]}</span>
+                  <ArrowUpRight size={22} aria-hidden />
+                </ProjectCover>
+                <p>{project.summary}</p>
+                <ul className="project-tags">
+                  {project.tags.slice(0, 4).map((tag) => <li key={tag}>{tag}</li>)}
+                </ul>
+              </Link>
+            </article>
+          ))}
         </div>
       </section>
 

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 
 import nextConfig from '../next.config';
@@ -11,10 +13,12 @@ import { profile } from '@/lib/profile';
 import { buildProjectMetadata, defaultOgImage } from '@/lib/seo';
 import { generateMetadata as frenchMetadata, generateStaticParams as frenchParams } from '@/app/(fr)/projects/[slug]/page';
 import { generateMetadata as englishMetadata, generateStaticParams as englishParams } from '@/app/(en)/en/projects/[slug]/page';
+import { ProjectsPage } from '@/features/projects/projects-page';
 import { ProjectPage } from '@/features/projects/project-page';
+import { projectsContent } from '@/features/projects/projects-content';
 
 const isNotFound = (error: unknown) => error instanceof Error && 'digest' in error && error.digest === 'NEXT_HTTP_ERROR_FALLBACK;404';
-const publishedSlugs = ['prismasec', 'kfs', 'journees-cybersecurite-42-perpignan'];
+const publishedSlugs = ['prismasec', 'prismahunt', 'kfs', 'journees-cybersecurite-42-perpignan'];
 
 test('published projects have matching localized slugs and static pages', () => {
   const french = getProjectCaseStudies('fr');
@@ -31,6 +35,104 @@ test('project lookup rejects missing and unsafe slugs', () => {
   assert.equal(getProjectCaseStudyBySlug('fr', 'missing'), null);
   assert.equal(getProjectCaseStudyBySlug('fr', '../prismasec'), null);
   assert.ok(getProjectCaseStudyBySlug('fr', 'prismasec'));
+});
+
+test('project summaries and headings describe the work without first-person claims', () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const firstPerson = locale === 'fr'
+      ? /\b(?:je|moi|mon|ma|mes)\b|\bj[’']/i
+      : /\b(?:I|my)\b(?!\/)/i;
+    assert.doesNotMatch(projectsContent[locale].intro, firstPerson);
+    for (const slug of publishedSlugs) {
+      const project = getProjectCaseStudyBySlug(locale, slug);
+      assert.ok(project);
+      const headings = project.content.match(/^## .+$/gm) ?? [];
+      for (const copy of [project.summary, project.seoDescription, ...headings]) {
+        assert.doesNotMatch(copy ?? '', firstPerson, `${locale}/${slug}`);
+      }
+    }
+  }
+});
+
+test('PrismaHunt credits the solo project in both languages and keeps its source private', () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const project = getProjectCaseStudyBySlug(locale, 'prismahunt');
+    assert.ok(project);
+    assert.equal(project.title, 'PrismaHunt');
+    assert.equal(project.role, locale === 'en' ? 'Creator and sole developer' : 'Créateur et seul développeur');
+    assert.match(project.summary, locale === 'en' ? /penetration testing/ : /tests d’intrusion/);
+    assert.match(project.summary, /bug bounty/);
+    assert.equal(project.externalUrl, undefined);
+    assert.doesNotMatch(project.content, /github\.com/i);
+  }
+});
+
+test('KFS covers the interactive system, ten milestones and the QEMU storage tests', () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const kernel = getProjectCaseStudyBySlug(locale, 'kfs');
+    assert.ok(kernel);
+    assert.match(kernel.summary, /ext2/);
+    assert.match(kernel.summary, /KFS X/);
+    assert.match(kernel.content, locale === 'fr' ? /dix étapes/ : /ten milestones/);
+    assert.match(kernel.content, /WebAssembly/);
+    assert.match(kernel.content, /QEMU/);
+  }
+});
+
+test('gallery and list share one set of local project links and a KFS demo entry', () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const prefix = locale === 'en' ? '/en' : '';
+    const html = renderToStaticMarkup(ProjectsPage({ locale }));
+    assert.match(html, /type="radio"[^>]+value="gallery"/);
+    assert.match(html, /type="radio"[^>]+value="list"/);
+    assert.equal(html.match(/<article /g)?.length, publishedSlugs.length);
+    assert.equal(html.match(/class="work-art"/g)?.length, publishedSlugs.length);
+    for (const slug of publishedSlugs) {
+      assert.equal(html.split('href="' + prefix + '/projects/' + slug + '"').length - 1, 1);
+    }
+    assert.ok(html.includes('href="' + prefix + '/projects/kfs#demo"'));
+    assert.doesNotMatch(html, /<iframe|libv86|machine\/disk/);
+  }
+});
+
+test('Cyber Days uses the flag when shared and keeps the credited photo in the article', async () => {
+  const slug = 'journees-cybersecurite-42-perpignan';
+  for (const locale of ['en', 'fr'] as const) {
+    const project = getProjectCaseStudyBySlug(locale, slug)!;
+    const images = buildProjectMetadata(locale, project).openGraph?.images;
+    assert.ok(Array.isArray(images));
+    const image = images[0];
+    assert.ok(typeof image === 'object' && 'url' in image);
+    assert.equal(image.url, '/projects/journees-cyber-42-og.jpg');
+    assert.match(image.alt ?? '', locale === 'en' ? /flag.*42 Perpignan/ : /Drapeau.*42 Perpignan/);
+    const html = renderToStaticMarkup(await ProjectPage({ locale, slug }));
+    assert.match(html, /journees-cyber-42-conference\.jpg/);
+    assert.ok(html.includes(project.coverAlt));
+  }
+});
+
+test('the KFS article has a preview and loads no emulator until requested', async () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const html = renderToStaticMarkup(await ProjectPage({ locale, slug: 'kfs' }));
+    assert.match(html, /id="demo"/);
+    assert.match(html, /preview\.png/);
+    assert.match(html, locale === 'en' ? /Run demo/ : /Lancer la démo/);
+    assert.match(html, /github\.com\/rstride\/kfs/);
+    assert.doesNotMatch(html, /<iframe|libv86|machine\/disk/);
+  }
+});
+
+test('packaged KFS disk and kernel match their boot manifest', () => {
+  const root = path.join('public', 'demos', 'kfs');
+  const boot = JSON.parse(fs.readFileSync(path.join(root, 'machine/boot.json'), 'utf8'));
+  for (const name of ['kernel', 'disk']) {
+    const data = gunzipSync(fs.readFileSync(path.join(root, 'machine', name + '.gz')));
+    assert.equal(data.byteLength, boot[name].size);
+    assert.equal(createHash('sha256').update(data).digest('hex'), boot[name].sha256);
+  }
+  for (const file of ['libv86.js', 'v86.wasm.gz', 'v86-fallback.wasm.gz']) {
+    assert.ok(fs.statSync(path.join(root, 'vendor', file)).size > 0);
+  }
 });
 
 test('unknown projects resolve to 404 in both locales', async () => {
@@ -66,7 +168,7 @@ test('sitemap includes project index and case study with bilingual alternates', 
   const entries = sitemap();
   for (const prefix of ['', '/en']) {
     assert.ok(entries.some((entry) => entry.url === `https://rstride.fr${prefix}/projects`));
-    for (const [slug, updated] of [['journees-cybersecurite-42-perpignan', '2026-12-23'], ['kfs', '2026-12-23'], ['prismasec', '2026-12-23']]) {
+    for (const { slug, updated } of getProjectCaseStudies(prefix ? 'en' : 'fr')) {
       const entry = entries.find((item) => item.url === `https://rstride.fr${prefix}/projects/${slug}`);
       assert.ok(entry);
       assert.equal(entry.alternates?.languages?.fr, `https://rstride.fr/projects/${slug}`);

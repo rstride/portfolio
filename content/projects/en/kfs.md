@@ -1,64 +1,47 @@
 ---
 title: "KFS — Kernel From Scratch"
-order: 2
-summary: "I built an x86 kernel in Rust and assembly across six milestones. QEMU tests check that files survive a reboot."
-role: "Kernel developer · École 42"
-period: "École 42 · KFS 1–6"
+order: 3
+summary: "A 32-bit x86 kernel in Rust and assembly. KFS X runs a Unix shell, supports pipes and stores files on a writable ext2 disk."
+role: "Kernel development and integration testing"
+period: "École 42 · KFS 1–X"
 tags: ["X86", "RUST", "ASSEMBLY", "MEMORY MANAGEMENT", "EXT2", "QEMU"]
 externalUrl: "https://github.com/rstride/kfs"
 externalLabel: "View source on GitHub"
-coverImage: "/projects/kfs-kernel.webp"
-coverFit: "contain"
-coverAlt: "KFS architecture illustration: boot, Rust kernel, isolated user processes, and ext2 storage"
+coverImage: "/demos/kfs/preview.png"
+coverAlt: "The KFS X terminal and example commands running in a browser"
 ogImage: "/projects/kfs-og.png"
-seoTitle: "KFS: Rust x86 Kernel From Scratch | Romain Stride"
-seoDescription: "I built an x86 kernel in Rust and assembly across six milestones. QEMU tests check that files survive a reboot."
-updated: "2026-12-23"
+seoTitle: "KFS — A Rust Kernel for 32-bit x86 | Romain Stride"
+seoDescription: "Boot KFS X in your browser. This x86 kernel in Rust and assembly runs a Unix shell with pipes, isolated processes and an ext2 filesystem."
+updated: "2026-12-31"
 published: true
 ---
 
-## The challenge
+## From boot to shell
 
-What does an application depend on before its first instruction can run? KFS explores that question by building the underlying system: boot code, memory management, interrupts, process isolation, and disk access.
+KFS is a Unix-like teaching kernel from the **Kernel From Scratch** curriculum at École 42. Each of its ten milestones can be built independently. The kernel runs without a host operating system or a standard library.
 
-Developed as part of École 42’s **Kernel From Scratch** curriculum, this educational Unix-like kernel targets 32-bit x86. Rust implements the kernel logic, while assembly handles bootstrapping and CPU transitions. It runs without a host runtime or standard library.
+GRUB loads the kernel through Multiboot. Assembly handles the initial startup and CPU transitions. Once the **Rust** kernel takes over, it can display text on a VGA screen, respond to keyboard interrupts and run an interactive shell.
 
-## My work
+## The KFS X demo
 
-My work spans six independently buildable milestones, connecting low-level hardware mechanisms to increasingly useful kernel services:
+The browser demo boots the final kernel on a virtual PC with **32 MiB of RAM**. The emulator, v86, runs locally using WebAssembly. The shell, commands and filesystem all run inside KFS.
 
-1. **Boot and output:** a Multiboot entry point, custom linker script, GRUB loading, and VGA text output.
-2. **Segmentation and interaction:** a Global Descriptor Table, keyboard input, and an interactive shell.
-3. **Memory:** 4 KiB paging, physical and virtual allocators, Rust heap support, and fault diagnostics.
-4. **Interrupts:** an Interrupt Descriptor Table, PIC/PIT configuration, keyboard IRQs, and deferred kernel callbacks.
-5. **Processes:** ring-3 execution, private address spaces, timer preemption, fork/wait/exit, signals, and local socket pairs.
-6. **Persistence:** PCI IDE disk access, writable ext2, filesystem commands, and independent process working directories.
+The first terminal runs **dash**, a Unix shell linked with musl. The other two open kernel consoles. All three share the same virtual machine, so files stay available when switching terminals. A reset starts a new session with a clean copy of the disk.
 
-## Memory and privilege boundaries
+## Memory and processes
 
-Paging separates user mappings from supervisor-only kernel memory. Each user process owns its address space and kernel stack. Switching processes restores a saved CPU frame and selects the corresponding page directory.
+KFS manages memory in 4 KiB pages. Each process has its own address space and kernel stack. User programs run with restricted privileges, and the kernel checks the full range of each buffer before accessing it.
 
-The process interface validates user pointers and complete buffer ranges before accessing them. Fork copies user mappings; exit and reaping reclaim their resources. Failed allocations must unwind without leaking frames or leaving partially constructed processes.
+A timer lets the scheduler switch between processes. Programs can create child processes with `fork`, wait for them to exit, exchange signals and communicate through local socket pairs.
 
-Rust helps structure these ownership rules, while raw memory access, port I/O, and CPU state transitions still require explicit low-level reasoning.
+## Files that survive a reboot
 
-## From volatile state to persistent files
+A PCI IDE driver connects the kernel to a writable **ext2** filesystem. The shell can work with files, directories, hard links, symbolic links and permissions. Each process has its own working directory.
 
-The sixth milestone connects a PCI IDE driver to an ext2 implementation. Files, directories, hard links, symbolic links, and permissions become accessible through the shell, with data retained across boots.
+The filesystem checks block pointers and directory entries before use. It writes changes synchronously and flushes the disk cache. Because ext2 has no journal, a power loss during a write to several blocks can leave the metadata inconsistent.
 
-Filesystem mutations stage changed blocks before synchronous writes and a drive flush. The implementation checks filesystem geometry, directory records, and block pointers before use. Ext2 has no journal here, so interrupted multi-block writes can still leave inconsistent metadata.
+## Testing in QEMU
 
-## Testing the running kernel
+The storage test boots KFS in **QEMU**, writes files to a disk image and reboots the kernel to read them back. The host also checks the image with `e2fsck` and `debugfs`.
 
-The repository includes integration tests that boot the actual kernel under **QEMU**. They exercise memory exhaustion and rollback, hardware faults, process preemption, privilege checks, signals, and filesystem operations.
-
-Filesystem checks also inspect guest-written images with host tools such as `e2fsck` and `debugfs`, then boot again to verify persistence. The [milestone documentation](https://github.com/rstride/kfs/blob/main/kfs_6/README.md) describes the checks and build commands.
-
-## What this project demonstrates
-
-- Understanding the mechanisms behind application execution and isolation.
-- Connecting Rust abstractions to hardware constraints and assembly interfaces.
-- Reasoning about ownership, cleanup, and failure paths across kernel subsystems.
-- Making low-level behavior observable through diagnostics and executable integration tests.
-
-KFS is an educational kernel with a deliberately bounded feature set. The [source repository](https://github.com/rstride/kfs) documents each milestone, its interfaces, and its current limits.
+Other integration tests cover memory exhaustion, hardware faults, scheduling, privilege checks and signals. The [KFS X documentation](https://github.com/rstride/kfs/blob/main/kfs_x/README.md#verification) lists the build commands and tests.

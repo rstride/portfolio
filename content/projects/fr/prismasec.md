@@ -1,83 +1,40 @@
 ---
 title: "PrismaSec"
 order: 1
-summary: "J’ai conçu et lancé PrismaSec pour aider les équipes à prioriser les failles, suivre les corrections et vérifier leur efficacité."
+summary: "Chaque signalement indique les services touchés, la personne chargée de corriger la faille et le résultat du dernier test."
 role: "Fondateur, CEO & Lead Engineer"
 period: "2025 — aujourd’hui"
 tags: ["CTEM", "NEXT.JS", "RUST", "KUBERNETES", "SECURITY ENGINEERING"]
 externalUrl: "https://prismasec.fr"
 externalLabel: "Voir PrismaSec"
 coverImage: "/projects/prismasec-product.webp"
-coverAlt: "Visualisation publique PrismaSec représentant une surface d’attaque et ses contrôles de sécurité"
+coverAlt: "Vue des services exposés et de leurs contrôles de sécurité dans PrismaSec"
 ogImage: "/projects/prismasec-og.png"
-seoTitle: "PrismaSec : étude de cas CTEM | Romain Stride"
-seoDescription: "J’ai conçu et lancé PrismaSec pour aider les équipes à prioriser les failles, suivre les corrections et vérifier leur efficacité."
-updated: "2026-12-23"
+seoTitle: "PrismaSec — Suivi des vulnérabilités et vérification des correctifs | Romain Stride"
+seoDescription: "PrismaSec aide les équipes à classer les vulnérabilités de leurs domaines, applications et API par priorité et à vérifier les correctifs déployés."
+updated: "2026-12-31"
 featured: true
 published: true
 ---
 
-## Le problème
+## Priorité des correctifs
 
-Les équipes exposent des domaines, applications et API sans toujours disposer d’une lecture continue de ce qui est réellement exploitable. Les outils produisent souvent des signaux fragmentés : inventaire d’un côté, vulnérabilités de l’autre, puis des rapports difficiles à relier au travail de remédiation.
+PrismaSec tient à jour un inventaire des **domaines, applications et API**. Chaque signalement est associé au service concerné. La plateforme classe les failles selon le degré d’exposition du service, la facilité d’exploitation et les conséquences possibles.
 
-PrismaSec a été conçu pour réunir cette chaîne dans un même flux, sans confondre visibilité et autorisation de tester.
+L’inventaire et les priorités évoluent avec les services. C’est le principe de la gestion continue de l’exposition aux menaces, ou *Continuous Threat Exposure Management* (CTEM).
 
-Le sigle CTEM (*Continuous Threat Exposure Management*) désigne la gestion continue de l’exposition aux menaces.
+## Du signalement à la vérification
 
-## Mon rôle
+Chaque rapport regroupe les éléments de preuve, le nom de la personne responsable et la prochaine étape. Après le déploiement d’un correctif, le résultat du nouveau test apparaît à côté du constat initial. L’équipe peut ainsi repérer les correctifs qui restent à vérifier.
 
-En tant que **fondateur, CEO et lead engineer**, j’ai porté la direction produit, l’architecture applicative et les contrôles de sécurité qui encadrent les opérations techniques. Mon travail couvre l’expérience client, les frontières entre services, l’orchestration CTEM, la livraison GitOps et la validation avant mise en production.
+## Périmètre et autorisations
 
-## Un flux conçu autour de l’autorisation
+Avant toute évaluation, PrismaSec vérifie que l’organisation contrôle le service concerné. Elle doit ensuite préciser le périmètre et autoriser les tests. Les droits d’accès et les données sont propres à chaque organisation. Les opérations sensibles font l’objet de contrôles supplémentaires.
 
-1. Un actif public est ajouté et son contrôle est vérifié.
-2. Le périmètre et le consentement aux tests actifs sont explicités.
-3. Les évaluations autorisées alimentent une vue unifiée de la surface d’attaque.
-4. Les constats sont priorisés selon l’exposition, l’exploitabilité et l’impact.
-5. La remédiation, les preuves et les retests restent reliés au même contexte.
-6. Les rapports rendent les décisions compréhensibles aux équipes techniques et aux responsables.
+## Architecture de la plateforme
 
-Cette séquence réduit le risque qu’une capacité offensive soit déclenchée sur un actif non vérifié ou hors périmètre.
+![Application, moteur de traitement et bases de données de PrismaSec](/projects/prismasec-architecture.svg)
 
-![Architecture publique et volontairement simplifiée de PrismaSec](/projects/prismasec-architecture.svg)
+L’application web repose sur **Next.js** et **PostgreSQL** pour la gestion des comptes, des organisations, des abonnements et des API. Un service authentifié relie l’application à un moteur en **Rust** qui harmonise les résultats. **SurrealDB** conserve les données d’exposition.
 
-## Architecture cloisonnée
-
-La plateforme sépare l’expérience client et les données métier du moteur CTEM :
-
-- **Next.js et PostgreSQL** portent l’interface, l’authentification, la gestion des organisations, les abonnements et les API applicatives.
-- Une **frontière de service authentifiée** contrôle les appels vers le moteur CTEM.
-- Un service **Rust** orchestre les cycles, les workers et la normalisation des résultats.
-- **SurrealDB** conserve les entités propres au domaine d’exposition et aux scans.
-- **Kubernetes et GitOps** rendent les changements de production déclaratifs, vérifiables et réversibles.
-- La supervision et les portes de validation accompagnent les déploiements et les opérations sensibles.
-
-Le diagramme reste volontairement général : il présente les responsabilités et les flux, pas les détails opérationnels ou les mécanismes internes des scanners.
-
-## Décisions structurantes
-
-### Vérifier avant d’évaluer
-
-La découverte d’un actif ne suffit pas à autoriser une action active. La vérification de propriété, le consentement explicite et les contrôles d’arrêt font partie du produit, pas d’une procédure externe.
-
-### Isoler les organisations
-
-Les autorisations et les accès aux données sont évalués dans le contexte de l’organisation. Les opérations sensibles demandent des contrôles supplémentaires, et les frontières de service évitent qu’une route applicative contourne le modèle d’accès.
-
-### Relier constats et remédiation
-
-Un constat utile doit être reproductible, priorisé et suivi jusqu’au retest. L’interface privilégie donc les chemins d’attaque, les preuves, les propriétaires et les prochaines actions plutôt qu’une simple accumulation d’alertes.
-
-### Traiter la livraison comme un contrôle de sécurité
-
-Les changements de production passent par une source GitOps, des images immuables, des validations de migration, des tests de contrat et des scénarios de restauration. La capacité à revenir en arrière fait partie de la conception du service.
-
-## Ce que ce projet démontre
-
-- Traduire des capacités offensives en un produit utilisable et encadré.
-- Concevoir des frontières entre identité, données métier et orchestration technique.
-- Construire une expérience qui relie exposition, décision, correction et preuve.
-- Faire évoluer un système complet sans sacrifier la traçabilité de production.
-
-PrismaSec est consultable publiquement ; cette étude de cas n’expose ni données client, ni détails d’infrastructure sensibles, ni métriques commerciales non vérifiées.
+Les déploiements s’appuient sur **Kubernetes** et **GitOps**. Les contrôles avant mise en production portent sur les migrations de données, les contrats entre services et la restauration en cas d’échec.

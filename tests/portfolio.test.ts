@@ -83,11 +83,29 @@ test('favicon frames and install icons have native sizes and a legible mark', as
 });
 
 test('project illustrations render at the expected aspect ratio', async () => {
-  for (const project of ['prismasec', 'kfs']) {
+  for (const project of ['prismasec', 'prismahunt', 'kfs', 'journees-cyber-42']) {
     const { info } = await sharp(`public/projects/${project}-cover.svg`)
-      .resize(540).png().toBuffer({ resolveWithObject: true });
+      .resize(780).png().toBuffer({ resolveWithObject: true });
     assert.equal(info.height, 250);
   }
+});
+
+test('custom project share images have the advertised dimensions', async () => {
+  for (const locale of locales) {
+    for (const project of getProjectCaseStudies(locale)) {
+      if (!project.ogImage) continue;
+      const { width, height } = await sharp('public' + project.ogImage).metadata();
+      assert.deepEqual([width, height], [1200, 630], project.ogImage);
+    }
+  }
+});
+
+test('PrismaHunt has a transparent logo and a custom share image', async () => {
+  const project = getProjectCaseStudies('en').find(({ slug }) => slug === 'prismahunt');
+  assert.ok(project?.ogImage);
+  const logo = await sharp('public/projects/prismahunt.webp').stats();
+  assert.ok(!logo.isOpaque);
+  assert.equal(logo.channels[3].max, 255);
 });
 
 test('both homepages share a localized, renderable PNG', async () => {
@@ -121,6 +139,26 @@ test('both homepages share a localized, renderable PNG', async () => {
 });
 
 for (const locale of locales) {
+  test(`${locale} homepage introduces the engineer and keeps featured projects in their section`, () => {
+    const home = renderToStaticMarkup(createElement(HomePage, { locale }));
+    const hero = home.match(/<section class="home-hero [\s\S]*?<\/section>/)?.[0];
+    assert.ok(hero);
+    const intro = hero.match(/<p class="home-intro">(.+?)<\/p>/)?.[1];
+    assert.ok(intro);
+    assert.match(intro, locale === 'fr' ? /Je .+sécurité/ : /I .+security/);
+    assert.doesNotMatch(hero, /PrismaSec|PrismaHunt/i);
+    assert.doesNotMatch(intro, /kernel|noyau|KFS|\b42\b|full[ -]?stack/i);
+    assert.doesNotMatch(pageSeo.home[locale].description, /PrismaSec|PrismaHunt/i);
+    const section = home.match(/<section [^>]*id="projects"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(section);
+    for (const slug of ['prismasec', 'prismahunt']) {
+      assert.ok(section.includes(localizedPath(locale, '/projects/' + slug)));
+    }
+    const cards = [...section.matchAll(/<h3>([^<]+)<\/h3>/g)].map((match) => match[1]);
+    assert.deepEqual(cards, ['PrismaSec', 'PrismaHunt']);
+    assert.doesNotMatch(home, /\/projects\/kfs|Kernel From Scratch|\bKFS\b/);
+  });
+
   test(`${locale} homepage features published projects and links to the blog`, () => {
     const html = renderToStaticMarkup(createElement(HomePage, { locale }));
     const projects = getProjectCaseStudies(locale);
@@ -133,9 +171,10 @@ for (const locale of locales) {
     assert.ok(hrefs.includes('#projects'));
     assert.ok(linksTo('/projects'));
     assert.ok(linksTo('/blog'));
-    for (const slug of ['prismasec', 'kfs']) {
-      assert.ok(projects.some((project) => project.slug === slug));
-      assert.ok(linksTo('/projects/' + slug));
+    const featured = projects.filter((project) => project.featured);
+    assert.deepEqual(featured.map(({ slug }) => slug), ['prismasec', 'prismahunt']);
+    for (const { slug, featured } of projects) {
+      assert.equal(linksTo('/projects/' + slug), Boolean(featured));
     }
     const featuredPosts = posts.filter((post) => linksTo('/blog/' + post.slug));
     assert.equal(featuredPosts.length, Math.min(3, posts.length));

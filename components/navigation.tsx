@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { normalizeContactSource, contactTopic } from '@/features/contact/schema';
 import { ArrowUpRight, Globe, Menu, X } from 'lucide-react';
+import { MotionToggle } from './motion/motion-toggle';
 import { BlogAlternates, type BlogSlugIndex } from '@/lib/blog-alternates';
 
 function Wordmark({ english, onClick }: { english: boolean; onClick?: () => void }) {
   return (
     <Link
       href={english ? '/en' : '/'}
-      aria-label={english ? 'Romain Stride · Home' : 'Romain Stride · Accueil'}
+      aria-label={english ? 'RS. Home of Romain Stride' : 'RS. Accueil de Romain Stride'}
       className="wordmark"
       onClick={onClick}
     >
@@ -174,6 +175,7 @@ export function Navigation({ publishedBlogSlugs }: { publishedBlogSlugs: BlogSlu
           <Wordmark english={isEnglish} />
           <div className="nav-links">{menuLinks}</div>
           <div className="nav-actions">
+            <MotionToggle english={isEnglish} />
             {languageButton}
             {contact}
             <button
@@ -189,6 +191,9 @@ export function Navigation({ publishedBlogSlugs }: { publishedBlogSlugs: BlogSlu
             </button>
           </div>
         </div>
+        {/^\/(?:en\/)?(?:blog|projects)\/[^/]+$/.test(pathname) && (
+          <span key={pathname} className="reading-progress" aria-hidden="true" />
+        )}
       </nav>
 
       {isMobileMenuOpen && (

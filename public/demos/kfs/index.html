@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="description" content="Boot KFS X in your browser. Try a Rust kernel, a Unix shell, and a writable ext2 disk on an emulated 32-bit PC.">
+  <title>Kernel From Scratch · rstride</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="vendor/ibm-plex-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/libv86.js"></script>
+  <script defer src="machine.js"></script>
+  <script defer src="controls.js"></script>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12z"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.7 7.4M3 4v7h7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="keyboard-icon" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.3m3.3 0H9m3 0h.3m3.1 0h.3M19 9h.3M5 12h.3m3.3 0H9m3 0h.3m3.1 0h.3m3.3 0h.3M8 15h8"/></symbol>
+  </svg>
+
+  <div class="page">
+    <header>
+      <div class="identity"><img width="34" height="34" src="mark.svg" alt="">rstride <span>/</span> <b>KFS X</b></div>
+      <nav aria-label="Project">
+        <button id="about">How it works</button>
+        <a href="https://github.com/rstride/kfs/tree/c0d29e7cddc3b59e1a0447d8ae07e8649911845e" target="_blank" rel="noopener">View source <svg><use href="#external"/></svg></a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>Kernel From Scratch<span>.</span></h1>
+          <p>A 32-bit Unix-like kernel built in Rust and x86 assembly. Try it in your browser.</p>
+        </div>
+        <div class="hardware"><span>i386</span><span>32 MiB RAM</span><span>ext2</span></div>
+      </div>
+
+      <div class="bench">
+        <section class="machine" aria-label="KFS X virtual machine">
+          <div class="toolbar">
+            <div class="terminals" role="group" aria-label="Virtual terminals">
+              <button data-tty="0" aria-pressed="true" disabled><kbd>F1</kbd> Shell</button>
+              <button data-tty="1" aria-pressed="false" disabled><kbd>F2</kbd> Kernel</button>
+              <button data-tty="2" aria-pressed="false" disabled><kbd>F3</kbd> TTY 3</button>
+            </div>
+            <div class="controls">
+              <button class="icon" id="restart" title="Reset machine" aria-label="Reset machine"><svg><use href="#reset-icon"/></svg></button>
+              <button class="icon" id="fullscreen" title="Expand terminal" aria-label="Expand terminal"><svg><use href="#expand"/></svg></button>
+            </div>
+          </div>
+          <div class="display">
+            <div class="viewport">
+              <pre id="terminal" role="log" aria-label="Terminal output" aria-live="off"></pre>
+              <textarea aria-label="Type a command in KFS" id="input" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" rows="1" disabled></textarea>
+              <div id="startup" role="status"><span>Booting KFS X</span><i></i></div>
+            </div>
+          </div>
+          <div class="status">
+            <div class="clock"><i></i><span id="state">Booting</span><span id="uptime">00:00:00</span></div>
+            <div class="controls">
+              <button id="interrupt" title="Interrupt foreground job" disabled>Ctrl C</button>
+              <button id="eof" title="Send end of file" disabled>Ctrl D</button>
+              <button id="layout" title="Switch keyboard layout (F4)" disabled><svg><use href="#keyboard-icon"/></svg><span>US</span></button>
+            </div>
+          </div>
+        </section>
+
+        <aside>
+          <h2>Try a command</h2>
+          <p>Click to run, or type in the terminal.</p>
+          <div id="examples"></div>
+          <p id="feedback" role="status"></p>
+        </aside>
+      </div>
+    </main>
+    <footer>
+      <span>Each session starts with a fresh disk. Reset to discard your changes.</span>
+      <a href="https://github.com/rstride/kfs/tree/c0d29e7cddc3b59e1a0447d8ae07e8649911845e/kfs_x#run-the-demo" target="_blank" rel="noopener">Run in QEMU <svg><use href="#external"/></svg></a>
+    </footer>
+  </div>
+
+  <dialog id="details" aria-labelledby="detail-heading">
+    <form method="dialog"><button class="icon" aria-label="Close"><svg><use href="#close"/></svg></button></form>
+    <h2 id="detail-heading">Inside KFS X</h2>
+    <p>KFS spans ten milestones at 42, starting with a bootloader entry point and VGA text. This page boots the final kernel on a virtual i386 PC using v86 and WebAssembly.</p>
+    <h3>F1 &nbsp;·&nbsp; Guest shell</h3>
+    <p>Dash and musl run in user mode. Commands such as <code>ps</code> read live kernel state. Files you create on the ext2 disk stay available until you reset or leave the page.</p>
+    <h3>F2 and F3 &nbsp;·&nbsp; Kernel consoles</h3>
+    <p>Run <code>mem</code> to inspect memory or <code>lsmod</code> to see registered modules. Type <code>help</code> for commands. Use the up and down arrows to scroll.</p>
+    <div class="links"><a target="_blank" rel="noopener" href="https://github.com/rstride/kfs/tree/c0d29e7cddc3b59e1a0447d8ae07e8649911845e/kfs_x">Read the implementation <svg><use href="#external"/></svg></a><a href="credits.html" target="_blank" rel="noopener">Credits and licenses</a></div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="reset-heading">
+    <h2 id="reset-heading">Reset the machine?</h2>
+    <p>This will stop running programs and discard files from this session.</p>
+    <form method="dialog"><button value="cancel" autofocus>Cancel</button><button class="primary" value="reset">Reset KFS</button></form>
+  </dialog>
+  <noscript>Enable JavaScript and WebAssembly to boot KFS X, or use the QEMU demo in the project repository.</noscript>
+</body>
+</html>

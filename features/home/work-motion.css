@@ -1,0 +1,145 @@
+@keyframes trace-current {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -540; }
+}
+@keyframes rim-light {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1100; }
+}
+@keyframes assemble-part {
+  from { opacity: 0; translate: 0 var(--arrival, -22%); }
+  70% { translate: 0 1.4%; }
+}
+@keyframes float-layer {
+  50% { translate: 0 var(--drift, -1.6%); }
+}
+@keyframes eye-glint {
+  0%, 100% { opacity: 0; scale: .35; }
+  36% { opacity: .9; scale: 1; }
+}
+@keyframes signal-ring {
+  from { opacity: .9; transform: scale(.38); }
+  to { opacity: 0; transform: scale(1.6); }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :root:not([data-motion="off"]) {
+    .work-cover {
+      transition: transform .48s var(--ease-out-quint), box-shadow .4s;
+    }
+    .work-cover::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at calc(50% + 50% * var(--pointer-x, 0)) calc(50% + 50% * var(--pointer-y, 0)), #fff2, transparent 56%);
+      opacity: 0;
+      transition: opacity .32s;
+    }
+    .work-link:is(:hover, :focus-within) .work-cover {
+      transform: perspective(1050px) translateY(-5px) rotateY(calc(5deg * var(--pointer-x, 0))) rotateX(calc(-5deg * var(--pointer-y, 0)));
+      box-shadow: 0 18px 34px -18px #12265370;
+    }
+    .work-link:is(:hover, :focus-within) .work-cover::after { opacity: 1; }
+    .work-cover h3, .work-cover > .lucide { transition: transform .45s var(--ease-spring); }
+    .work-link:is(:hover, :focus-within) .work-cover > .lucide { transform: translate(4px, -4px); }
+    .work-link:is(:hover, :focus-within) .work-cover h3 { transform: translateX(4px); }
+    .work-art > * { display: block; }
+    .work-cover--prismasec {
+      .work-art { background-image: url('/projects/prismasec-cover.svg#background'); }
+      .art-bottom { background-image: url('/projects/prismasec-cover.svg#bottom'); }
+      .art-middle { background-image: url('/projects/prismasec-cover.svg#center'); }
+      .art-top { background-image: url('/projects/prismasec-cover.svg#top'); }
+    }
+    .work-cover--kfs {
+      .work-art { background-image: url('/projects/kfs-cover.svg#background'); }
+      .art-top { background-image: url('/projects/kfs-cover.svg#top'); }
+    }
+    .work-cover--journees-cybersecurite-42-perpignan {
+      .work-art { background-image: url('/projects/journees-cyber-42-cover.svg#background'); }
+      .art-top {
+        background-image: url('/projects/journees-cyber-42-cover.svg#top');
+        /* Pivot around the foot of the flagpole, fixed at (714, 395). */
+        transform-origin: calc(714 / 1560 * 100%) 79%;
+        animation-name: assemble-part;
+      }
+      .art-signal {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: signal-ring 3s ease-out infinite;
+      }
+    }
+    article:not([data-outside]) .work-art svg { will-change: transform; }
+    .art-flow { opacity: .9; stroke-width: 4; stroke-linecap: round; }
+    .art-flow path {
+      stroke-dasharray: 26 514;
+      animation: trace-current 2.8s linear infinite;
+    }
+    .art-flow path:nth-child(even) { animation-delay: -1.2s; }
+    .art-flow path:nth-child(n+3) { animation-direction: reverse; }
+    .art-glint {
+      opacity: .85;
+      stroke-width: 4;
+      stroke-dasharray: 80 1020;
+      animation: rim-light 4s linear infinite;
+    }
+    .work-cover--kfs .art-glint { animation-delay: -1s; animation-direction: reverse; }
+    .art-top, .art-bottom {
+      transition: transform .64s var(--ease-spring);
+      animation: assemble-part .85s .22s var(--ease-out-quint) backwards, float-layer 5s 1.1s ease-in-out infinite;
+    }
+    [data-waiting] :is(.art-top, .art-bottom) { animation: none; }
+    .art-bottom { --arrival: 16%; --drift: 1.6%; }
+    .work-cover--prismahunt .art-top {
+      --arrival: 12%;
+      --drift: -2.5%;
+      animation-delay: .32s, 1.2s;
+    }
+    .work-cover--prismahunt .art-flow path { animation-duration: 4.2s; }
+    .work-cover--kfs .art-top { --drift: -.8%; animation-delay: .34s, 1.2s; }
+    .work-link:is(:hover, :focus-within) .art-top { transform: translateY(-4.6%); }
+    .work-link:is(:hover, :focus-within) .art-bottom { transform: translateY(4%); }
+    .work-link:is(:hover, :focus-within) .work-cover--prismahunt .art-top {
+      transform: translate(2%, -1%) rotate(-5deg) scale(1.07);
+      &::after {
+        content: '';
+        position: absolute;
+        /* Centre the brief reflection on the lynx's eye. */
+        inset: 34% 15% 38% 41%;
+        background:
+          radial-gradient(closest-side, white, transparent) center / 100% 6% no-repeat,
+          radial-gradient(closest-side, white, transparent) center / 4% 100% no-repeat,
+          radial-gradient(closest-side, #fffadd, #ffd33d66 28%, transparent);
+        animation: eye-glint .75s .14s ease-out both;
+      }
+    }
+    .work-link:is(:hover, :focus-within) .work-cover--kfs .art-top { transform: translate(1%, -3%); }
+    .work-link:is(:hover, :focus-within) .work-cover--journees-cybersecurite-42-perpignan .art-top {
+      transform: rotate(-5deg);
+    }
+    .writing-list a {
+      position: relative;
+      isolation: isolate;
+      transition: color .2s;
+    }
+    .writing-list a::before {
+      content: '';
+      position: absolute;
+      inset: 3px -.65rem;
+      border-radius: .65rem;
+      background: #eaf0ff;
+      z-index: -1;
+      transform-origin: left center;
+      transform: scaleX(0);
+      opacity: 0;
+      transition: opacity .24s, transform .38s var(--ease-out-quint);
+    }
+    .writing-list a:is(:hover, :focus-visible)::before { transform: scaleX(1); opacity: 1; }
+    .writing-list svg { transition: transform .42s var(--ease-spring); }
+    .writing-list a:is(:hover, :focus-visible) svg { transform: rotate(-15deg) translateX(3px); }
+    @media (min-width: 48rem) {
+      .writing-list h3 { transition: translate .36s var(--ease-out-quint); }
+      .writing-list a:is(:hover, :focus-visible) h3 { translate: .5rem; }
+    }
+  }
+}

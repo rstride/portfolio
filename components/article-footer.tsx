@@ -18,7 +18,7 @@ export function ArticleFooter({ locale }: { locale: Locale }) {
           {t.hiring}<ArrowUpRight size={17} aria-hidden />
         </Link>
         <Link className="cta-text" href={localizedPath(locale, '/projects')}>
-          {fr ? 'Mes projets' : 'My projects'}
+          {fr ? 'Tous les projets' : 'All projects'}
         </Link>
       </div>
     </footer>

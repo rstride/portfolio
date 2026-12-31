@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="500" viewBox="0 0 1080 500">
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="500" viewBox="0 0 1560 500">
+  <!-- Named fragments show individual layers. The default view is the complete cover. -->
+  <style>
+    #background:target ~ g:not(#backdrop, #socket),
+    #top:target ~ g:not(#die) { display: none; }
+  </style>
+  <g id="background"/><g id="top"/>
   <defs>
-    <radialGradient id="board" cx="73%" cy="48%" r="65%">
+    <radialGradient id="board" cx="50%" cy="48%" r="65%">
       <stop stop-color="#7e3e1f"/>
       <stop offset=".48" stop-color="#34241f"/>
       <stop offset="1" stop-color="#131419"/>
@@ -14,8 +20,8 @@
       <stop stop-color="#454952"/><stop offset=".44" stop-color="#23252d"/>
       <stop offset=".8" stop-color="#131419"/><stop offset="1" stop-color="#37353b"/>
     </linearGradient>
-    <linearGradient id="mask"><stop stop-color="white" stop-opacity="0"/><stop offset=".55" stop-color="white"/></linearGradient>
-    <mask id="crop"><path d="M0 0h1080v500H0z" fill="url(#mask)"/></mask>
+    <linearGradient id="mask" gradientUnits="userSpaceOnUse" x2="1080"><stop stop-color="white" stop-opacity="0"/><stop offset=".55" stop-color="white"/></linearGradient>
+    <mask id="crop"><path d="M0 0h1560v500H0z" fill="url(#mask)"/></mask>
     <pattern id="pads" width="55" height="55" patternUnits="userSpaceOnUse">
       <circle r="2" cx="25" cy="25" fill="#ffc48c" fill-opacity=".29"/>
     </pattern>
@@ -33,26 +39,32 @@
     </g>
     <filter id="halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
   </defs>
-  <path d="M0 0h1080v500H0z" fill="url(#board)"/>
-  <g mask="url(#crop)">
-    <g transform="translate(780 272) scale(1 .78) rotate(-35)">
-      <path d="M-600-700h1200v1400H-600z" fill="url(#pads)"/>
-      <use href="#traces"/><use href="#traces" transform="rotate(90)"/>
-      <use href="#traces" transform="rotate(180)"/><use href="#traces" transform="rotate(270)"/>
-      <rect x="-177" y="-177" width="354" height="354" rx="14" fill="#ee6b17" opacity=".6" filter="url(#halo)"/>
-      <use href="#contacts"/><use href="#contacts" transform="rotate(90)"/>
-      <use href="#contacts" transform="rotate(180)"/><use href="#contacts" transform="rotate(270)"/>
-      <rect x="-163" y="-163" width="326" height="326" rx="11" fill="#121013" stroke="#fcba6b" stroke-width="3"/>
-      <rect x="-149" y="-176" width="326" height="326" rx="11" fill="url(#silicon)" stroke="url(#copper)" stroke-width="4"/>
-      <rect x="-138" y="-165" width="304" height="304" rx="6" fill="none" stroke="#8a8e9a" stroke-width="2"/>
-      <rect x="-117" y="-144" width="262" height="262" rx="9" fill="#0b090f" stroke="#6f6562" stroke-width="2"/>
-      <rect x="-110" y="-152" width="262" height="262" rx="9" fill="url(#silicon)" stroke="url(#copper)" stroke-width="2"/>
-      <path d="M-86-111v-16h16M111 85h16V69M-86 69v16h16M111-127h16v16" fill="none" stroke="#ffac59" stroke-width="4"/>
-      <g fill="none" stroke="#ffb774" stroke-width="9" stroke-linecap="square" stroke-linejoin="round">
-        <path d="m-54-48 38 47m0-47-38 47M10-61h28l6 6v16l-7 7H11l-7-7v-16zm0 29-8 7v17l8 7h28l8-7v-17l-8-7M109-60H79l-9 10v40l9 9h23l8-8v-15l-8-8H71"/>
+  <g id="backdrop">
+    <path d="M0 0h1560v500H0z" fill="url(#board)"/>
+    <g mask="url(#crop)">
+      <g transform="translate(780 272) scale(1 .78) rotate(-35)">
+        <path d="M-600-700h1200v1400H-600z" fill="url(#pads)"/>
+        <use href="#traces"/><use href="#traces" transform="rotate(90)"/>
+        <use href="#traces" transform="rotate(180)"/><use href="#traces" transform="rotate(270)"/>
+        <rect x="-177" y="-177" width="354" height="354" rx="14" fill="#ee6b17" opacity=".6" filter="url(#halo)"/>
+        <use href="#contacts"/><use href="#contacts" transform="rotate(90)"/>
+        <use href="#contacts" transform="rotate(180)"/><use href="#contacts" transform="rotate(270)"/>
+        <rect x="-163" y="-163" width="326" height="326" rx="11" fill="#121013" stroke="#fcba6b" stroke-width="3"/>
       </g>
-      <path d="M-44 34H98" stroke="#a9abb6" stroke-dasharray="3 5 2 3 7 6 2 4" stroke-width="19"/>
-      <circle cx="-131" cy="121" r="5" fill="#ff9d42"/>
     </g>
+  </g>
+  <g id="socket" transform="translate(780 272) scale(1 .78) rotate(-35)">
+    <rect x="-149" y="-176" width="326" height="326" rx="11" fill="url(#silicon)" stroke="url(#copper)" stroke-width="4"/>
+    <rect x="-138" y="-165" width="304" height="304" rx="6" fill="none" stroke="#8a8e9a" stroke-width="2"/>
+    <rect x="-117" y="-144" width="262" height="262" rx="9" fill="#0b090f" stroke="#6f6562" stroke-width="2"/>
+  </g>
+  <g id="die" transform="translate(780 272) scale(1 .78) rotate(-35)">
+    <rect x="-110" y="-152" width="262" height="262" rx="9" fill="url(#silicon)" stroke="url(#copper)" stroke-width="2"/>
+    <path d="M-86-111v-16h16M111 85h16V69M-86 69v16h16M111-127h16v16" fill="none" stroke="#ffac59" stroke-width="4"/>
+    <g fill="none" stroke="#ffb774" stroke-width="9" stroke-linecap="square" stroke-linejoin="round">
+      <path d="m-54-48 38 47m0-47-38 47M10-61h28l6 6v16l-7 7H11l-7-7v-16zm0 29-8 7v17l8 7h28l8-7v-17l-8-7M109-60H79l-9 10v40l9 9h23l8-8v-15l-8-8H71"/>
+    </g>
+    <path d="M-44 34H98" stroke="#a9abb6" stroke-dasharray="3 5 2 3 7 6 2 4" stroke-width="19"/>
+    <circle cx="-131" cy="121" r="5" fill="#ff9d42"/>
   </g>
 </svg>

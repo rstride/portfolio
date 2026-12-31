@@ -37,6 +37,9 @@ export default function PrivacyPage() {
           <p>
             This site does not use intrusive advertising tracking or behavioral analysis cookies. Only technical cookies strictly necessary for the proper functioning of the site may be deposited.
           </p>
+          <p className="mt-4">
+            Your browser uses local storage to remember whether you paused animations on this device.
+          </p>
         </section>
 
         <section>

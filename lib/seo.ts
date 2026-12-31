@@ -27,27 +27,27 @@ export const pageSeo = {
     fr: {
       title: profileTitle('fr'),
       description:
-        'Découvrez mon travail sur PrismaSec, mon noyau x86 en Rust et mes recherches en sécurité des API. Parlons d’un poste en ingénierie logicielle ou en cybersécurité.',
+        'Romain Stride, ingénieur logiciel. Projets en Rust, Go et TypeScript et articles sur le développement backend et la sécurité des applications.',
       path: '/',
     },
     en: {
       title: profileTitle('en'),
       description:
-        'Explore my work on PrismaSec, my x86 kernel in Rust and my API security research. Get in touch about a software engineering or cybersecurity role.',
+        'Romain Stride is a software engineer working on backend services and security tools. Explore projects in Rust, Go and TypeScript and articles on API security.',
       path: '/',
     },
   },
   projects: {
     fr: {
       title: 'Projets logiciels et cybersécurité | Romain Stride',
-      description: 'Découvrez PrismaSec, les journées cybersécurité de 42 Perpignan et KFS, mon noyau x86 en Rust : développement, transmission et ingénierie sécurité.',
+      description: 'Découvrez PrismaSec, le framework de pentest et de bug bounty PrismaHunt, le noyau KFS et les journées cybersécurité de 42 Perpignan.',
       path: '/projects',
       image: '/projects/prismasec-og.png',
       imageAlt: 'PrismaSec : développement et ingénierie sécurité',
     },
     en: {
       title: 'Software Engineering & Cybersecurity Projects | Romain Stride',
-      description: 'Explore PrismaSec, the 42 Perpignan Cybersecurity Days, and KFS, my Rust x86 kernel: software development, knowledge sharing, and security engineering.',
+      description: 'Explore PrismaSec, the PrismaHunt pentesting and bug bounty framework, the KFS kernel and the Cybersecurity Days at 42 Perpignan.',
       path: '/projects',
       image: '/projects/prismasec-og.png',
       imageAlt: 'PrismaSec: development and security engineering',
@@ -209,7 +209,7 @@ export function buildProjectMetadata(locale: Locale, project: ProjectCaseStudyMe
     title: project.seoTitle || `${project.title} | ${siteName}`,
     description: project.seoDescription || project.summary,
     image: project.ogImage || defaultOgImage(locale),
-    imageAlt: project.ogImage ? project.coverAlt : profileTitle(locale),
+    imageAlt: project.ogImage ? project.ogImageAlt || project.coverAlt : profileTitle(locale),
   });
 }
 
