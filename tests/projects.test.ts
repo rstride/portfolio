@@ -12,6 +12,7 @@ import { buildProjectMetadata, defaultOgImage } from '@/lib/seo';
 import { generateMetadata as frenchMetadata, generateStaticParams as frenchParams } from '@/app/(fr)/projects/[slug]/page';
 import { generateMetadata as englishMetadata, generateStaticParams as englishParams } from '@/app/(en)/en/projects/[slug]/page';
 import { ProjectPage } from '@/features/projects/project-page';
+import { projectsContent } from '@/features/projects/projects-content';
 
 const isNotFound = (error: unknown) => error instanceof Error && 'digest' in error && error.digest === 'NEXT_HTTP_ERROR_FALLBACK;404';
 const publishedSlugs = ['prismasec', 'prismahunt', 'kfs', 'journees-cybersecurite-42-perpignan'];
@@ -31,6 +32,23 @@ test('project lookup rejects missing and unsafe slugs', () => {
   assert.equal(getProjectCaseStudyBySlug('fr', 'missing'), null);
   assert.equal(getProjectCaseStudyBySlug('fr', '../prismasec'), null);
   assert.ok(getProjectCaseStudyBySlug('fr', 'prismasec'));
+});
+
+test('project summaries and headings describe the work without first-person claims', () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const firstPerson = locale === 'fr'
+      ? /\b(?:je|moi|mon|ma|mes)\b|\bj[’']/i
+      : /\b(?:I|my)\b(?!\/)/i;
+    assert.doesNotMatch(projectsContent[locale].intro, firstPerson);
+    for (const slug of publishedSlugs) {
+      const project = getProjectCaseStudyBySlug(locale, slug);
+      assert.ok(project);
+      const headings = project.content.match(/^## .+$/gm) ?? [];
+      for (const copy of [project.summary, project.seoDescription, ...headings]) {
+        assert.doesNotMatch(copy ?? '', firstPerson, `${locale}/${slug}`);
+      }
+    }
+  }
 });
 
 test('PrismaHunt credits the solo project in both languages and keeps its source private', () => {

@@ -530,12 +530,11 @@ button:disabled, [aria-disabled='true'] {
 .project-card-image img { transition: transform 250ms ease; }
 .project-card-image:hover img { transform: scale(1.025); }
 .project-card-body { min-width: 0; padding: clamp(1.5rem, 3vw, 2.5rem); }
-.project-card :is(h2, h3) { margin-top: 0.6rem; font-family: var(--font-headline); font-size: clamp(1.7rem, 3vw, 2.2rem); line-height: 1.12; font-weight: 600; letter-spacing: -0.04em; }
+.project-card :is(h2, h3) { margin-top: 0.6rem; font-family: var(--font-headline); font-size: clamp(1.7rem, 3vw, 2.2rem); line-height: 1.12; font-weight: 600; letter-spacing: -0.04em; text-wrap: balance; }
 .project-card :is(h2, h3) a:hover { color: var(--color-secondary); }
 .project-card-body > p { margin-top: 0.8rem; color: var(--color-on-surface-variant); font-size: 1rem; line-height: 1.75; }
-.project-role { margin-top: 1.25rem; }
-.project-role dt, .project-facts dt { color: var(--color-on-surface-variant); font-family: var(--font-mono); font-size: .75rem; letter-spacing: 0.1em; text-transform: uppercase; }
-.project-role dd, .project-facts dd { margin-top: 0.4rem; font-size: 0.9rem; line-height: 1.6; }
+.project-facts dt { color: var(--color-on-surface-variant); font-family: var(--font-mono); font-size: .75rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.project-facts dd { margin-top: 0.4rem; font-size: 0.9rem; line-height: 1.6; }
 .project-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
 .project-tags li { max-width: 100%; padding: 0.35rem 0.55rem; border: 1px solid color-mix(in srgb, var(--color-outline-variant) 70%, transparent); color: var(--color-on-surface-variant); font-family: var(--font-mono); font-size: .75rem; line-height: 1.5; overflow-wrap: anywhere; }
 .project-card-actions { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 1.25rem; }
@@ -553,7 +552,7 @@ button:disabled, [aria-disabled='true'] {
 .project-contents a { display: inline-flex; min-height: 44px; align-items: center; color: var(--color-on-surface-variant); font-size: 0.85rem; }
 .project-contents a:hover { color: var(--color-primary); }
 .project-prose { min-width: 0; max-width: 52rem; }
-.project-prose h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); text-transform: none; letter-spacing: -0.025em; line-height: 1.25; }
+.project-prose h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); text-transform: none; letter-spacing: -0.025em; line-height: 1.25; text-wrap: balance; }
 .project-prose h3 { text-transform: none; line-height: 1.3; }
 .project-prose > h2:first-child { margin-top: 0; }
 .project-prose img { width: 100%; height: auto; }

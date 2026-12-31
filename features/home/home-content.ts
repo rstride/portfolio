@@ -4,9 +4,9 @@ export const homeContent = {
   fr: {
     status: 'À l’écoute d’opportunités',
     portraitAlt: 'Portrait de Romain Stride',
-    intro: 'J’ai fondé ',
-    product: ' et j’en dirige le développement. Je conçois ses API et son moteur en Rust pour aider les équipes de sécurité à décider quelles failles corriger en priorité.',
-    viewProjects: 'Voir mes projets',
+    prismaSecIntro: 'aide les équipes de sécurité à choisir les failles à corriger en priorité.',
+    prismaHuntIntro: 'réunit les outils de pentest et de bug bounty dans un même espace de travail.',
+    viewProjects: 'Voir les projets',
     projects: 'Projets sélectionnés',
     allProjects: 'Tous les projets',
     projectLabels: { prismasec: 'Sécurité applicative', prismahunt: 'Pentest · Bug bounty', kfs: 'Système · x86' },
@@ -16,8 +16,8 @@ export const homeContent = {
   en: {
     status: 'Open to work',
     portraitAlt: 'Portrait of Romain Stride',
-    intro: 'I’m the founder and lead engineer at ',
-    product: '. I build the APIs and Rust engine that help security teams decide what to fix first.',
+    prismaSecIntro: 'helps security teams decide which vulnerabilities to fix first.',
+    prismaHuntIntro: 'brings pentesting and bug bounty tools into one workspace.',
     viewProjects: 'View projects',
     projects: 'Selected projects',
     allProjects: 'All projects',

@@ -8,19 +8,19 @@ import { projectsContent } from './projects-content';
 export function ProjectCard({ project, locale, headingLevel = 'h3' }: { project: ProjectCaseStudyMeta; locale: Locale; headingLevel?: 'h2' | 'h3' }) {
   const t = projectsContent[locale];
   const href = localizedPath(locale, `/projects/${project.slug}`);
+  const detailsLabel = `${t.details} — ${project.title}`;
   const Heading = headingLevel;
   return (
     <article className="project-card">
-      <Link href={href} className="project-card-image" aria-label={`${project.title} — ${t.caseStudy}`}>
+      <Link href={href} className="project-card-image" aria-label={detailsLabel}>
         <Image src={project.coverImage} alt={project.coverAlt} fill sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1439px) 50vw, 680px" className={project.coverFit === 'contain' ? 'object-contain' : 'object-cover'} />
       </Link>
       <div className="project-card-body">
         {project.period && <span className="home-kicker">{project.period}</span>}
         <Heading><Link href={href}>{project.title}</Link></Heading><p>{project.summary}</p>
-        <dl className="project-role"><dt>{t.role}</dt><dd>{project.role}</dd></dl>
         <ul className="project-tags" aria-label={t.technologies}>{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
         <div className="project-card-actions">
-          <Link href={href} className="portfolio-evidence">{t.caseStudy}<ArrowRight className="size-4" aria-hidden="true" /></Link>
+          <Link href={href} className="portfolio-evidence" aria-label={detailsLabel}>{t.details}<ArrowRight className="size-4" aria-hidden="true" /></Link>
           {project.externalUrl && <a href={project.externalUrl} target="_blank" rel="noopener noreferrer" className="portfolio-evidence project-product-link">{project.externalLabel ?? t.product}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
         </div>
       </div>

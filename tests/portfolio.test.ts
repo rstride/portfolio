@@ -131,13 +131,15 @@ test('both homepages share a localized, renderable PNG', async () => {
 });
 
 for (const locale of locales) {
-  test(`${locale} introduction leads with PrismaSec and the showcase features just the two Prisma projects`, () => {
+  test(`${locale} introduction links to both featured projects and describes their purpose`, () => {
     const home = renderToStaticMarkup(createElement(HomePage, { locale }));
     const intro = home.match(/<p class="home-intro">(.+?)<\/p>/)?.[1];
     assert.ok(intro);
-    assert.ok(intro.includes(localizedPath(locale, '/projects/prismasec')));
-    assert.match(intro, locale === 'fr' ? /fondé/ : /founder/);
-    assert.match(intro, /Rust/);
+    for (const slug of ['prismasec', 'prismahunt']) {
+      assert.ok(intro.includes(localizedPath(locale, '/projects/' + slug)));
+    }
+    assert.match(intro, locale === 'fr' ? /failles/ : /vulnerabilities/);
+    assert.match(intro, /bug bounty/);
     assert.doesNotMatch(intro, /kernel|noyau|KFS|\b42\b|full[ -]?stack/i);
     const section = home.match(/<section [^>]*id="projects"[\s\S]*?<\/section>/)?.[0];
     assert.ok(section);

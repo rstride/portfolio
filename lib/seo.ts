@@ -27,13 +27,13 @@ export const pageSeo = {
     fr: {
       title: profileTitle('fr'),
       description:
-        'Romain Stride, ingénieur logiciel et fondateur de PrismaSec. Découvrez mes projets en Rust, mes choix d’architecture et mes articles sur la sécurité des API.',
+        'Portfolio de Romain Stride, ingénieur logiciel. Découvrez PrismaSec et PrismaHunt ainsi que des articles sur l’architecture logicielle et la sécurité des API.',
       path: '/',
     },
     en: {
       title: profileTitle('en'),
       description:
-        'Romain Stride, software engineer and founder of PrismaSec. Explore my work in Rust, software architecture and API security, or get in touch about a role.',
+        'Romain Stride’s software engineering portfolio features PrismaSec, PrismaHunt and articles on software architecture and API security.',
       path: '/',
     },
   },

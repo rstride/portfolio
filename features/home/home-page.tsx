@@ -37,7 +37,8 @@ export function HomePage({ locale }: { locale: Locale }) {
         </h1>
         <p className="home-role">{profile[locale].role}</p>
         <p className="home-intro">
-          {t.intro}<Link href={path('/projects/prismasec')}>PrismaSec</Link>{t.product}
+          <Link href={path('/projects/prismasec')}>PrismaSec</Link> {t.prismaSecIntro}{' '}
+          <Link href={path('/projects/prismahunt')}>PrismaHunt</Link> {t.prismaHuntIntro}
         </p>
         <div className="home-actions">
           <a href="#projects" className="cta-primary">

@@ -136,10 +136,12 @@ async function journeys(browser, prefix) {
   await page.locator('.work-link[href$="/projects/prismahunt"]').click();
   await page.waitForURL(origin + prefix + '/projects/prismahunt');
   assert.equal(await page.locator('.project-header h1').innerText(), 'PrismaHunt');
+  assert.equal(await page.locator('.project-facts dt').first().textContent(), prefix ? 'Role' : 'Rôle');
   await page.locator('.project-cover img').evaluate(image => image.decode());
   await page.locator('.project-back').click();
   await page.waitForURL(origin + prefix + '/projects');
   assert.equal(await page.locator('.project-card').count(), 4);
+  assert.equal(await page.locator('.project-card dl').count(), 0);
   await page.locator('.project-card h2 a[href$="/projects/kfs"]').click();
   await page.waitForURL(origin + prefix + '/projects/kfs');
   await page.locator('.project-prose').waitFor();
