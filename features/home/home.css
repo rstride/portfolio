@@ -205,6 +205,22 @@
 .work-cover--prismasec .work-art {
   background-image: url('/projects/prismasec-cover.svg');
 }
+.work-cover--prismahunt .work-art {
+  /* Keep the lynx centred on the rings even as narrow covers crop the sides. */
+  left: 50%;
+  width: auto;
+  right: auto;
+  aspect-ratio: 1080 / 500;
+  transform: translateX(-50%);
+  background-image: url('/projects/prismahunt-cover.svg');
+}
+.work-cover--prismahunt .art-top {
+  display: block;
+  inset: 10% auto auto 53%;
+  width: 37%;
+  height: 80%;
+  background: url('/projects/prismahunt.webp') center / contain no-repeat;
+}
 .work-cover--kfs .work-art {
   background-image: url('/projects/kfs-cover.svg');
 }
@@ -234,6 +250,7 @@
   color: #c1d9ff;
 }
 
+.work-cover--prismahunt .work-topic { color: #ddcaff; }
 .work-cover--kfs .work-topic { color: #ffc594; }
 .work-cover > .lucide { position: absolute; top: 10%; right: 5%; }
 .work-link p {

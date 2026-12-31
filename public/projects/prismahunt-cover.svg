@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="500" viewBox="0 0 1080 500">
+  <defs>
+    <radialGradient id="sky" gradientUnits="userSpaceOnUse" cx="772" cy="250" r="655">
+      <stop stop-color="#682ee0"/>
+      <stop offset=".24" stop-color="#5323ac"/>
+      <stop offset=".51" stop-color="#27145c"/>
+      <stop offset="1" stop-color="#100b2c"/>
+    </radialGradient>
+    <radialGradient id="haze">
+      <stop stop-color="#6b9cff" stop-opacity=".85"/>
+      <stop offset=".52" stop-color="#5857ff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#5a51ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orbit" x2="1" y2=".5">
+      <stop stop-color="#996afe" stop-opacity=".1"/>
+      <stop offset=".3" stop-color="#f8a6ff"/>
+      <stop offset=".58" stop-color="#9d90fa" stop-opacity=".3"/>
+      <stop offset=".87" stop-color="#77eaff"/>
+      <stop offset="1" stop-color="#b2b4ff" stop-opacity=".25"/>
+    </linearGradient>
+    <pattern id="dots" width="37" height="37" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#c8c0ff"/>
+    </pattern>
+    <radialGradient id="spark">
+      <stop stop-color="#fff"/>
+      <stop offset=".14" stop-color="#c1fbff"/>
+      <stop offset=".25" stop-color="#7eeaff" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#459cff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="star">
+      <circle r="23" fill="url(#spark)"/>
+      <path d="M-14 0-2-2 0-14 2-2 14 0 2 2 0 14-2 2Z" fill="#f3ffff"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1450v500H0z"/>
+  <path fill="url(#dots)" opacity=".15" d="M0 0h1450v500H0z"/>
+  <g transform="translate(772 250)">
+    <circle r="242" fill="url(#haze)"/>
+    <g fill="none" stroke="#cfb9ff">
+      <circle r="348" opacity=".17"/>
+      <circle r="307" opacity=".31" stroke-dasharray="2 13"/>
+      <circle r="265" opacity=".47" stroke="url(#orbit)" stroke-width="2"/>
+      <circle r="231" opacity=".7" stroke-width="9" stroke-dasharray="1 9.08"/>
+      <circle r="225" stroke="url(#orbit)" stroke-width="2"/>
+      <circle r="192" opacity=".34" stroke-dasharray="10 10"/>
+      <path d="M-402-250-146-137 21-301M-476 250-270 139-208 250M-217 290 199 128 398 217M179-280 216-72 494 61" opacity=".28"/>
+      <ellipse rx="477" ry="118" transform="rotate(-27)" stroke="url(#orbit)" opacity=".63" stroke-width="2"/>
+      <ellipse rx="460" ry="136" transform="rotate(-27)" opacity=".36" stroke-dasharray="8 12"/>
+    </g>
+    <g fill="#e1d3ff">
+      <circle cx="-270" cy="139" r="4"/>
+      <circle cx="216" cy="-72" r="4"/>
+      <circle cx="-146" cy="-137" r="3"/>
+      <circle cx="-218" cy="-151" r="4"/>
+      <circle cx="199" cy="128" r="3"/>
+      <path d="M-359-11h22v22h-22zM337-11h22v22h-22z" transform="rotate(32) scale(.5)"/>
+    </g>
+    <use href="#star" x="-221" y="-42"/>
+    <use href="#star" x="195" y="112"/>
+    <use href="#star" x="-319" y="209"/>
+  </g>
+</svg>

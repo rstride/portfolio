@@ -13,6 +13,10 @@
 @keyframes float-layer {
   50% { translate: 0 var(--drift, -1.6%); }
 }
+@keyframes eye-glint {
+  0%, 100% { opacity: 0; scale: .35; }
+  36% { opacity: .9; scale: 1; }
+}
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   :root:not([data-motion="off"]) {
@@ -68,9 +72,29 @@
     }
     [data-waiting] :is(.art-top, .art-bottom) { animation: none; }
     .art-bottom { --arrival: 16%; --drift: 1.6%; }
+    .work-cover--prismahunt .art-top {
+      --arrival: 12%;
+      --drift: -2.5%;
+      animation-delay: .32s, 1.2s;
+    }
+    .work-cover--prismahunt .art-flow path { animation-duration: 4.2s; }
     .work-cover--kfs .art-top { --drift: -.8%; animation-delay: .34s, 1.2s; }
     .work-link:is(:hover, :focus-visible) .art-top { transform: translateY(-4.6%); }
     .work-link:is(:hover, :focus-visible) .art-bottom { transform: translateY(4%); }
+    .work-link:is(:hover, :focus-visible) .work-cover--prismahunt .art-top {
+      transform: translate(2%, -1%) rotate(-5deg) scale(1.07);
+      &::after {
+        content: '';
+        position: absolute;
+        /* Centre the brief reflection on the lynx's eye. */
+        inset: 34% 15% 38% 41%;
+        background:
+          radial-gradient(closest-side, white, transparent) center / 100% 6% no-repeat,
+          radial-gradient(closest-side, white, transparent) center / 4% 100% no-repeat,
+          radial-gradient(closest-side, #fffadd, #ffd33d66 28%, transparent);
+        animation: eye-glint .75s .14s ease-out both;
+      }
+    }
     .work-link:is(:hover, :focus-visible) .work-cover--kfs .art-top { transform: translate(1%, -3%); }
     .writing-list a {
       position: relative;

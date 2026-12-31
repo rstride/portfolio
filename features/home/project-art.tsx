@@ -30,6 +30,20 @@ function PrismaSec() {
   );
 }
 
+function PrismaHunt() {
+  return (
+    <>
+      <Light>
+        <g transform="translate(772 250)" className="art-flow" stroke="#adfaff">
+          <path pathLength="1620" d="M-225 0a225 225 0 1 1 450 0a225 225 0 1 1-450 0" />
+          <path pathLength="1620" d="M265 0a265 265 0 1 0-530 0a265 265 0 1 0 530 0" stroke="#ef9bff" />
+        </g>
+      </Light>
+      <div className="art-top" />
+    </>
+  );
+}
+
 function Kernel() {
   return (
     <>
@@ -51,10 +65,18 @@ function Kernel() {
   );
 }
 
-export function ProjectArt({ slug }: { slug: 'prismasec' | 'kfs' }) {
+const illustrations: Partial<Record<string, () => ReactNode>> = {
+  prismasec: PrismaSec,
+  prismahunt: PrismaHunt,
+  kfs: Kernel,
+};
+
+export function ProjectArt({ slug }: { slug: string }) {
+  const Illustration = illustrations[slug];
+  if (!Illustration) return null;
   return (
     <div className="work-art" aria-hidden="true">
-      {slug === 'prismasec' ? <PrismaSec /> : <Kernel />}
+      <Illustration />
     </div>
   );
 }

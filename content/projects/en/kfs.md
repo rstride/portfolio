@@ -1,6 +1,6 @@
 ---
 title: "KFS — Kernel From Scratch"
-order: 2
+order: 3
 summary: "I implemented a writable ext2 filesystem in Rust. A test in QEMU writes files to disk, reboots the kernel and reads them back."
 role: "Kernel development and integration testing"
 period: "École 42 · KFS 1–6"

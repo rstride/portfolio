@@ -1,6 +1,6 @@
 ---
 title: "Journées cybersécurité — 42 Perpignan"
-order: 3
+order: 4
 summary: "J’ai coorganisé deux journées de conférences et de pratique. Selon 42 Perpignan, le CTF a réuni 60 participants en une trentaine d’équipes."
 role: "Coorganisateur & conférencier"
 period: "2026 — aujourd’hui"

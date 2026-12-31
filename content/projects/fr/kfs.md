@@ -1,6 +1,6 @@
 ---
 title: "KFS — Kernel From Scratch"
-order: 2
+order: 3
 summary: "J’ai ajouté la prise en charge d’ext2 à un noyau en Rust. Un test sous QEMU écrit des fichiers sur disque, redémarre le noyau et vérifie leur contenu."
 role: "Développement du noyau et tests d’intégration"
 period: "École 42 · KFS 1–6"

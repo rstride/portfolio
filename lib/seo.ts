@@ -40,14 +40,14 @@ export const pageSeo = {
   projects: {
     fr: {
       title: 'Projets logiciels et cybersécurité | Romain Stride',
-      description: 'Découvrez l’architecture de PrismaSec, le système de fichiers de KFS et les journées cybersécurité de 42 Perpignan.',
+      description: 'Découvrez PrismaSec, le framework de pentest et de bug bounty PrismaHunt, le noyau KFS et les journées cybersécurité de 42 Perpignan.',
       path: '/projects',
       image: '/projects/prismasec-og.png',
       imageAlt: 'PrismaSec : développement et ingénierie sécurité',
     },
     en: {
       title: 'Software Engineering & Cybersecurity Projects | Romain Stride',
-      description: 'Explore the architecture of PrismaSec, the filesystem behind KFS and the Cybersecurity Days at 42 Perpignan.',
+      description: 'Explore PrismaSec, the PrismaHunt pentesting and bug bounty framework, the KFS kernel and the Cybersecurity Days at 42 Perpignan.',
       path: '/projects',
       image: '/projects/prismasec-og.png',
       imageAlt: 'PrismaSec: development and security engineering',

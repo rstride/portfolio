@@ -14,7 +14,7 @@ import { generateMetadata as englishMetadata, generateStaticParams as englishPar
 import { ProjectPage } from '@/features/projects/project-page';
 
 const isNotFound = (error: unknown) => error instanceof Error && 'digest' in error && error.digest === 'NEXT_HTTP_ERROR_FALLBACK;404';
-const publishedSlugs = ['prismasec', 'kfs', 'journees-cybersecurite-42-perpignan'];
+const publishedSlugs = ['prismasec', 'prismahunt', 'kfs', 'journees-cybersecurite-42-perpignan'];
 
 test('published projects have matching localized slugs and static pages', () => {
   const french = getProjectCaseStudies('fr');
@@ -31,6 +31,28 @@ test('project lookup rejects missing and unsafe slugs', () => {
   assert.equal(getProjectCaseStudyBySlug('fr', 'missing'), null);
   assert.equal(getProjectCaseStudyBySlug('fr', '../prismasec'), null);
   assert.ok(getProjectCaseStudyBySlug('fr', 'prismasec'));
+});
+
+test('PrismaHunt credits the solo project in both languages and keeps its source private', () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const project = getProjectCaseStudyBySlug(locale, 'prismahunt');
+    assert.ok(project);
+    assert.equal(project.title, 'PrismaHunt');
+    assert.equal(project.role, locale === 'en' ? 'Creator and sole developer' : 'Créateur et seul développeur');
+    assert.match(project.summary, locale === 'en' ? /penetration testing/ : /tests d’intrusion/);
+    assert.match(project.summary, /bug bounty/);
+    assert.equal(project.externalUrl, undefined);
+    assert.doesNotMatch(project.content, /github\.com/i);
+  }
+});
+
+test('KFS still describes the filesystem and reboot test on the full projects page', () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const kernel = getProjectCaseStudyBySlug(locale, 'kfs');
+    assert.ok(kernel);
+    assert.match(kernel.summary, /ext2/);
+    assert.match(kernel.summary, /QEMU/);
+  }
 });
 
 test('unknown projects resolve to 404 in both locales', async () => {
@@ -66,7 +88,7 @@ test('sitemap includes project index and case study with bilingual alternates', 
   const entries = sitemap();
   for (const prefix of ['', '/en']) {
     assert.ok(entries.some((entry) => entry.url === `https://rstride.fr${prefix}/projects`));
-    for (const [slug, updated] of [['journees-cybersecurite-42-perpignan', '2026-12-23'], ['kfs', '2026-12-23'], ['prismasec', '2026-12-23']]) {
+    for (const { slug, updated } of getProjectCaseStudies(prefix ? 'en' : 'fr')) {
       const entry = entries.find((item) => item.url === `https://rstride.fr${prefix}/projects/${slug}`);
       assert.ok(entry);
       assert.equal(entry.alternates?.languages?.fr, `https://rstride.fr/projects/${slug}`);

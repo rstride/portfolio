@@ -15,7 +15,7 @@ export function ProjectCard({ project, locale, headingLevel = 'h3' }: { project:
         <Image src={project.coverImage} alt={project.coverAlt} fill sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1439px) 50vw, 680px" className={project.coverFit === 'contain' ? 'object-contain' : 'object-cover'} />
       </Link>
       <div className="project-card-body">
-        <span className="home-kicker">{project.period}</span>
+        {project.period && <span className="home-kicker">{project.period}</span>}
         <Heading><Link href={href}>{project.title}</Link></Heading><p>{project.summary}</p>
         <dl className="project-role"><dt>{t.role}</dt><dd>{project.role}</dd></dl>
         <ul className="project-tags" aria-label={t.technologies}>{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>

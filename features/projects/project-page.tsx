@@ -26,7 +26,10 @@ export async function ProjectPage({ locale, slug }: { locale: Locale; slug: stri
     <article>
       <header className="portfolio-page-header project-header">
         <span className="home-kicker">{t.kicker}</span><h1>{project.title}</h1><p>{project.summary}</p>
-        <dl className="project-facts"><div><dt>{t.role}</dt><dd>{project.role}</dd></div><div><dt>{t.period}</dt><dd>{project.period}</dd></div></dl>
+        <dl className="project-facts">
+          <div><dt>{t.role}</dt><dd>{project.role}</dd></div>
+          {project.period && <div><dt>{t.period}</dt><dd>{project.period}</dd></div>}
+        </dl>
         <ul className="project-tags" aria-label={t.technologies}>{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
         {project.externalUrl && <a href={project.externalUrl} target="_blank" rel="noopener noreferrer" className="cta-primary inline-flex mt-6">{project.externalLabel ?? t.product}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
       </header>

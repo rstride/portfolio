@@ -15,7 +15,8 @@ export function HomePage({ locale }: { locale: Locale }) {
   const t = homeContent[locale];
   const [first, last] = profile.name.split(' ');
   const path = (route: string) => localizedPath(locale, route);
-  const projects = getProjectCaseStudies(locale);
+  const projects = getProjectCaseStudies(locale).filter((project) => project.featured);
+  const projectLabels: Partial<Record<string, string>> = t.projectLabels;
   const posts = getBlogPosts(locale);
   const selectedPosts = [
     ...posts.filter((post) => post.featured),
@@ -70,25 +71,22 @@ export function HomePage({ locale }: { locale: Locale }) {
           <Link href={path('/projects')} className="cta-text">{t.allProjects}<ArrowRight size={17} aria-hidden /></Link>
         </div>
         <div className="selected-work">
-          {projects.map(({ slug, title, summary, tags }) => {
-            if (slug !== 'prismasec' && slug !== 'kfs') return null;
-            return (
-              <article key={slug}>
-                <Link href={path('/projects/' + slug)} className="work-link">
-                  <div className={'work-cover work-cover--' + slug}>
-                    <ProjectArt slug={slug} />
-                    <h3>{slug === 'kfs' ? <>KFS{' '}<span>Kernel From Scratch</span></> : title}</h3>
-                    <span className="work-topic">{t.projectLabels[slug]}</span>
-                    <ArrowUpRight size={22} aria-hidden />
-                  </div>
-                  <p>{summary}</p>
-                  <ul className="project-tags">
-                    {tags.slice(0, 4).map((tag) => <li key={tag}>{tag}</li>)}
-                  </ul>
-                </Link>
-              </article>
-            );
-          })}
+          {projects.map(({ slug, title, summary, tags }) => (
+            <article key={slug}>
+              <Link href={path('/projects/' + slug)} className="work-link">
+                <div className={'work-cover work-cover--' + slug}>
+                  <ProjectArt slug={slug} />
+                  <h3>{slug === 'kfs' ? <>KFS{' '}<span>Kernel From Scratch</span></> : title}</h3>
+                  <span className="work-topic">{projectLabels[slug] ?? tags[0]}</span>
+                  <ArrowUpRight size={22} aria-hidden />
+                </div>
+                <p>{summary}</p>
+                <ul className="project-tags">
+                  {tags.slice(0, 4).map((tag) => <li key={tag}>{tag}</li>)}
+                </ul>
+              </Link>
+            </article>
+          ))}
         </div>
       </section>
 

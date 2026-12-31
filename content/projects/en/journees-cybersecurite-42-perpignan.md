@@ -1,6 +1,6 @@
 ---
 title: "Cybersecurity Days — 42 Perpignan"
-order: 3
+order: 4
 summary: "I co-organised two days of talks and practice. According to 42 Perpignan, the CTF drew 60 participants in about 30 teams."
 role: "Co-organiser & speaker"
 period: "2026 — present"

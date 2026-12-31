@@ -3,7 +3,7 @@ import type { Locale } from '@/lib/seo';
 export const projectsContent = {
   fr: {
     kicker: 'Études de cas', title: 'Projets',
-    intro: 'Mes choix d’architecture pour PrismaSec, le stockage sur disque dans KFS et les coulisses d’un défi de cybersécurité qui a réuni 60 participants.',
+    intro: 'Je dirige le développement de PrismaSec et j’ai créé PrismaHunt en solo. J’ai aussi travaillé sur un noyau en Rust et coorganisé un défi de cybersécurité qui a réuni 60 participants.',
     caseStudy: 'Explorer l’étude de cas', product: 'Voir le projet',
     role: 'Mon rôle', period: 'Période', technologies: 'Technologies & domaines',
     back: 'Tous les projets', contents: 'Dans cette étude',
@@ -12,7 +12,7 @@ export const projectsContent = {
   },
   en: {
     kicker: 'Case studies', title: 'Projects',
-    intro: 'How I designed the architecture of PrismaSec, added persistent storage to KFS and co-organised a security challenge for 60 people.',
+    intro: 'I lead engineering at PrismaSec and built PrismaHunt independently. I also added persistent storage to a Rust kernel and co-organised a security challenge for 60 people.',
     caseStudy: 'Explore the case study', product: 'View project',
     role: 'My role', period: 'Period', technologies: 'Technologies & domains',
     back: 'All projects', contents: 'In this study',

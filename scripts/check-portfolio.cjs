@@ -132,7 +132,16 @@ async function journeys(browser, prefix) {
   assert.equal(await page.locator('a[href*="/services"], a[href$="/cv"]').count(), 0);
   await page.locator('.home-actions a[href="#projects"]').click();
   await page.waitForURL(url => url.hash === '#projects');
-  await page.locator('.work-link[href$="/projects/kfs"]').click();
+  assert.deepEqual(await page.locator('.work-cover h3').allTextContents(), ['PrismaSec', 'PrismaHunt']);
+  await page.locator('.work-link[href$="/projects/prismahunt"]').click();
+  await page.waitForURL(origin + prefix + '/projects/prismahunt');
+  assert.equal(await page.locator('.project-header h1').innerText(), 'PrismaHunt');
+  await page.locator('.project-cover img').evaluate(image => image.decode());
+  await page.locator('.project-back').click();
+  await page.waitForURL(origin + prefix + '/projects');
+  assert.equal(await page.locator('.project-card').count(), 4);
+  await page.locator('.project-card h2 a[href$="/projects/kfs"]').click();
+  await page.waitForURL(origin + prefix + '/projects/kfs');
   await page.locator('.project-prose').waitFor();
   await page.locator('.reading-progress').waitFor({state:'attached'});
   await page.locator('.project-closing a').click();

@@ -11,7 +11,7 @@ export interface ProjectCaseStudyMeta {
   title: string;
   summary: string;
   role: string;
-  period: string;
+  period?: string;
   tags: string[];
   externalUrl?: string;
   externalLabel?: string;
