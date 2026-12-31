@@ -2,12 +2,12 @@
 // entries which cross into view after the initial viewport has been painted.
 const entries = [
   '.section-heading', '.selected-work article', '.writing-list article',
-  '.project-card', '.project-cover', '.project-closing', '.article-body > h2',
+  '.archive-highlights', '.project-card', '.project-cover', '.project-closing', '.article-body > h2',
   '.article-body > figure', 'article > footer',
 ].join(',');
 
 // These surfaces have looping animations to pause when they leave the viewport.
-const animated = '.home-hero, .selected-work article, .project-card';
+const animated = '.home-hero, .selected-work article, .project-card, .archive-highlights';
 
 function observeEntries(main: HTMLElement) {
   if (!('IntersectionObserver' in window)) return;

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">
+  <title>API</title>
+  <style>
+    #background:target ~ g:not(#scene), #top:target ~ g:not(#key) { display: none; }
+  </style>
+  <g id="background"/><g id="top"/>
+  <defs>
+    <radialGradient id="sky">
+      <stop stop-color="#8444f5"/><stop offset=".45" stop-color="#4f25ab"/><stop offset="1" stop-color="#1b1042"/>
+    </radialGradient>
+    <linearGradient id="rim" x2="1" y2=".43">
+      <stop stop-color="#ffc0ff"/><stop offset=".36" stop-color="#ad71ff"/>
+      <stop offset=".66" stop-color="#6fb1ff"/><stop offset="1" stop-color="#8fffea"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".15" y1=".1" x2=".76" y2=".88">
+      <stop stop-color="#ffe3ff"/><stop offset=".19" stop-color="#cba5ff"/>
+      <stop offset=".46" stop-color="#996bff"/><stop offset=".77" stop-color="#828dff"/>
+      <stop offset="1" stop-color="#5a49c4"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#da76fc"/><stop offset=".22" stop-color="#3711a2"/>
+      <stop offset=".43" stop-color="#c157ff"/><stop offset=".6" stop-color="#371096"/>
+      <stop offset="1" stop-color="#2570ce"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="white"/><stop offset=".14" stop-color="#dfffff"/><stop offset=".33" stop-color="#7ff6ff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#76afff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="33" height="33" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#d2a7ff" opacity=".33"/>
+    </pattern>
+    <g id="star">
+      <circle r="29" fill="url(#light)"/>
+      <path d="M-21 0-3-3 0-21 3-3 21 0 3 3 0 21-3 3Z" fill="#fff"/>
+    </g>
+    <path id="shape" fill-rule="evenodd" d="M-17-33H171L196-8V23L180 39H151L135 21H121L106 39H82L64 21H49L34 39H-20A90 90 0 1 1-17-33ZM-76 0a32 32 0 1 1-64 0 32 32 0 1 1 64 0Z"/>
+  </defs>
+  <g id="scene">
+    <path fill="#180e3e" d="M0 0H800V400H0Z"/>
+    <ellipse cx="403" cy="192" rx="480" ry="420" fill="url(#sky)"/>
+    <path fill="url(#grid)" d="M0 0H800V400H0Z"/>
+    <g fill="none" stroke="url(#rim)" stroke-width="1.7" opacity=".68">
+      <path d="M119 315a304 105 -23 1 1 562-230 304 105 -23 1 1-562 230M119 85a304 105 23 1 0 562 230 304 105 23 1 0-562-230"/>
+      <circle cx="400" cy="200" r="165" stroke-dasharray="2 9" stroke-width="6"/>
+      <circle cx="400" cy="200" r="213" opacity=".43"/>
+      <circle cx="400" cy="200" r="248" opacity=".36" stroke-dasharray="5 9"/>
+    </g>
+    <use href="#star" x="119" y="85"/><use href="#star" x="681" y="315"/>
+    <use href="#star" x="617" y="49"/><use href="#star" x="208" y="345"/>
+  </g>
+  <g id="key" stroke-linejoin="round" stroke-width="3">
+    <g transform="translate(400 188) rotate(-32)">
+      <use href="#shape" transform="translate(-6 15)" fill="url(#edge)" stroke="url(#rim)"/>
+      <use href="#shape" transform="translate(-3 8)" fill="url(#edge)"/>
+      <use href="#shape" fill="url(#face)" stroke="#faeaff" stroke-width="4"/>
+      <path d="M-23-23H166L188-3H-33A77 77 0 0 0-165-53 81 81 0 0 1-23-23Z" fill="white" opacity=".32"/>
+      <path d="M-6-5H166" stroke="#4835af" stroke-width="9" stroke-linecap="round"/>
+      <path d="M-6 0H166" stroke="#bfeeff" stroke-linecap="round"/>
+      <circle cx="-108" r="40" fill="none" stroke="#e4d7ff" stroke-width="2"/>
+      <use href="#star" x="-159" y="-62"/><use href="#star" x="172" y="-32"/>
+    </g>
+  </g>
+</svg>

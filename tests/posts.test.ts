@@ -8,7 +8,12 @@ import matter from "gray-matter";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { BlogList } from "@/components/blog-list";
+import { BlogList, matchesPost } from "@/components/blog-list";
+import { archivePage, pageSize, searchText } from "@/features/blog/archive";
+import { archivePosts } from "@/features/blog/archive-data";
+import { BlogPage } from "@/features/blog/blog-page";
+import { GET as frSearch } from "@/app/(fr)/blog/search.json/route";
+import { GET as enSearch } from "@/app/(en)/en/blog/search.json/route";
 import {
   BlogPairing,
   getBlogPostBySlug,
@@ -197,8 +202,7 @@ test("table regions and section links preserve Markdown semantics", async () => 
   assert.deepEqual(sectionHeadings(html), [{ id: "a-small-table", title: "A small table" }]);
 });
 
-test("archive filters combine type, topic and metadata search", async () => {
-  const { matchesPost } = await import("@/components/blog-list");
+test("archive filters combine type, topic and metadata search", () => {
   for (const locale of ["fr", "en"] as const) {
     const posts = getBlogPosts(locale);
     const guides = posts.filter(post => matchesPost(post, "GUIDE", "", ""));
@@ -210,9 +214,59 @@ test("archive filters combine type, topic and metadata search", async () => {
   }
 });
 
-test("archive search accepts unaccented French and still applies the category", async () => {
-  const { matchesPost } = await import("@/components/blog-list");
+test("archive search accepts unaccented French and still applies the category", () => {
   const post = { ...getBlogPosts("fr")[0], title: "Sécurité applicative", category: "GUIDE" };
   assert.ok(matchesPost(post, "GUIDE", "", "  SECURITE applicative "));
   assert.ok(!matchesPost(post, "RESEARCH", "", "securite applicative"));
+});
+
+test("every published post has exactly one archive link before hydration", () => {
+  for (const locale of ["fr", "en"] as const) {
+    const markup = renderToStaticMarkup(createElement(BlogPage, { locale }));
+    const prefix = locale === "en" ? "/en" : "";
+    const links = [...markup.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+    assert.ok(links.includes(prefix + "/feed.xml"));
+    const articleLinks = links.filter(path => path.startsWith(prefix + "/blog/"));
+    const posts = getBlogPosts(locale);
+    assert.deepEqual(articleLinks.sort(), posts.map(post => prefix + "/blog/" + post.slug).sort());
+    assert.equal((markup.match(/data-on-page="true"/g) ?? []).length, pageSize);
+    assert.equal((markup.match(/class="archive-feature /g) ?? []).length, 3);
+  }
+});
+
+test("featured articles stay out of subsequent pages and reappear in filtered results", () => {
+  const posts = archivePosts("en");
+  const first = archivePage(posts, false, null);
+  const last = archivePage(posts, false, String(first.pages));
+  assert.equal(first.page, 1);
+  assert.ok(first.pages > 1);
+  assert.equal(last.page, first.pages);
+  assert.deepEqual(last.articles, posts.filter(post => !post.featured));
+  assert.deepEqual(last.featured, first.featured);
+  assert.ok(last.articles.length > (last.page - 1) * pageSize);
+  assert.ok(last.articles.length <= last.page * pageSize);
+  for (const invalid of ["0", "-1", "1.5", "NaN", String(first.pages + 1)]) {
+    assert.equal(archivePage(posts, false, invalid).page, 1);
+  }
+  const results = archivePage(first.featured, true, "2");
+  assert.deepEqual(results, { featured: [], articles: first.featured, page: 1, pages: 1 });
+});
+
+test("the separate search indexes cover only published posts in the requested language", async () => {
+  for (const [locale, get] of [["fr", frSearch], ["en", enSearch]] as const) {
+    const response = get();
+    assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
+    const index = await response.json() as Record<string, string>;
+    const posts = archivePosts(locale);
+    assert.ok(posts.every(post => !("content" in post)));
+    assert.deepEqual(Object.keys(index).sort(), posts.map(post => post.slug).sort());
+    for (const post of getBlogPosts(locale)) {
+      assert.ok(index[post.slug] && index[post.slug] === searchText(post.content ?? ""), post.slug);
+    }
+    const post = posts[0];
+    const phrase = "Résumé du chapitre neuf";
+    assert.ok(!matchesPost(post, "", "", phrase));
+    assert.ok(matchesPost(post, "", "", "resume du chapitre neuf", searchText(phrase)));
+    assert.ok(!matchesPost(post, "", "missing-topic", phrase, searchText(phrase)));
+  }
 });

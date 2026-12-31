@@ -44,27 +44,6 @@
       &:nth-child(n+5) { transition-delay: .14s; }
     }
 
-    /* Animate only the first results, even in a long, filterable archive. */
-    .archive-tools { animation: introduce .54s .12s var(--ease-out-quint) backwards; }
-    .archive-search svg { transition: transform .4s var(--ease-spring), color .2s; }
-    .archive-search:focus-within svg { transform: translateY(-50%) rotate(-12deg) scale(1.12); color: var(--color-primary); }
-    .archive-tools button {
-      transition: translate .24s var(--ease-out-quint), scale .2s, color .2s, border-color .2s, background-color .2s;
-    }
-    .archive-tools button:hover { translate: 0 -2px; }
-    .archive-tools button:active { scale: .96; }
-    .archive-count [role="status"] span { display: inline-block; animation: count-change .28s var(--ease-out-quint); }
-    .archive-card {
-      transition: translate .35s var(--ease-out-quint), box-shadow .35s, border-color .25s;
-      &:nth-child(-n+4) { animation: enter-section .46s var(--ease-out-quint) backwards; }
-      &:nth-child(3) { animation-delay: .055s; }
-      &:nth-child(4) { animation-delay: .11s; }
-    }
-    a.archive-card:is(:hover, :focus-visible) {
-      translate: 0 -4px;
-      box-shadow: 0 14px 26px -16px #16368240;
-    }
-    .archive-card h2 { transition: color .22s; }
     :is(.project-contents, .article-contents) a { transition: translate .3s var(--ease-out-quint), color .18s; }
     :is(.project-contents, .article-contents) a:is(:hover, :focus-visible) { translate: .35rem; }
     .article-body h2[data-entered]::before { animation: reveal-cover .48s .12s var(--ease-out-quint) backwards; }

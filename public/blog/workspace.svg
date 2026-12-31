@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">
+  <title>SaaS</title>
+  <style>
+    #background:target ~ g:not(#scene), #top:target ~ g:not(#window) { display: none; }
+  </style>
+  <g id="background"/><g id="top"/>
+  <defs>
+    <radialGradient id="sky" cx=".49" cy=".35" r=".72">
+      <stop stop-color="#326afa"/><stop offset=".45" stop-color="#173da6"/><stop offset="1" stop-color="#091a4a"/>
+    </radialGradient>
+    <linearGradient id="glass" x2=".95" y2=".6">
+      <stop stop-color="#4eceff"/><stop offset=".23" stop-color="#2880ff"/><stop offset=".7" stop-color="#283fd1"/><stop offset="1" stop-color="#4c35d3"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="1" y2=".29">
+      <stop stop-color="#75ebff"/><stop offset=".28" stop-color="#e4ffff"/><stop offset=".62" stop-color="#6cc9ff"/><stop offset="1" stop-color="#beb1ff"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="white"/><stop offset=".15" stop-color="#87fcff"/>
+      <stop offset="1" stop-color="#46dcff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="skewY(-9)">
+      <path d="M60 0H0V60" fill="none" stroke="#91beff" stroke-width="1.5" opacity=".28"/>
+      <circle r="2.5" fill="#aacaff" opacity=".55"/>
+    </pattern>
+    <g id="signal">
+      <circle r="33" fill="url(#glow)" opacity=".8"/>
+      <circle r="11" fill="none" stroke="#bcf8ff" stroke-width="1.5"/>
+      <circle r="5" fill="white"/>
+    </g>
+    <path id="cloud" d="M-65 56A38 38 0 0 1-72-19 64 64 0 0 1 54-31 45 45 0 0 1 63 56Z"/>
+    <filter id="blur" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <g id="scene">
+    <path d="M0 0H800V400H0Z" fill="url(#sky)"/>
+    <path d="M0 0H800V400H0Z" fill="url(#grid)"/>
+    <g fill="none" stroke="#7eeaff" stroke-width="1.8" opacity=".8">
+      <path d="M0 267H115L190 192H305M800 118H697L620 195H505"/>
+      <path d="M-10 146H131L206 71H324M655 430V300L600 245H530M842 264H712L662 214H556M148 423V334L202 280H276" stroke-dasharray="6 7"/>
+    </g>
+    <use href="#signal" x="115" y="267"/><use href="#signal" x="697" y="118"/>
+    <use href="#signal" x="206" y="71"/><use href="#signal" x="655" y="300"/>
+    <g transform="translate(385 224) skewY(-9) skewX(5)">
+      <rect x="-179" y="-109" width="350" height="224" rx="20" fill="#15237e" stroke="#9e9aff" stroke-width="3"/>
+      <rect x="-164" y="-120" width="350" height="224" rx="20" fill="#404fe6" stroke="#6aceff" stroke-width="3"/>
+    </g>
+  </g>
+  <g id="window" transform="translate(417 189) skewY(-9) skewX(5)" stroke="url(#edge)" stroke-width="3.5">
+    <rect x="-178" y="-104" width="350" height="224" rx="20" fill="#13198e"/>
+    <rect x="-173" y="-111" width="350" height="224" rx="20" fill="url(#glass)"/>
+    <path d="M-172-68H176"/>
+    <path d="M-145-90h38" stroke="#e1feff" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 18"/>
+    <path d="M-65-90H120" stroke="#dbfcff" stroke-opacity=".52" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-171 31V-88Q-171-109-150-109H100Z" fill="#d2faff" opacity=".15" stroke="none"/>
+    <g transform="translate(0 29)" stroke-linejoin="round">
+      <use href="#cloud" stroke="#5df9ff" stroke-width="13" filter="url(#blur)" fill="#52bfff"/>
+      <use href="#cloud" stroke="#bafcff" stroke-width="6" fill="#2666e4"/>
+      <path d="M-31-13-52 7l21 20m62-40L52 7 31 27M11-24-9 37" fill="none" stroke="white" stroke-width="10" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

@@ -59,7 +59,7 @@ export function Navigation({ publishedBlogSlugs }: { publishedBlogSlugs: BlogSlu
     const params = new URLSearchParams(location.search);
     const keep = new URLSearchParams();
     if (destination.endsWith('/blog')) {
-      for (const key of ['category', 'tag', 'q']) {
+      for (const key of ['category', 'tag', 'q', 'page']) {
         const value = params.get(key);
         if (value) keep.set(key, value);
       }
