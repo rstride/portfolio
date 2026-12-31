@@ -3,7 +3,7 @@ import { ArticleBody } from '@/components/article-body';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { StructuredData } from '@/components/structured-data';
 import { markdownToHtml, sectionHeadings } from '@/lib/markdown';
 import { getProjectCaseStudyBySlug } from '@/lib/projects';
@@ -16,7 +16,12 @@ export async function ProjectPage({ locale, slug }: { locale: Locale; slug: stri
   if (!project) notFound();
   const t = projectsContent[locale];
   const html = await markdownToHtml(project.content, locale);
-  const headings = sectionHeadings(html);
+  const contents = (
+    <ol>{sectionHeadings(html).map(heading => (
+      <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>
+    ))}</ol>
+  );
+  const interactive = slug === 'kfs';
   return <div className="page-frame project-page">
     <StructuredData data={breadcrumbJsonLd(locale, [
       { name: locale === 'fr' ? 'Accueil' : 'Home', path: '/' },
@@ -25,30 +30,50 @@ export async function ProjectPage({ locale, slug }: { locale: Locale; slug: stri
     ])} />
     <Link href={localizedPath(locale, '/projects')} className="portfolio-evidence project-back"><ArrowLeft className="size-4" aria-hidden="true" />{t.back}</Link>
     <article>
-      <header className="portfolio-page-header project-header">
-        <span className="home-kicker">{t.kicker}</span><h1>{project.title}</h1><p>{project.summary}</p>
-        <dl className="project-facts">
-          <div><dt>{t.role}</dt><dd>{project.role}</dd></div>
-          {project.period && <div><dt>{t.period}</dt><dd>{project.period}</dd></div>}
-        </dl>
-        <ul className="project-tags" aria-label={t.technologies}>{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-        {project.externalUrl && <a href={project.externalUrl} target="_blank" rel="noopener noreferrer" className={slug === 'kfs' ? 'portfolio-evidence mt-3' : 'cta-primary inline-flex mt-6'}>{project.externalLabel ?? t.product}<ArrowUpRight className="size-4" aria-hidden="true" /></a>}
-      </header>
-      {slug === 'kfs' ? <KfsDemo locale={locale} preview={project.coverImage} /> : (
-        <div className="project-cover">
-          <Image
-            src={project.coverImage}
-            alt={project.coverAlt}
-            fill
-            sizes="(max-width: 1439px) calc(100vw - 48px), 1280px"
-            loading="eager"
-            className={project.coverFit === 'contain' ? 'object-contain' : 'object-cover'}
-          />
-        </div>
-      )}
-      {slug === 'journees-cybersecurite-42-perpignan' && <p className="mt-3 text-sm text-on-surface-variant">{project.coverAlt}</p>}
+      <div className={interactive ? 'project-overview has-demo' : 'project-overview'}>
+        <header className="portfolio-page-header project-header">
+          <span className="home-kicker">{project.category ?? t.kicker}</span>
+          <h1>{project.title}</h1>
+          <p>{project.intro ?? project.summary}</p>
+          <div className="project-details">
+            <dl className="project-facts">
+              <div><dt>{t.role}</dt><dd>{project.role}</dd></div>
+              {project.period && <div><dt>{project.periodLabel ?? t.period}</dt><dd>{project.period}</dd></div>}
+            </dl>
+            <ul className="project-tags" aria-label={t.technologies}>
+              {project.tags.map(tag => <li key={tag}>{tag}</li>)}
+            </ul>
+            {project.externalUrl && (
+              <a className="portfolio-evidence" href={project.externalUrl} target="_blank" rel="noopener noreferrer">
+                {project.externalLabel ?? t.product}<ArrowUpRight size={16} aria-hidden />
+              </a>
+            )}
+          </div>
+        </header>
+        {interactive ? <KfsDemo locale={locale} preview={project.coverImage} /> : (
+          <figure>
+            <div className="project-cover">
+              <Image
+                src={project.coverImage}
+                alt={project.coverAlt}
+                fill
+                sizes="(max-width: 959px) 96vw, (max-width: 1363px) 43vw, 568px"
+                loading="eager"
+                className={project.coverFit === 'contain' ? 'object-contain' : 'object-cover'}
+              />
+            </div>
+            {slug === 'journees-cybersecurite-42-perpignan' && <figcaption>{project.coverAlt}</figcaption>}
+          </figure>
+        )}
+      </div>
       <div className="project-reading-grid">
-        <nav className="project-contents" aria-label={t.contents}><span className="home-kicker">{t.contents}</span><ol>{headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ol></nav>
+        <nav className="project-contents" aria-label={t.contents}>
+          <div><span className="home-kicker">{t.contents}</span>{contents}</div>
+          <details>
+            <summary>{t.contents}<ChevronDown size={18} aria-hidden /></summary>
+            {contents}
+          </details>
+        </nav>
         <ArticleBody className="project-prose" html={html} />
       </div>
     </article>

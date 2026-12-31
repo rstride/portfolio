@@ -37,20 +37,50 @@ test('project lookup rejects missing and unsafe slugs', () => {
   assert.ok(getProjectCaseStudyBySlug('fr', 'prismasec'));
 });
 
-test('project summaries and headings describe the work without first-person claims', () => {
+test('the gallery and detail pages describe the work without first-person claims', () => {
   for (const locale of ['en', 'fr'] as const) {
     const firstPerson = locale === 'fr'
-      ? /\b(?:je|moi|mon|ma|mes)\b|\bj[’']/i
+      ? /(?:^|[^\p{L}])(?:(?:je|moi|mon|ma|mes)(?!\p{L})|j[’'])/iu
       : /\b(?:I|my)\b(?!\/)/i;
     assert.doesNotMatch(projectsContent[locale].intro, firstPerson);
     for (const slug of publishedSlugs) {
       const project = getProjectCaseStudyBySlug(locale, slug);
       assert.ok(project);
-      const headings = project.content.match(/^## .+$/gm) ?? [];
-      for (const copy of [project.summary, project.seoDescription, ...headings]) {
+      const prose = project.content.replace(/\]\([^)]+\)/g, ']');
+      for (const copy of [project.summary, project.intro, project.category, project.seoDescription, prose]) {
         assert.doesNotMatch(copy ?? '', firstPerson, `${locale}/${slug}`);
       }
     }
+  }
+});
+
+test('detail pages have their own introduction and working section links in each language', async () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const gallery = renderToStaticMarkup(ProjectsPage({ locale }));
+    for (const slug of publishedSlugs) {
+      const project = getProjectCaseStudyBySlug(locale, slug)!;
+      assert.ok(project.intro && project.category, slug);
+      assert.notEqual(project.intro, project.summary);
+      const html = renderToStaticMarkup(await ProjectPage({ locale, slug }));
+      const intro = renderToStaticMarkup(project.intro);
+      assert.ok(html.includes(intro) && !gallery.includes(intro), slug);
+      assert.ok(gallery.includes(renderToStaticMarkup(project.summary)), slug);
+      const sections = [...html.matchAll(/<h2 id="([^"]+)"/g)].map(match => match[1]);
+      const links = [...html.matchAll(/href="#([^"]+)"/g)].map(match => decodeURIComponent(match[1]));
+      assert.ok(links.length);
+      for (const target of links) assert.ok(html.includes(`id="${target}"`), target);
+      for (const id of sections) {
+        if (id !== 'demo-heading') assert.ok(links.includes(id), id);
+      }
+    }
+  }
+});
+
+test('PrismaSec identifies the fictional example and links to the localised public report', () => {
+  for (const locale of ['en', 'fr'] as const) {
+    const { content } = getProjectCaseStudyBySlug(locale, 'prismasec')!;
+    assert.match(content, locale === 'fr' ? /rapport fictif/ : /fictional report/);
+    assert.ok(content.includes('https://prismasec.fr/' + locale + '/resources/exemple-rapport'));
   }
 });
 
@@ -76,6 +106,8 @@ test('KFS covers the interactive system, ten milestones and the QEMU storage tes
     assert.match(kernel.content, locale === 'fr' ? /dix étapes/ : /ten milestones/);
     assert.match(kernel.content, /WebAssembly/);
     assert.match(kernel.content, /QEMU/);
+    assert.ok(kernel.content.includes('](#demo)'));
+    assert.ok(kernel.content.includes('/kfs_x/tests/fs_test.py'));
   }
 });
 
@@ -95,7 +127,7 @@ test('gallery and list share one set of local project links and a KFS demo entry
   }
 });
 
-test('Cyber Days uses the flag when shared and keeps the credited photo in the article', async () => {
+test('Cyber Days includes the programme, co-organisers and photo credits in both languages', async () => {
   const slug = 'journees-cybersecurite-42-perpignan';
   for (const locale of ['en', 'fr'] as const) {
     const project = getProjectCaseStudyBySlug(locale, slug)!;
@@ -108,6 +140,11 @@ test('Cyber Days uses the flag when shared and keeps the credited photo in the a
     const html = renderToStaticMarkup(await ProjectPage({ locale, slug }));
     assert.match(html, /journees-cyber-42-conference\.jpg/);
     assert.ok(html.includes(project.coverAlt));
+    const programme = html.match(/<tbody>([\s\S]+?)<\/tbody>/)?.[1];
+    assert.ok(programme);
+    assert.equal(programme.match(/<tr>/g)?.length, 6);
+    for (const speaker of ['Romain Stride', 'Yacine Sabri']) assert.ok(programme.includes(speaker));
+    for (const photographer of ['Théo Bahin', 'Matthieu Ouvrard']) assert.ok(html.includes(photographer));
   }
 });
 

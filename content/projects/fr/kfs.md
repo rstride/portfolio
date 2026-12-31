@@ -2,6 +2,9 @@
 title: "KFS — Kernel From Scratch"
 order: 3
 summary: "KFS X est un noyau x86 32 bits en Rust et en assembleur. Son shell Unix permet d’enchaîner des commandes et de manipuler des fichiers sur un disque ext2."
+category: "Programmation système"
+intro: "KFS X est un noyau x86 32 bits écrit en Rust et en assembleur. Quand vous tapez une commande dans la démo, le noyau reçoit les frappes du clavier, lance le programme et affiche le résultat à l’écran."
+periodLabel: "Cursus"
 role: "Développement du noyau et tests d’intégration"
 period: "École 42 · KFS 1–X"
 tags: ["X86", "RUST", "ASSEMBLY", "MEMORY MANAGEMENT", "EXT2", "QEMU"]
@@ -11,37 +14,40 @@ coverImage: "/demos/kfs/preview.png"
 coverAlt: "Terminal de KFS X et exemples de commandes dans le navigateur"
 ogImage: "/projects/kfs-og-fr.png"
 seoTitle: "KFS — Un noyau x86 32 bits en Rust | Romain Stride"
-seoDescription: "Lancez KFS X dans votre navigateur. Ce noyau x86 en Rust et en assembleur propose un shell Unix, des processus isolés et un système de fichiers ext2."
+seoDescription: "Lancez KFS X dans votre navigateur, suivez deux commandes dans le noyau Rust et découvrez comment les tests sous QEMU vérifient la persistance des fichiers."
 updated: "2026-12-31"
 published: true
 ---
 
-## Du démarrage au shell
+## Deux essais dans le terminal
 
-KFS est un noyau pédagogique de type Unix issu du cursus **Kernel From Scratch** de l’École 42. Chacune des dix étapes du projet peut être compilée séparément. Le noyau fonctionne sans système d’exploitation hôte ni bibliothèque standard.
+[Lancez la démo](#demo) et attendez l’invite `kfs$`. Chaque bouton envoie une commande au shell de la machine virtuelle.
 
-GRUB charge le noyau via Multiboot. L’assembleur prend en charge le démarrage et les changements de mode du processeur. Le noyau en **Rust** assure ensuite l’affichage du texte à l’écran, la gestion des interruptions du clavier et l’exécution du shell interactif.
+1. Sélectionnez **Compter les programmes installés**. La commande `ls /bin | wc -l` liste le contenu du répertoire des programmes et compte les lignes. Le disque de la démo contient **28 entrées** dans ce répertoire.
+2. Sélectionnez deux fois **Écrire et lire un fichier**. La première commande crée un fichier nommé `note` et affiche `hello`. La seconde ajoute une ligne au même fichier. Le shell affiche alors deux fois `hello`.
 
-## La démo de KFS X
+Le premier terminal exécute le shell Unix **dash**. Les deux autres ouvrent des consoles du noyau. Tous trois partagent le même disque virtuel. Vous pouvez donc changer de terminal sans perdre le fichier. Fermer ou réinitialiser la démo remet le disque dans son état initial.
 
-La démo démarre la dernière version du noyau sur un PC virtuel doté de **32 Mio de mémoire vive**. L’émulateur v86 fonctionne en local dans le navigateur grâce à WebAssembly. Le shell, les commandes et le système de fichiers s’exécutent dans KFS.
+## Deux programmes reliés par un tube
 
-Le premier terminal lance **dash**, un shell Unix lié à la bibliothèque musl. Les deux autres donnent accès aux consoles du noyau. Les fichiers restent disponibles quand on change de terminal, car tous les trois partagent la même machine virtuelle. Une réinitialisation remet le disque dans son état initial.
+La barre verticale de `ls /bin | wc -l` relie deux programmes. Le shell demande au noyau de créer un tube (*pipe*). Il relie la sortie de `ls` à une extrémité du tube et l’entrée de `wc` à l’autre.
 
-## Mémoire et processus
+Chaque programme possède son propre espace d’adressage. Le noyau répartit le temps processeur entre les deux processus et fait transiter les données par un **tampon de 4 Kio**. Quand `ls` ferme son extrémité du tube, `wc` lit les dernières données et affiche le total. Le shell attend la fin des deux programmes avant d’afficher l’invite suivante.
 
-KFS gère la mémoire par pages de 4 Kio. Chaque processus dispose de son propre espace d’adressage et de sa propre pile noyau. Les programmes s’exécutent en mode utilisateur. Le noyau vérifie toute la plage d’adresses d’un tampon avant d’y accéder.
+## Du démarrage à l’espace utilisateur
 
-Une interruption périodique permet à l’ordonnanceur de passer d’un processus à l’autre. Les programmes peuvent créer des processus fils avec `fork`, attendre leur fin, échanger des signaux et communiquer par des paires de sockets locales.
+Le cursus **Kernel From Scratch** de l’École 42 comprend dix étapes qui peuvent se compiler séparément. Au démarrage, le code en assembleur prépare le processeur à exécuter le noyau Rust. Celui-ci gère la mémoire par pages de 4 Kio, traite les interruptions du clavier et affiche le texte sur un écran VGA.
 
-## Stockage persistant
+Pour lancer `ls`, dash crée un processus fils. Le [chargeur de programmes](https://github.com/rstride/kfs/blob/c0d29e7cddc3b59e1a0447d8ae07e8649911845e/kfs_x/src/process/image.rs) prépare un nouvel espace d’adressage et une pile avant de remplacer la copie de dash par `ls` dans ce processus. Si le chargement échoue, le processus fils peut encore signaler l’erreur.
 
-Un pilote PCI IDE donne accès à un système de fichiers **ext2** en lecture et en écriture. Le shell permet de manipuler des fichiers et des répertoires, de créer des liens physiques ou symboliques et de gérer les permissions. Chaque processus dispose de son propre répertoire de travail.
+KFS X exécute des binaires ELF32 statiques de 4 Mio au maximum. Le shell et les utilitaires sont liés à **musl** et utilisent une partie des appels système de Linux i386. Dans le navigateur, l’émulateur v86 utilise **WebAssembly** pour exécuter KFS en local avec 32 Mio de mémoire vive et un disque ext2 de 16 Mio.
 
-Le système vérifie les pointeurs de blocs et les entrées de répertoire avant de les utiliser. Les écritures sont synchrones et suivies d’un vidage du cache disque. Comme ext2 ne dispose pas de journal, une coupure pendant l’écriture de plusieurs blocs peut laisser les métadonnées dans un état incohérent.
+## Les fichiers après un redémarrage
 
-## Tests sous QEMU
+Le fichier sera-t-il encore là après un redémarrage du noyau ? Comme la démo repart d’une copie propre du disque, il faut un test distinct pour le vérifier.
 
-Le test de persistance démarre KFS sous **QEMU**, écrit des fichiers sur une image disque, puis redémarre le noyau pour les relire. Le système hôte vérifie aussi l’image avec `e2fsck` et `debugfs`.
+Le [test de stockage sous QEMU](https://github.com/rstride/kfs/blob/c0d29e7cddc3b59e1a0447d8ae07e8649911845e/kfs_x/tests/fs_test.py) écrit des fichiers, redémarre le noyau sur la même image disque et les relit. Le système hôte contrôle aussi l’image avec `e2fsck` et `debugfs`.
 
-D’autres tests d’intégration couvrent l’épuisement de la mémoire, les fautes matérielles, l’ordonnancement, les privilèges et les signaux. La [documentation de KFS X](https://github.com/rstride/kfs/blob/main/kfs_x/README.md#verification) détaille les commandes de compilation et les tests.
+Le pilote ext2 effectue des écritures synchrones et vide le cache du disque. En l’absence de journal, une interruption au milieu d’une écriture sur plusieurs blocs peut laisser le système de fichiers dans un état incohérent.
+
+La [documentation des tests de KFS X](https://github.com/rstride/kfs/blob/main/kfs_x/README.md#verification) couvre aussi l’isolation des processus, le passage d’un terminal à l’autre et les commandes de la démo.

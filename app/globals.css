@@ -8,6 +8,7 @@
 @import "../components/motion/pages.css";
 @import "../features/home/hero-motion.css";
 @import "../features/home/work-motion.css";
+@import "../features/projects/project-page.css";
 
 @theme {
   --color-background: #f9fafc;
@@ -528,8 +529,6 @@ button:disabled, [aria-disabled='true'] {
 }
 
 /* Project information and detail pages */
-.project-facts dt { color: var(--color-on-surface-variant); font-family: var(--font-mono); font-size: .75rem; letter-spacing: 0.1em; text-transform: uppercase; }
-.project-facts dd { margin-top: 0.4rem; font-size: 0.9rem; line-height: 1.6; }
 .project-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
 .project-tags li { max-width: 100%; padding: 0.35rem 0.55rem; border: 1px solid color-mix(in srgb, var(--color-outline-variant) 70%, transparent); color: var(--color-on-surface-variant); font-family: var(--font-mono); font-size: .75rem; line-height: 1.5; overflow-wrap: anywhere; }
 .projects-page, .project-page { padding-block: clamp(2rem, 4vw, 3.5rem) 5rem; }
@@ -537,26 +536,6 @@ button:disabled, [aria-disabled='true'] {
 .portfolio-page-header h1 { margin-top: 1rem; font-family: var(--font-headline); font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 700; letter-spacing: -0.05em; line-height: 1.1; text-wrap: balance; }
 .portfolio-page-header > p { margin-top: 1.25rem; font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.8; color: var(--color-on-surface-variant); }
 .project-back { margin-bottom: 2rem; }
-.project-facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin-top: 1.5rem; }
-.project-cover { position: relative; width: 100%; min-width: 0; aspect-ratio: 16 / 8; background: #0c151c; min-height: 200px; border: 1px solid var(--color-outline-variant); }
-.project-reading-grid { display: grid; gap: 2rem; margin-top: 3rem; }
-.project-contents ol { display: grid; gap: 0.15rem; margin-top: 0.8rem; }
-.project-contents a { display: inline-flex; min-height: 44px; align-items: center; color: var(--color-on-surface-variant); font-size: 0.85rem; }
-.project-contents a:hover { color: var(--color-primary); }
-.project-prose { min-width: 0; max-width: 52rem; }
-.project-prose h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); text-transform: none; letter-spacing: -0.025em; line-height: 1.25; text-wrap: balance; }
-.project-prose h3 { text-transform: none; line-height: 1.3; }
-.project-prose > h2:first-child { margin-top: 0; }
-.project-prose img { width: 100%; height: auto; }
-.project-cover { overflow: hidden; border-radius: .875rem; }
-.project-closing h2 { font: 650 clamp(1.9rem, 3vw, 2.6rem)/1.15 var(--font-headline); letter-spacing: -.04em; }
-.project-closing p { max-width: 37rem; margin-top: 1rem; color: var(--color-on-surface-variant); line-height: 1.75; }
-.project-closing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--color-outline-variant); }
-
-@media (min-width: 1024px) {
-  .project-reading-grid { grid-template-columns: 230px minmax(0, 1fr); gap: 3rem; }
-  .project-contents { align-self: start; position: sticky; top: 7rem; }
-}
 
 .contact-layout { display: grid; gap: 1.25rem; padding-block: 1.25rem 4rem; align-items: start; }
 .contact-layout h1 { margin-top: .6rem; font: bold clamp(2.2rem,5vw,4.4rem)/1.06 var(--font-headline); letter-spacing: -.05em; }

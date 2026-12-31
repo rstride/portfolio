@@ -10,8 +10,11 @@ export interface ProjectCaseStudyMeta {
   slug: string;
   title: string;
   summary: string;
+  category?: string;
+  intro?: string;
   role: string;
   period?: string;
+  periodLabel?: string;
   tags: string[];
   externalUrl?: string;
   externalLabel?: string;
