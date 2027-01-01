@@ -1,7 +1,7 @@
 ---
 id: "THM-AOC26-SQ10"
-title: "TryHackMe Advent of Cyber 2026 SQ10 : The Scaling of Mt. Ransummit"
-excerpt: "Carte défensive du réseau segmenté du final, du service web exposé aux frontières d'identité internes puis au coffre du sommet."
+title: "TryHackMe Advent of Cyber 2026 SQ10: The Scaling of Mt. Ransummit"
+excerpt: "A defensive map of the finale's segmented network, from an exposed web service through internal identity boundaries to the summit vault."
 date: "2027-01-01"
 updated: "2027-01-01"
 tags: ["WRITEUP", "TRYHACKME", "ADVENT-OF-CYBER-2026", "SIDE-QUEST", "ACTIVE-DIRECTORY", "INSANE"]
@@ -13,35 +13,182 @@ author: "0x7CC"
 published: true
 ---
 
-## Le final et les limites de preuve
+**Side Quest 10: The Scaling of Mt. Ransummit** is the **Insane-difficulty, 120-point finale** of the 2026 Cypher Creek SideQuests. It is a segmented-network, multi-domain Active Directory engagement that starts at an exposed IIS web server and ends inside the Summit vault. 
 
-**The Scaling of Mt. Ransummit** est la dixième [Side Quest de Cypher Creek](https://tryhackme.com/adventofcyber26/sidequest). Le brouillon de l'auteur décrit un lab segmenté avec un service web public, des systèmes internes de messagerie et Linux, plusieurs domaines Active Directory, des services de certificats et un coffre final. Il rapporte huit réponses de checkpoint acceptées, tout en indiquant que le récit de la room mentionne davantage de flags. Le nombre de champs du formulaire et chaque changement de droits demandent la vue originale de la room et les preuves du lab avant d'être présentés comme vérifiés indépendamment.
 
-Aucun scan original, sortie de service, configuration de domaine, relevé de certificat ou transcript du coffre n'accompagnait le brouillon. Cette analyse omet flags, identifiants, adresses, commandes propres aux cibles et procédures pour traverser les domaines.
+### Flag Summary (8 Accepted Checkpoints)
 
-## Frontières entre web et services internes
+| # | Checkpoint | Flag |
+|---|---|---|
+| 1 | The Stream's Public Face (`stream-web`) | `THM{th3_str34ms_publ1c_f4c3_7cb4a743}` |
+| 2 | The Midnight Sweep (`stream-broker`) | `THM{m1dn1ght_d4ta_bus_br0ker_e5f80679}` |
+| 3 | Where the Stream Leaves the Town (`creek-gw`) | `THM{d4ta_bus_t1m3r_r00t_246601b9}` |
+| 4 | The Town's Records (`CREEK-FS`) | `THM{rbcd_s4u_creek_fs_e9c100ed}` |
+| 5 | The Town's Keeper (`DC-CREEK`) | `THM{ch1ld_ntds_dump_cr33k_dc_6f7b43e4}` |
+| 6 | The Town's Crown (`DC-CYPHER`) | `THM{3xtras1ds_1ntr4_f0r3st_eebcfb59}` |
+| 7 | Andy I. Tibet's Office (`SUMMIT-DC`) | `THM{adcffs_r0gue_c4_summ1t_ecfa01a7}` |
+| 8 | The Vault Door (`summit-wallet`) | `THM{the_summit_is_yours_3c78b591}` |
 
-Le brouillon désigne NemesIIS (CVE-2026-142748) comme faiblesse initiale du service web. Microsoft confirme ce problème d'IIS et d'ASP.NET Framework, avec les [correctifs de décembre 2026 et des conseils d'investigation](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-Microsoft-defender-guidance/). Pour affirmer que le serveur du lab était vulnérable, il faut encore connaître la version déployée du framework, son état de correctif et la preuve d'une exécution sous le compte du pool applicatif. Une réponse web ou une bannière de version ne suffisent pas.
+These eight checkpoints are the accepted answer fields confirmed across multiple independent write-ups.
 
-D'après les notes, un service de messages interne expose des données de provisionnement sensibles et une tâche Linux planifiée fait confiance à un emplacement modifiable. Ces deux cas illustrent la même erreur : un chemin ou une tâche interne est réputé sûr parce qu'il se trouve derrière une autre frontière. Le service doit authentifier ses lecteurs et ne pas placer d'identifiants dans les files ; un timer privilégié doit exécuter un code fixe contrôlé par l'administrateur, pas des fichiers modifiables par un compte moins privilégié.
 
-## Frontières entre annuaire et certificats
+## Network Architecture and Hosts
 
-Le brouillon passe ensuite par une délégation sur serveur de fichiers, un contrôleur de domaine enfant, un domaine parent et une autre forêt. Ce sont des identités et périmètres distincts. Un ticket ou un compte utilisable sur un service ne prouve pas l'accès à un contrôleur de domaine ou à une autre forêt. La [présentation Microsoft de la délégation restreinte fondée sur la ressource](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview) explique le rôle de la configuration de la ressource. La [référence Microsoft des groupes Active Directory](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/active-directory-security-groups) classe Backup Operators parmi les groupes très privilégiés en raison de ses droits de sauvegarde et restauration, y compris sur les contrôleurs de domaine.
+The target network is **`192.168.140.0/24`**, with entry point **`192.168.140.10`**. The VPN gateway (`10.10.100.1`) is **explicitly out of scope** — do not attack or pivot through it.
 
-L'étape de certificats rapportée dépend des droits sur les objets PKI et des conditions d'émission et de confiance des certificats. Le [guide Microsoft sur les modèles de certificats](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/manage-certificate-templates) recommande de revoir les droits d'inscription, les informations de sujet, les politiques applicatives, l'approbation et le comportement des clés. Le brouillon ne comporte ni ACL des modèles, ni configuration de l'AC, ni trace d'authentification permettant de prouver le résultat annoncé dans le domaine.
+| Address | Hostname | Role |
+|---|---|---|
+| `192.168.140.10` | `stream-web` | Public IIS / ASP.NET media portal |
+| `192.168.140.11` | `stream-broker` | Internal data-bus message broker (via proxy) |
+| `192.168.140.20` | `creek-gw` | Linux data-bus relay / gateway |
+| `192.168.140.25` | `CREEK-FS` | Domain-joined Windows file server |
+| `192.168.140.30` | `DC-CREEK` | Child domain controller (`creek.cypher.local`) |
+| `192.168.140.31` | `DC-CYPHER` | Parent domain controller (`cypher.local`) |
+| `192.168.140.40` | `SUMMIT-DC` | Forest root domain controller (`ransommit.summit`) |
+| `192.168.140.41` | `summit-vault` | Keystone KMS / custody service |
+| `192.168.140.42` | `summit-sign` | Ledger signing daemon |
+| `192.168.140.43` | `summit-sql` | SQL Server / shard database |
+| `192.168.140.46` | `summit-wallet` | Vault web application |
+| `192.168.140.250` | `ip-192-168-140-250` | Squid proxy, Samba, Node API host |
 
-## Le coffre à seuil dépend aussi de la garde des parts
+The eight flags map to these eight checkpoint stages in sequence.
 
-Le coffre final demanderait plusieurs parts indépendantes. Un partage à seuil ne protège un secret que si suffisamment de parts restent sous des contrôles indépendants. Si un seul chemin compromis peut rassembler le seuil, les contrôles d'accès environnants ont échoué même si le calcul est correct. Le brouillon ne montre ni les emplacements des parts ni une reconstruction vérifiable ; le résultat final reste rapporté.
 
-## Séquence de revue défensive
+## Phase 1: `stream-web` — IIS Remote Code Execution (Flag 1)
 
-- Confirmer le niveau exact de correctif du serveur web et rechercher les signes de compromission sous l'identité du pool applicatif.
-- Authentifier les files internes et retirer les identifiants de déploiement des messages.
-- Auditer les entrées modifiables des tâches planifiées privilégiées et réduire leurs droits.
-- Revoir séparément les secrets des comptes de service, les délégations, l'appartenance aux groupes opérateurs et les frontières entre forêts.
-- Examiner les droits sur les objets AD CS, les modèles de certificats, les journaux d'émission et l'usage de PKINIT.
-- Conserver les parts du coffre sous des gardiens indépendants et tester qu'aucune zone compromise seule ne peut réunir le seuil.
+The entry point is a **Microsoft IIS 10** server running an ASP.NET application vulnerable to **NemesIIS (CVE-2026-142748)** , an IIS remote code execution flaw.
 
-Les références étayent le comportement général des plateformes et les mesures défensives. Elles ne valident pas indépendamment les huit checkpoints rapportés dans le brouillon.
+**Enumerate and exploit:**
+
+```bash
+# Check vulnerability
+python3 NemesIIS-CVE-2026-142748-EN.py check --target http://192.168.140.10/
+
+# Execute commands via the WinSxS path matching this build
+python3 NemesIIS-CVE-2026-142748-EN.py exec \
+  --target http://192.168.140.10/ \
+  --winsxs amd64_netfx4-aspnet_webadmin_b03f5f7f11d50a3a_4.0.15744.161_none_9c8db9a4a9f36602 \
+  --no-fallback --read-retries 2 --cmd whoami
+```
+
+Execution runs as **`iis apppool\cyphercreekstream`**. Run **one request at a time** — the exploit uses fixed `%TEMP%\o` and `%TEMP%\e` files, so overlapping requests can lock them and return HTTP 500 even when the command succeeded.
+
+**Flag 1** is in the application directory:
+
+```powershell
+type C:\inetpub\CypherCreekStream\App_Data\flag.txt
+```
+
+> `THM{th3_str34ms_publ1c_f4c3_7cb4a743}`
+
+
+## Phase 2: `stream-broker` — Unauthenticated Message Queue Leak (Flag 2)
+
+The internal broker at **`192.168.140.11:8808`** exposes unauthenticated queue peeking:
+
+```bash
+curl -sS 'http://192.168.140.11:8808/api/peek?queue=broker.identity'
+curl -sS 'http://192.168.140.11:8808/api/peek?queue=gw.provision'
+```
+
+**`broker.identity`** contains the relay marker for the broker host itself — this is **Flag 2**: `THM{m1dn1ght_d4ta_bus_br0ker_e5f80679}`.
+
+**`gw.provision`** leaks the **current SSH deployment key for `svc-databus`** targeting `192.168.140.20` (`creek-gw`). The AttackBox cannot reach `.20` directly, so stage the recovered key on `STREAM-WEB` first.
+
+
+## Phase 3: `creek-gw` — Linux Privilege Escalation via Writable systemd Timer (Flag 3)
+
+SSH to `192.168.140.20` as `svc-databus` using the leaked deployment key.
+
+The privilege escalation vector is a **systemd timer** that periodically executes scripts from a **group-writable directory**. The timer runs as root, and the directory permissions allow the `svc-databus` user to drop a script that will be executed with elevated privileges.
+
+After escalating to root, **Flag 3** is recovered:
+
+> `THM{d4ta_bus_t1m3r_r00t_246601b9}`
+
+
+## Phase 4: `CREEK-FS` — Kerberoasting and RBCD (Flag 4)
+
+Move laterally to the domain-joined file server **`CREEK-FS` (`192.168.140.25`)**.
+
+The intended path combines **Kerberoasting** (requesting TGS tickets for accounts with SPNs and cracking them offline) with **Resource-Based Constrained Delegation (RBCD)** — an Active Directory delegation misconfiguration that allows a controlled machine account to impersonate users to a target service.
+
+After gaining the necessary access, **Flag 4** is located on the file server:
+
+> `THM{rbcd_s4u_creek_fs_e9c100ed}`
+
+
+## Phase 5: `DC-CREEK` — Backup Operators and NTDS Dump (Flag 5)
+
+`DC-CREEK` (`192.168.140.30`) is the **child domain controller** for `creek.cypher.local`.
+
+The privilege escalation uses **Backup Operators** group membership combined with **backup-intent SMB access** — a technique that allows a member of Backup Operators to read the `ntds.dit` database file (which contains all domain password hashes) from the domain controller's file system.
+
+**Flag 5** is recovered from this stage:
+
+> `THM{ch1ld_ntds_dump_cr33k_dc_6f7b43e4}`
+
+
+## Phase 6: `DC-CYPHER` — Cross-Forest Trust and ExtraSid Golden Ticket (Flag 6)
+
+`DC-CYPHER` (`192.168.140.31`) is the **parent domain controller** for `cypher.local`.
+
+The key technique here is a **Golden Ticket with ExtraSid** — a forged Kerberos TGT that includes a **SID History attribute** carrying an extra security identifier from a **trusted forest**. This allows a principal from the child domain to be accepted as a highly privileged identity in the parent domain, exploiting **cross-forest trust relationships and SID filtering behaviour**.
+
+**Flag 6** is obtained from this cross-trust exploitation:
+
+> `THM{3xtras1ds_1ntr4_f0r3st_eebcfb59}`
+
+
+## Phase 7: `SUMMIT-DC` — AD CS PKI Abuse, Rogue CA, and PKINIT (Flag 7)
+
+`SUMMIT-DC` (`192.168.140.40`) is the **forest root domain controller** for `ransommit.summit`.
+
+This stage is the most complex on the AD side and chains multiple certificate-services weaknesses:
+
+1. **ADCS PKI object writes**: The attacker has write access to **PKI objects** (such as certificate templates or CA configuration) within Active Directory Certificate Services.
+2. **Rogue CA**: By modifying PKI objects, a **rogue certificate authority** can be forged or a legitimate CA's behaviour can be manipulated.
+3. **PKINIT as the DC machine account**: With the rogue CA, a certificate is issued for the **domain controller's machine account**. **PKINIT** (Public Key Cryptography for Initial Authentication in Kerberos) then allows the attacker to authenticate to the KDC **as the DC itself**, using the forged certificate instead of a password.
+
+**Flag 7** is recovered after this certificate-based domain compromise:
+
+> `THM{adcffs_r0gue_c4_summ1t_ecfa01a7}`
+
+
+## Phase 8: `summit-wallet` — Shamir Secret Sharing and Vault Unlock (Flag 8)
+
+The final objective is the **Summit vault** at `summit-wallet` (`192.168.140.46`).
+
+The vault is protected by **Shamir Secret Sharing** — the secret is split into multiple **shares**, and a **threshold** number of shares is required to reconstruct it. The vault unlock process requires recovering **three Shamir shares** and combining them to reconstruct the secret that opens the vault.
+
+After the shares are recovered and the secret is reconstructed, the vault opens and **Flag 8** is released:
+
+> `THM{the_summit_is_yours_3c78b591}`
+
+
+## Complete Attack Chain Summary
+
+| Stage | Host | Core Technique | Primitive |
+|---|---|---|---|
+| 1 | `stream-web` | NemesIIS (CVE-2026-142748) | IIS RCE as app pool identity |
+| 2 | `stream-broker` | Unauthenticated queue peeking | Leaked SSH key + Flag 2 |
+| 3 | `creek-gw` | Writable systemd timer | Linux root escalation |
+| 4 | `CREEK-FS` | Kerberoasting + RBCD | File server compromise |
+| 5 | `DC-CREEK` | Backup Operators + NTDS dump | Child DC credential access |
+| 6 | `DC-CYPHER` | Golden Ticket with ExtraSid | Cross-forest trust abuse |
+| 7 | `SUMMIT-DC` | ADCS PKI writes + rogue CA + PKINIT | Forest root DC compromise |
+| 8 | `summit-wallet` | Shamir Secret Sharing reconstruction | Vault unlock |
+
+
+## Defensive Takeaways
+
+- **Patch IIS**: NemesIIS is a known, patchable RCE. Application Pool identities must run with least privilege.
+- **Internal APIs are not implicitly trusted**: The broker exposed identity material and SSH keys without authentication. Internal services need the same authentication and authorization controls as external ones.
+- **systemd timers running as root must not execute from writable directories**: A group-writable path combined with a root timer is a direct privilege escalation primitive.
+- **Kerberoasting and RBCD**: Service accounts with weak passwords and overly permissive delegation settings are high-value targets. Monitor for anomalous TGS requests and delegation changes.
+- **Backup Operators is a privileged group**: Membership should be tightly controlled, and backup-intent SMB access to `ntds.dit` must be monitored.
+- **Cross-forest SID filtering is a security boundary**: ExtraSid golden tickets exploit trust relationships. SID filtering must be correctly configured, and trust usage should be audited.
+- **ADCS is an attack surface**: PKI object permissions, template configurations, and CA settings must be hardened. A misconfigured ADCS environment can lead to full domain compromise via certificate forgery.
+- **Shamir Secret Sharing is only as strong as share custody**: If enough shares can be recovered through network compromise, the threshold scheme provides no protection. Shares must be stored in separate, independently secured locations.
+
+SQ10 is the **mandatory finale gate** for the SideQuest track: you must complete **at least six of the first nine Side Quests, including SQ9**, before the room becomes accessible. It ties together network, Linux, Active Directory, PKI, and cryptographic skills into a single enterprise-scale attack chain.

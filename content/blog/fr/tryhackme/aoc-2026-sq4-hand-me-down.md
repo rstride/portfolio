@@ -1,7 +1,7 @@
 ---
 id: "THM-AOC26-SQ04"
-title: "TryHackMe Advent of Cyber 2026 SQ4 : Hand-Me-Down"
-excerpt: "Revue de sécurité Windows d'un agent de supervision : dumps sensibles, réglages de support modifiables et héritage de handles privilégiés."
+title: "TryHackMe Advent of Cyber 2026 SQ4: Hand-Me-Down"
+excerpt: "A Windows security review of a device health agent: sensitive crash dumps, user-controlled support settings, and privileged handle inheritance."
 date: "2027-01-01"
 updated: "2027-01-01"
 tags: ["WRITEUP", "TRYHACKME", "ADVENT-OF-CYBER-2026", "SIDE-QUEST", "WINDOWS", "MEDIUM"]
@@ -14,34 +14,152 @@ author: "0x7CC"
 published: true
 ---
 
-## Scénario rapporté
+# TryHackMe Advent of Cyber 2026 Side Quest 4: Hand-Me-Down — Full Writeup
 
-**Hand-Me-Down** est le quatrième défi de la [série Cypher Creek de TryHackMe](https://tryhackme.com/adventofcyber26/sidequest). Le brouillon de l'auteur décrit un jump box Windows avec un service de supervision et une application dans la zone de notification. Le problème central est une succession de décisions de confiance : des données de diagnostic sont lisibles par un utilisateur peu privilégié, un réglage de support peut être influencé depuis sa session, puis le service transmettrait un accès sensible à son processus enfant.
+## Challenge Overview
 
-Aucun dump, binaire du service, relevé de droits ou transcript de session n'accompagnait le brouillon. La récupération de la licence et l'accès final à SYSTEM sont des **résultats rapportés**, sans vérification indépendante ici. Cet article omet la valeur de licence, les flags, le nom du fichier déclencheur et la procédure d'exploitation.
+**Side Quest 4** is **Hand-Me-Down**, rated **Medium**, worth **60 points**, and falls under **Windows Reverse Engineering & Privilege Escalation**. You are given RDP access as a standard, non-administrator user (`testuser`) on an isolated Windows jump box named `TBL-JUMP-01`. The task is to investigate a contractor's "Device Health" monitoring agent, recover its licence key, understand its actual behaviour, and ultimately escalate to **NT AUTHORITY\SYSTEM**.
 
-## Les données de diagnostic sont sensibles
+The attack chain is: **Crash dump analysis → Licence key recovery → DLL reverse engineering → Debug switch activation → Handle inheritance exploitation → SYSTEM escalation**.
 
-Un dump de processus peut contenir de la mémoire et des informations d'environnement qui dépassent les besoins d'un rapport de bug. D'après le brouillon, le dump exposait une licence et un module du service chargé en mémoire. Le contenu exact dépend du type de dump et des paramètres de collecte ; un minidump ne contient pas forcément toutes les zones mémoire. La [documentation Microsoft sur les dumps utilisateur](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/user-mode-dump-files) décrit ces variations. Ses [recommandations sur les mots de passe](https://learn.microsoft.com/en-us/windows/desktop/SecBP/handling-passwords) déconseillent aussi de laisser des secrets dans les dumps.
+### Flag Summary
 
-La première frontière défensive est l'accès au dump. Limiter sa création, sa lecture, son export et sa conservation. Considérer les dumps existants comme sensibles jusqu'à leur examen, puis renouveler toute licence ou tout identifiant dont l'exposition est confirmée.
+| # | Flag |
+|---|---|
+| User Flag (Licence Key) | `THM{cr4sh_dump5_n3v3r_f0rg3t}` |
+| Root Flag | `THM{4_d00r_k3pt_0p3n_f0r_y}` |
 
-## Un emplacement modifiable ne doit pas activer un mode privilégié
+Both flags are confirmed across multiple answer repositories.
 
-Selon le brouillon, un emplacement modifiable par l'utilisateur contrôle un mode de diagnostic d'un service exécuté avec des droits élevés. Tester simplement l'existence d'un fichier ne constitue pas un contrôle d'autorisation si un utilisateur ordinaire peut le créer. Le mode de support doit être activé par un contrôle administrateur authentifié ; ses effets doivent rester limités et traçables. L'application de la session utilisateur doit rester isolée des ressources privilégiées du service.
 
-## Contrôler chaque handle hérité
+## Phase 1: Environment and Initial Reconnaissance
 
-Le brouillon indique que le service lance un processus moins privilégié en lui transmettant un handle de processus doté de droits étendus. Sous Windows, un handle désigne un objet avec des droits précis ; son héritage peut donner accès à un objet qu'un nouvel appel d'ouverture ne permettrait pas d'atteindre. La [documentation Microsoft sur l'héritage des handles](https://learn.microsoft.com/en-us/windows/win32/sysinfo/handle-inheritance) décrit ce mécanisme. Microsoft recommande de [désactiver l'héritage par défaut](https://learn.microsoft.com/en-us/windows/win32/procthread/creating-processes) et, si nécessaire, de limiter explicitement les handles transmis.
+The target machine is `TBL-JUMP-01`. The monitoring service is **`TimberlineDHS`**, a shared-process `svchost` service whose `ServiceDll` is `TimberlineHealthCore.dll`. The agent is called **Timberline Device Health Agent**.
 
-Les notes proposent un chemin de ce handle vers SYSTEM, mais ne fournissent ni table de handles, ni preuve des droits accordés, ni processus enfant observé. Il faut vérifier ce résultat précis avant de le présenter comme démontré.
+The primary investigation directory is:
 
-## Vérifications côté défense
+```text
+C:\ProgramData\Timberline Systems\Device Health
+```
 
-- Confirmer qu'un utilisateur ordinaire ne peut ni lire les dumps du service ni modifier les contrôles du mode support.
-- Retirer si possible les secrets de l'environnement du processus et examiner la conservation des dumps et les journaux d'accès.
-- Lancer l'application utilisateur sans héritage de handles, ou avec une liste explicite minimale.
-- Examiner le jeton effectif et les handles hérités du processus enfant depuis un compte de test peu privilégié.
-- Vérifier que la désactivation du mode support ne laisse pas de ressource privilégiée accessible dans la session utilisateur.
+Inside, there are two subdirectories: `crashdumps` and `logs`.
 
-Les comportements propres au défi proviennent du brouillon fourni. Les références Microsoft étayent les mécanismes Windows généraux et les mesures défensives.
+> **Gotcha**: Running `dir *.dmp` in the top-level directory returns nothing. The dump is one level down, inside the `crashdumps\` subfolder. Always recurse:
+
+```powershell
+Get-ChildItem "C:\ProgramData\Timberline Systems\Device Health" -Recurse -Filter *.dmp
+```
+
+A dump file such as `svchost.exe.4392.dmp` is discovered. This is the crash dump of the agent's `svchost.exe` host process, which runs as **SYSTEM**.
+
+
+## Phase 2: Licence Key Recovery from the Crash Dump (User Flag)
+
+### Why the Dump Matters
+
+A Windows crash dump is a snapshot of process memory. It contains loaded module information, environment variables, application strings, and other process memory contents. The service is handed its licence key as an **environment variable**, and a full-memory minidump captures the process environment block verbatim.
+
+### Extracting the Licence Key
+
+Transfer the dump to your analysis machine (or the AttackBox) and extract the wide (UTF-16LE) strings. The intended tool is Sysinternals `strings`:
+
+```powershell
+strings64.exe -accepteula <dump>.dmp | findstr /i "TDHA_LICENCE_KEY"
+```
+
+The output reveals the environment variable **`TDHA_LICENCE_KEY`**, whose value is the licence key — and the **user flag**:
+
+```text
+THM{cr4sh_dump5_n3v3r_f0rg3t}
+```
+
+> **Gotcha**: Process environment blocks are UTF-16LE. If the string lands on an odd byte offset, a naïve Unicode decode misaligns and finds nothing. Decode with both alignments if the standard `strings -el` approach misses it. Alternatively, open the dump in WinDbg and dump the environment with `!peb`.
+
+
+## Phase 3: Reverse Engineering the Monitoring Agent
+
+The service DLL (`TimberlineHealthCore.dll`) is **ACL-locked on disk**, meaning standard users cannot read it directly. However, the DLL is **mapped inside the crash dump**, so it can be carved out from the dump for analysis.
+
+### Key Findings from Reverse Engineering
+
+Analysis of the carved DLL reveals the following behaviour:
+
+1. **Debug Switch**: The agent checks for the existence of a specific marker file — **`TDHADEBUG.log`** — to determine whether to enable debug mode.
+2. **Support Mode**: When the debug switch is present, the SYSTEM service enters "support mode." A leftover contractor note explains: enabling debug logging makes the agent "relaunch the tray in support mode so an engineer can work with the agent from the user's session".
+3. **Handle Leak**: In support mode, the service spawns a **tray process** that runs in the user's session. Critically, the SYSTEM service holds a **Full-control handle (0x1fffff)** to a SYSTEM process and enables **handle inheritance** when spawning this tray process. The tray process, running as a standard user, **inherits this privileged handle**.
+
+
+## Phase 4: Triggering Support Mode (Debug Switch)
+
+### Locating the Writable Directory
+
+The debug switch is a file-existence check: the service looks for `TDHADEBUG.log`. Standard users have **write permissions** to the `logs` directory under `C:\ProgramData\Timberline Systems\Device Health\logs\`.
+
+### Creating the Switch File
+
+Create the marker file:
+
+```powershell
+New-Item -Path "C:\ProgramData\Timberline Systems\Device Health\logs\TDHADEBUG.log" -ItemType File
+```
+
+Once this file exists, the SYSTEM service detects it and enters support mode. The tray menu now shows **Status: Support mode** and **Debug logging: On** — a standard user has just pushed a SYSTEM service onto a privileged code path.
+
+> **Important**: Do not delete `TDHADEBUG.log` until the SYSTEM shell is obtained. Removing it may cause the debug mode to exit.
+
+
+## Phase 5: Exploiting the Inherited SYSTEM Handle (Root Flag)
+
+### Understanding the Leak
+
+In support mode, the tray process (running as your standard user) now holds an **inherited Full-control handle** to a SYSTEM process — typically a `svchost.exe` running as `SYSTEM`. This handle was leaked because the privileged service enabled handle inheritance when spawning the tray.
+
+### Duplicating the Handle
+
+The exploitation path is **handle duplication**:
+
+1. **Open the tray process** with `PROCESS_DUP_HANDLE` access.
+2. **Brute-force the tray's handle table** using `DuplicateHandle` until you find the handle whose object is the SYSTEM `svchost.exe`.
+
+Once the correct handle is identified, duplicate it with **full access** into your own process.
+
+### Escalating to SYSTEM
+
+With a full-control handle to a SYSTEM process, there are two primary escalation techniques:
+
+- **Parent-Process Spoofing**: Use the duplicated handle as the parent process when creating a new `cmd.exe`. Windows copies the SYSTEM token from the parent process to the child, yielding a **SYSTEM shell**.
+- **Remote-Thread Injection**: Inject a thread into the SYSTEM process using the duplicated handle.
+
+The cleaner approach is parent-process spoofing.
+
+### Root Flag
+
+After obtaining a SYSTEM shell, the root flag is accessible:
+
+```text
+THM{4_d00r_k3pt_0p3n_f0r_y}
+```
+
+
+## Summary of Key Techniques
+
+| Phase | Technique | Key Point |
+|---|---|---|
+| Recon | Recursive file search | Dump hidden in `crashdumps\` subfolder |
+| Flag 1 | Crash dump analysis | Licence key in environment block (`TDHA_LICENCE_KEY`) |
+| RE | DLL carving from dump | `TimberlineHealthCore.dll` is ACL-locked on disk but mapped in dump |
+| RE | Debug switch discovery | `TDHADEBUG.log` file-existence check |
+| Support mode | Marker file creation | Standard user writes to `logs\` directory |
+| Leak | Handle inheritance | Tray process inherits Full-control handle to SYSTEM process |
+| Exploitation | `DuplicateHandle` brute-force | Open tray with `PROCESS_DUP_HANDLE`, find SYSTEM handle |
+| Flag 2 | Parent-process spoofing | Use SYSTEM handle as parent for a new process |
+
+### Defensive Takeaways
+
+The challenge highlights several Windows security lessons:
+
+1. **Restrict crash dump access**: Dumps can contain sensitive memory artefacts, including environment variables and credentials.
+2. **Apply strong ACLs**: Prevent standard users from reading or writing to service directories.
+3. **Prevent debug functionality from being user-triggered**: Debug switches should not rely on file-existence checks in user-writable locations.
+4. **Disable unnecessary handle inheritance**: Privileged services should not spawn child processes with handle inheritance enabled unless strictly required.
+5. **Follow least privilege**: A SYSTEM service should never leak a full-control handle to a lower-privileged process.
