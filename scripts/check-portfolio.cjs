@@ -62,7 +62,7 @@ async function checkPages(browser) {
 
 async function checkCoverLayers(page, expectedCount) {
   // The covers must work both as standalone images and as transparent layers.
-  const layers = await page.locator('.work-art, .work-art > div:visible').evaluateAll(nodes => Promise.all(nodes.map(async el => {
+  const layers = await page.locator('.work-art, .work-art > div:visible, .article-cover, .article-cover > div:visible').evaluateAll(nodes => Promise.all(nodes.map(async el => {
     const image = new Image();
     image.src = getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)[1];
     await image.decode();
@@ -71,10 +71,10 @@ async function checkCoverLayers(page, expectedCount) {
     ctx.drawImage(image, 0, 0, 108, 50);
     const pixels = ctx.getImageData(0, 0, 108, 50).data;
     const painted = pixels.filter((value, i) => i % 4 === 3 && value > 0).length;
-    return el.classList.contains('work-art') ? painted === 5400 : painted > 0 && painted < 5400;
+    return el.matches('.work-art, .article-cover') ? painted === 5400 : painted > 0 && painted < 5400;
   })));
   assert.equal(layers.length, expectedCount);
-  assert(layers.every(Boolean), 'all project layers render with the expected transparency');
+  assert(layers.every(Boolean), 'all cover layers render with the expected transparency');
 }
 
 async function checkMotion(browser) {
@@ -161,6 +161,47 @@ async function checkProjectViews(browser) {
     await page.close();
   }
   console.log('Both layouts, keyboard navigation, demo links and guest file I/O passed');
+}
+
+async function checkArchive(browser) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+  const indexes = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith('/blog/search.json')) indexes.push(path);
+  });
+  await page.goto(origin + '/en/blog');
+  await page.locator('.archive-feature').first().waitFor();
+  await checkCoverLayers(page, 6);
+  const articleCount = await page.locator('.archive article').count();
+  assert.equal(await page.locator('.archive-card:visible').count(), 12);
+  await page.getByRole('button', { name: 'Page 2', exact: true }).click();
+  await page.waitForURL(origin + '/en/blog?page=2');
+  await page.locator('#archive-title:focus').waitFor();
+  assert.equal(await page.locator('.archive-feature').count(), 0);
+  await page.locator('.language-toggle').click();
+  await page.waitForURL(origin + '/blog?page=2');
+  await page.locator('.archive-pages [aria-current=page]').filter({hasText:'2'}).waitFor();
+  await page.locator('.archive-topics').click();
+  const searchTopics = page.getByRole('dialog').getByRole('searchbox');
+  await searchTopics.fill('2026');
+  await searchTopics.press('Enter');
+  await page.waitForURL(origin + '/blog?tag=2026');
+  assert.ok(await page.locator('.archive-topic').isVisible());
+  assert.deepEqual(indexes, []);
+  await page.locator('#blog-search-fr').fill('no-such-blog-article');
+  await page.locator('.archive-empty').waitFor();
+  assert.deepEqual(indexes, ['/blog/search.json']);
+  await page.locator('.archive-reset').click();
+  await page.waitForURL(origin + '/blog');
+  await page.locator('.archive-feature').first().waitFor();
+  await page.close();
+  const fallback = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+  await fallback.goto(origin + '/en/blog');
+  assert.equal(await fallback.locator('.archive article:visible').count(), articleCount);
+  assert.equal(await fallback.locator('.archive-tools, .archive-pages').filter({visible:true}).count(), 0);
+  await fallback.close();
+  console.log('Blog covers, pagination, language, topics, on-demand search, reset and no-JS archive passed');
 }
 
 async function journeys(browser, prefix) {
@@ -252,6 +293,7 @@ async function journeys(browser, prefix) {
   try {
     await checkMotion(browser);
     await checkProjectViews(browser);
+    await checkArchive(browser);
     await checkPages(browser);
     for (const prefix of ['', '/en']) await journeys(browser, prefix);
   } finally { await browser.close(); }

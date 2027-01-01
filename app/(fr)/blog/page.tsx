@@ -1,5 +1,4 @@
-import { getBlogPosts } from '@/lib/markdown';
-import { BlogList } from '@/components/blog-list';
+import { BlogPage } from '@/features/blog/blog-page';
 import { buildPageMetadata, pageSeo } from '@/lib/seo';
 
 export const metadata = buildPageMetadata({
@@ -8,15 +7,5 @@ export const metadata = buildPageMetadata({
 });
 
 export default function BlogArchive() {
-  const posts = getBlogPosts('fr');
-
-  return (
-    <div className="page-frame py-6 lg:py-14">
-      <header className="portfolio-page-header archive-header">
-        <span className="home-kicker">Guides, recherche et write-ups</span>
-        <h1>Blog<span className="text-primary">.</span></h1>
-      </header>
-      <BlogList posts={posts} locale="fr" />
-    </div>
-  );
+  return <BlogPage locale="fr" />;
 }

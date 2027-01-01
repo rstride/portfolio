@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">
+  <title>Report</title>
+  <style>
+    #background:target ~ g:not(#scene), #top:target ~ g:not(#report) { display: none; }
+  </style>
+  <g id="background"/><g id="top"/>
+  <defs>
+    <radialGradient id="sky" cx=".48" cy=".45" r=".7">
+      <stop stop-color="#068274"/><stop offset=".46" stop-color="#004e50"/><stop offset="1" stop-color="#051e2b"/>
+    </radialGradient>
+    <linearGradient id="page" x2=".8" y2="1">
+      <stop stop-color="#89ffe0"/><stop offset=".36" stop-color="#14b697"/>
+      <stop offset=".72" stop-color="#037e79"/><stop offset="1" stop-color="#07455d"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".4" y2="1">
+      <stop stop-color="#eefff7"/><stop offset=".52" stop-color="#82ffe2"/><stop offset="1" stop-color="#15e0c3"/>
+    </linearGradient>
+    <linearGradient id="seal" x2=".35" y2="1">
+      <stop stop-color="#34ffd1"/><stop offset=".6" stop-color="#05ad8e"/><stop offset="1" stop-color="#00756e"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="white"/><stop offset=".26" stop-color="#53fbd2"/><stop offset="1" stop-color="#20e8bb" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M25 21v8m-4-4h8" stroke="#81ead5" stroke-width="1.5" opacity=".35"/>
+    </pattern>
+    <g id="signal">
+      <circle r="26" fill="url(#glow)" opacity=".8"/>
+      <circle r="10" stroke="#aaffde" stroke-width="1.5" fill="#087368"/>
+      <circle r="4.6" fill="#e1fff7"/>
+    </g>
+    <path id="paper" d="M-83-134H46L102-78V116Q102 134 84 134H-83Q-101 134-101 116V-116Q-101-134-83-134Z"/>
+    <g id="traces" fill="none" stroke="#5aeec3" stroke-width="1.6">
+      <path d="M-20 240H120L180 180H295"/>
+      <path d="M-20 187H101L180 108H278L320 66M-20 326H120L189 257H277M-20 289H108L187 210H212" opacity=".55"/>
+      <path d="M-20 145H77L168 54H251M-20 354H149L215 288H279L339 348" stroke-dasharray="4 7" opacity=".68"/>
+    </g>
+  </defs>
+  <g id="scene">
+    <path d="M0 0H800V400H0Z" fill="url(#sky)"/>
+    <path d="M0 0H800V400H0Z" fill="url(#grid)"/>
+    <use href="#traces"/>
+    <use href="#traces" transform="translate(808 420) rotate(180)"/>
+    <use href="#signal" x="120" y="240"/><use href="#signal" x="688" y="180"/>
+    <use href="#signal" x="180" y="108"/><use href="#signal" x="628" y="312"/>
+    <g stroke="url(#edge)" stroke-width="3">
+      <use href="#paper" transform="translate(367 210) rotate(-17)" fill="#07505e"/>
+      <use href="#paper" transform="translate(382 201) rotate(-6)" fill="#0b8681"/>
+    </g>
+  </g>
+  <g id="report" stroke-linejoin="round">
+    <g transform="translate(411 188) rotate(7)" stroke="url(#edge)" stroke-width="3.5">
+      <use href="#paper" fill="url(#page)"/>
+      <path d="M46-134V-96Q46-78 64-78H102Z" fill="#d0fff1"/>
+      <path d="M-69-81H3" stroke="#035c66" stroke-width="14" stroke-linecap="round"/>
+      <path d="M-69-39H63M-69-10H63M-69 19H31M-69 48H9M-69 77H-8" stroke="#abffe7" stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(502 272)">
+      <circle r="74" cy="8" fill="#03474b" stroke="#21ddaf" stroke-width="3"/>
+      <circle r="72" fill="url(#seal)" stroke="#cefff1" stroke-width="4"/>
+      <circle r="61" fill="none" stroke="#a7fff5" stroke-width="1.8" opacity=".78"/>
+      <path d="M-31 1-10 22 33-24" fill="none" stroke="white" stroke-width="13" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

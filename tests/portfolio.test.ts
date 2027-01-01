@@ -90,6 +90,16 @@ test('project illustrations render at the expected aspect ratio', async () => {
   }
 });
 
+test('featured blog illustrations render without the animation layers', async () => {
+  for (const scene of ['workspace', 'access', 'report']) {
+    const cover = sharp(`public/blog/${scene}.svg`);
+    const { info } = await cover.png().toBuffer({ resolveWithObject: true });
+    assert.deepEqual([info.width, info.height], [800, 400]);
+    const { isOpaque, channels } = await cover.stats();
+    assert.ok(isOpaque && channels.some(channel => channel.stdev > 25), scene);
+  }
+});
+
 test('custom project share images have the advertised dimensions', async () => {
   for (const locale of locales) {
     for (const project of getProjectCaseStudies(locale)) {
